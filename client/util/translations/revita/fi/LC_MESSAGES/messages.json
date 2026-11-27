@@ -2060,5 +2060,6 @@
     "connection-offline-tooltip": "Laitteesi ei ole verkossa. Tarkista internet-yhteytesi; piste muuttuu taas vihreäksi, kun olet takaisin verkossa.",
     "story-TAILORED-completed-message": "Haluatko aloittaa alusta ja harjoitella tätä tekstiä uudelleen?",
     "repo-group-hover-notice": "Tämä teksti on peräisin repositorioryhmästä, joten sitä ei voi muokata suoraan. Voit kopioida tekstin omaan kirjastoosi tai jakaa sen toiselle ryhmälle.",
-    "repo-story-edit-notice": "Tämä teksti on peräisin repositorioryhmästä, joten sitä ei voi muokata suoraan. Tallentaminen lataa muokatun version omaan kirjastoosi ja korvaa alkuperäisen tekstin viimeksi avaamassasi ryhmässä."
+    "repo-story-edit-notice": "Tämä teksti on peräisin repositorioryhmästä, joten sitä ei voi muokata suoraan. Tallentaminen lataa muokatun version omaan kirjastoosi ja korvaa alkuperäisen tekstin viimeksi avaamassasi ryhmässä.",
+    "pick-a-story": "Valitse teksti"
 }
