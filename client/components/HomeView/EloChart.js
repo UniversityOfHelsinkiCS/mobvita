@@ -11,9 +11,10 @@ import AppButton from 'Components/AppButton'
 import CustomTooltip from 'Components/CustomTooltip'
 import Medal from 'Components/Achievements/Medal'
 import { colors } from 'Assets/mui_theme/designTokens'
+import './HomeView.scss'
 
-const CARD_BG = colors.card
-const TRACK = '#E4E1D3' // ring / gridline track
+// Ring track; the gridlines use the same colour as `$homeview-progress-track` in HomeView.scss.
+const TRACK = '#E4E1D3'
 
 // Format fractional hours as "h:mm" (2.22 → "2:13").
 const formatHM = hours => {
@@ -31,7 +32,7 @@ const CefrRing = ({ cefr, progress }) => {
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
   return (
-    <div style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
+    <div className="homeview-progress-ring" style={{ width: size, height: size }}>
       <svg width={size} height={size}>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={TRACK} strokeWidth={stroke} />
         <circle
@@ -47,77 +48,42 @@ const CefrRing = ({ cefr, progress }) => {
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </svg>
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontWeight: 600,
-          fontSize: 15,
-          color: colors.ink,
-        }}
-      >
-        {cefr}
-      </div>
+      <div className="homeview-progress-ring-label">{cefr}</div>
     </div>
   )
 }
 
-// Lightweight practiced-hours bar chart with 1h/2h gridlines.
+// Lightweight practiced-hours bar chart with 1h/2h gridlines; the chart height is in HomeView.scss.
 const HoursBars = ({ weeks }) => {
-  const CHART_H = 150
   const maxHours = Math.max(1, ...weeks.map(w => w.hours))
   const scale = Math.max(2, Math.ceil(maxHours))
   const gridlines = []
   for (let h = 1; h <= scale; h += 1) gridlines.push(h)
 
   return (
-    <div style={{ display: 'flex', gap: 12 }}>
+    <div className="homeview-progress-hours">
       {/* y-axis labels + gridlines */}
-      <div style={{ position: 'relative', width: '100%', height: CHART_H, marginLeft: 34 }}>
+      <div className="homeview-progress-hours-chart">
         {gridlines.map(h => (
           <div
             key={h}
-            style={{ position: 'absolute', left: 0, right: 0, bottom: (h / scale) * CHART_H }}
+            className="homeview-progress-hours-gridline"
+            style={{ bottom: `${(h / scale) * 100}%` }}
           >
-            <span
-              style={{
-                position: 'absolute',
-                left: -34,
-                top: -9,
-                fontSize: 12,
-                color: colors.muted,
-              }}
-            >
-              {h} h
-            </span>
-            <div style={{ borderTop: `1px solid ${TRACK}`, width: '100%' }} />
+            <span className="homeview-progress-hours-axis-label">{h} h</span>
+            <div className="homeview-progress-hours-line" />
           </div>
         ))}
         {/* bars */}
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            display: 'flex',
-            alignItems: 'flex-end',
-            justifyContent: 'space-around',
-            gap: 8,
-          }}
-        >
+        <div className="homeview-progress-hours-bars">
           {weeks.map(w => (
             <div
               key={w.week}
               title={`${formatHM(w.hours)} · week ${w.week}`}
+              className="homeview-progress-hours-bar"
               style={{
-                flex: 1,
-                maxWidth: 44,
                 height: `${(w.hours / scale) * 100}%`,
                 minHeight: w.hours > 0 ? 8 : 0,
-                backgroundColor: colors.green,
-                borderRadius: 12,
               }}
             />
           ))}
@@ -129,15 +95,7 @@ const HoursBars = ({ weeks }) => {
 
 const last = arr => (arr && arr.length ? arr[arr.length - 1] : null)
 
-const statStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 6,
-  fontSize: 16,
-  fontWeight: 600,
-  cursor: 'default',
-}
-
+// Home page progress card: level ring, scores, practiced-hours chart and medals.
 const EloChart = ({ width }) => {
   const navigate = useNavigate()
   const user = useSelector(({ user }) => user.data.user)
@@ -181,36 +139,15 @@ const EloChart = ({ width }) => {
   const medals = MEDAL_TIERS.filter(tier => earnedTiers[tier] > 0)
 
   return (
-    <div
-      className="tour-home-progress"
-      style={{
-        width,
-        boxSizing: 'border-box',
-        backgroundColor: CARD_BG,
-        borderRadius: 30,
-        padding: '24px 28px',
-        color: colors.ink,
-      }}
-    >
+    <div className="tour-home-progress homeview-card" style={{ width }}>
       {/* Header: title + CEFR ring */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-        }}
-      >
-        <h2 style={{ margin: 0, fontSize: 28, fontWeight: 500 }}>
+      <div className="homeview-progress-header">
+        <h2 className="homeview-progress-title">
           <FormattedMessage id="Progress" />
         </h2>
         <CustomTooltip permanent placement="top" keyId="progress-current-level-explanation">
-          <div
-            style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'default' }}
-            data-cy="progress-current-level"
-          >
-            <span style={{ color: colors.muted, fontSize: 14 }}>
+          <div className="homeview-progress-current-level" data-cy="progress-current-level">
+            <span className="homeview-progress-current-level-label">
               <FormattedMessage id="progress-current-level" />
             </span>
             <CefrRing cefr={cefr} progress={xpProgress} />
@@ -220,29 +157,29 @@ const EloChart = ({ width }) => {
 
       {/* Streak / ability / flashcard scores */}
       {/* Wraps in a narrow column (sidebar open, phones) instead of running off the card. */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px 22px', marginTop: 16 }}>
+      <div className="homeview-progress-stats">
         <CustomTooltip permanent placement="top" keyId="progress-streak-explanation">
-          <span style={statStyle}>
-            <LocalFireDepartmentIcon style={{ fontSize: 18 }} />
+          <span className="homeview-progress-stat">
+            <LocalFireDepartmentIcon />
             {streak}
           </span>
         </CustomTooltip>
         <CustomTooltip permanent placement="top" keyId="progress-ability-explanation">
-          <span style={statStyle}>
-            <StarBorderIcon style={{ fontSize: 18 }} />
+          <span className="homeview-progress-stat">
+            <StarBorderIcon />
             {abilityScore}
           </span>
         </CustomTooltip>
         <CustomTooltip permanent placement="top" keyId="progress-flashcard-explanation">
-          <span style={statStyle}>
-            <StyleOutlinedIcon style={{ fontSize: 18 }} />
+          <span className="homeview-progress-stat">
+            <StyleOutlinedIcon />
             {flashcardScore}
           </span>
         </CustomTooltip>
         {testCefr && (
           <CustomTooltip permanent placement="top" keyId="progress-test-level-explanation">
-            <span style={statStyle} data-cy="progress-test-level">
-              <AssignmentTurnedInOutlinedIcon style={{ fontSize: 18 }} />
+            <span className="homeview-progress-stat" data-cy="progress-test-level">
+              <AssignmentTurnedInOutlinedIcon />
               {testCefr}
             </span>
           </CustomTooltip>
@@ -250,40 +187,18 @@ const EloChart = ({ width }) => {
       </div>
 
       {/* Practiced hours */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 20 }}>
-        <span style={{ color: colors.muted, fontSize: 15 }}>
+      <div className="homeview-progress-hours-row">
+        <span className="homeview-progress-section-label">
           <FormattedMessage id="Practiced hours" />
         </span>
-        <span
-          style={{
-            backgroundColor: colors.panel,
-            color: colors.ink,
-            borderRadius: 999,
-            padding: '2px 12px',
-            fontSize: 14,
-            fontWeight: 600,
-          }}
-        >
-          {formatHM(latestHours)}
-        </span>
+        <span className="homeview-progress-hours-pill">{formatHM(latestHours)}</span>
       </div>
 
-      <div style={{ marginTop: 12 }}>
+      <div className="homeview-progress-hours-wrap">
         <HoursBars weeks={weeks} />
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-around',
-            gap: 8,
-            marginLeft: 46,
-            marginTop: 6,
-          }}
-        >
+        <div className="homeview-progress-week-labels">
           {weeks.map(w => (
-            <span
-              key={w.week}
-              style={{ flex: 1, maxWidth: 44, textAlign: 'center', fontSize: 12, color: colors.muted }}
-            >
+            <span key={w.week} className="homeview-progress-week-label">
               {w.week}
             </span>
           ))}
@@ -291,19 +206,19 @@ const EloChart = ({ width }) => {
       </div>
 
       {/* Achievements */}
-      <div style={{ marginTop: 20 }}>
-        <div style={{ color: colors.muted, fontSize: 15, marginBottom: 8 }}>
+      <div className="homeview-progress-achievements">
+        <div className="homeview-progress-section-label homeview-progress-achievements-label">
           <FormattedMessage id="Achievements" />
         </div>
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div className="homeview-progress-medals">
           {medals.length ? (
             medals.map(tier => (
-              <div key={tier} style={{ width: 40 }}>
+              <div key={tier} className="homeview-progress-medal">
                 <Medal medal={tier} />
               </div>
             ))
           ) : (
-            <span style={{ color: colors.muted, fontSize: 13 }}>—</span>
+            <span className="homeview-progress-medals-empty">—</span>
           )}
         </div>
       </div>

@@ -2,12 +2,14 @@ import React, { useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import { Link } from 'react-router'
 import Medal from 'Components/Achievements/Medal'
+import './HomeView.scss'
 
+// One medal tier with its count above it.
 const MedalAmount = ({ medal, amount }) => (
   <div className="medal-wrapper">
     <div className="achievement-container">
       <div className="medal-title">{amount}</div>
-      <div className="ps-sm pb-sm">
+      <div className="homeview-medal-amount">
         <Medal medal={medal} />
       </div>
     </div>
@@ -47,8 +49,7 @@ const MedalSummary = () => {
   return (
     <Link
       to="/achievements"
-      className="homeview-item space-evenly"
-      style={{ padding: '1.2em .5em 1em .5em' }}
+      className="homeview-item homeview-medal-summary"
     >
       <MedalAmount medal="bronze" amount={medals.bronze} />
       <MedalAmount medal="silver" amount={medals.silver} />

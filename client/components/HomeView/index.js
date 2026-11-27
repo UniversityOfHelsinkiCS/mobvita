@@ -18,6 +18,7 @@ import {
   ddlangBackgroundQuestionsAnswered,
 } from 'Utilities/redux/userReducer'
 import MedalSummary from './MedalSummary'
+import './HomeView.scss'
 import PracticeModal from './PracticeModal'
 import { assembleActivityLink } from 'Utilities/activityLink'
 import EloChart from './EloChart'
@@ -27,6 +28,7 @@ import DDLangIntroductory from 'Components/Tests/ReadingTest/ReadingTestIntroduc
 import GeneralChatbot from 'Components/ChatBot/GeneralChatbot'
 import HelperSidebar from 'Components/PracticeView/HelperSidebar'
 
+// One home action card, optionally with a BETA mark and an explanation tooltip.
 const HomeviewButton = ({
   imgSrc,
   altText,
@@ -42,7 +44,7 @@ const HomeviewButton = ({
       <FormattedMessage id={translationKey} />
       {beta_feature && (
         <sup>
-          <b style={{ color: 'red' }}>BETA</b>
+          <b className="homeview-beta">BETA</b>
         </sup>
       )}
     </AppActionCard>
@@ -58,6 +60,7 @@ const HomeviewButton = ({
   )
 }
 
+// The home action cards: teacher set (groups, stories, library, lessons) or the learner set.
 const HomeviewButtons = ({
   setPracticeModalOpen,
   aTestIsEnabled,
@@ -84,17 +87,7 @@ const HomeviewButtons = ({
   return (
     <div className="service-cards">
       {hasTeacherRole && isTeacherView && (
-        <div
-          className="homeview-btns-cont"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '16px',
-            width: '100%',
-            maxWidth: '620px',
-            margin: '0 auto',
-          }}
-        >
+        <div className="homeview-btns-cont homeview-btns-stack">
           <div className="groups-btn-cont tour-groups">
             <HomeviewButton
               imgSrc={images.users01Colored}
@@ -138,17 +131,7 @@ const HomeviewButtons = ({
       )}
 
       {(!hasTeacherRole || !isTeacherView) && (
-        <div
-          className="homeview-btns-cont"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '16px',
-            width: '100%',
-            maxWidth: '620px',
-            margin: '0 auto',
-          }}
-        >
+        <div className="homeview-btns-cont homeview-btns-stack">
           {activityLink && (
             <div className="continue-activity-btn-cont">
               <HomeviewButton
@@ -231,6 +214,7 @@ const HomeviewButtons = ({
   )
 }
 
+// Home page: action cards, progress and leaderboard summaries, and the assistant sidebar.
 const HomeView = () => {
   const canUseAssistant = useHasAccess(ACCESS.HIGH)
   const { width } = useWindowDimensions()
@@ -344,12 +328,13 @@ const HomeView = () => {
     }
   }, [])
 
-  const homeviewButtonsContainerClassName = teacherAccess && teacherView ? 'pb-nm' : 'flex pb-nm'
+  const homeviewButtonsContainerClassName =
+    teacherAccess && teacherView
+      ? 'homeview-main-row'
+      : 'homeview-main-row homeview-main-row--split'
 
   return (
-    <div
-      className={`cont-tall cont ${isSidebarOpen ? 'sidebar-pushed' : ''} flex-col auto gap-row-sm`}     
-    >
+    <div className={`cont-tall cont ${isSidebarOpen ? 'sidebar-pushed' : ''} homeview-page`}>
       {showDDLangIntroductory && (
         <DDLangIntroductory setShowDDLangIntroductory={setShowDDLangIntroductory} />
       )}
@@ -367,23 +352,17 @@ const HomeView = () => {
         isNewUser && (
           <SetCEFRReminder open={openReminder} setOpen={setOpenReminder} newUser={isNewUser} />
         )}
-      <div className="grow flex-col">
+      <div className="homeview-body">
         {bigScreen ? (
-          <div className="grow flex-col space-between gap-row-nm">
-            <div className={homeviewButtonsContainerClassName} style={{ gap: '1.5em' }}>
+          <div className="homeview-desktop">
+            <div className={homeviewButtonsContainerClassName}>
               <HomeviewButtons
                 setPracticeModalOpen={setPracticeModalOpen}
                 aTestIsEnabled={aTestIsEnabled}
                 aReadingComprehensionEnabled={aReadingComprehensionEnabled}
               />
               {(!teacherAccess || (teacherAccess && !teacherView)) && (
-                <div
-                  className="flex-col"
-                  style={{
-                    width: '350px',
-                    gap: '1.9em',
-                  }}
-                >
+                <div className="homeview-side-column">
                   <EloChart width="100%" />
                   <LeaderboardSummary />
                 </div>
@@ -391,7 +370,7 @@ const HomeView = () => {
             </div>
           </div>
         ) : (
-          <div className="flex-col" style={{ gap: '1.5em', marginBottom: '5.5em' }}>
+          <div className="homeview-mobile-column">
             <HomeviewButtons
               setPracticeModalOpen={setPracticeModalOpen}
               aTestIsEnabled={aTestIsEnabled}

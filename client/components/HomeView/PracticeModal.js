@@ -7,6 +7,7 @@ import { FormattedMessage } from 'react-intl'
 import Spinner from 'Components/Spinner'
 import AppDialog from 'Components/ui/AppDialog'
 import { colors } from 'Assets/mui_theme/designTokens'
+import './HomeView.scss'
 
 const extractFilters = object =>
   Object.entries(object)
@@ -45,17 +46,18 @@ const PickButton = ({ handleClick, name, iconKey, storyNum }) => (
     }}
   >
     {iconKey && (
-      <img src={images[iconKey]} alt="" style={{ width: 24, height: 24, flexShrink: 0 }} />
+      <img src={images[iconKey]} alt="" className="practice-pick-icon" />
     )}
-    <span style={{ fontSize: 17, fontWeight: 600, color: colors.ink }}>
+    <span className="practice-pick-label">
       <FormattedMessage id={capitalize(name)} />
       {storyNum != null && (
-        <span style={{ color: colors.muted, fontWeight: 500 }}> ({storyNum})</span>
+        <span className="practice-pick-count"> ({storyNum})</span>
       )}
     </span>
   </Box>
 )
 
+// Practice dialog: start a random story from a chosen library or category.
 const PracticeModal = ({ open, setOpen }) => {
   const navigate = useNavigate()
   const [libraries, setLibraries] = useState({
@@ -218,9 +220,6 @@ const PracticeModal = ({ open, setOpen }) => {
       [category]: true })
   }
 
-  const sectionLabel = { fontSize: 14, color: colors.ink, marginBottom: '0.9em' }
-  const gridStyle = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75em' }
-
   return (
     <AppDialog
       open={open}
@@ -228,13 +227,13 @@ const PracticeModal = ({ open, setOpen }) => {
       maxWidth="sm"
       title={<FormattedMessage id="pick-a-story" defaultMessage="Pick a story" />}
     >
-      <div className="flex-col" style={{ gap: '1.75em', display: 'flex', flexDirection: 'column' }}>
+      <div className="practice-modal-sections">
         <div>
-          <div style={sectionLabel}>
+          <div className="practice-modal-label">
             <FormattedMessage id="practice-random-story-from-library" />
           </div>
 
-          <div style={gridStyle} data-cy="practice-libraries">
+          <div className="practice-modal-grid" data-cy="practice-libraries">
             {waiting ? (
               <Box
                 sx={{
@@ -269,10 +268,10 @@ const PracticeModal = ({ open, setOpen }) => {
         </div>
 
         <div>
-          <div style={sectionLabel}>
+          <div className="practice-modal-label">
             <FormattedMessage id="or-from-category" />
           </div>
-          <div style={gridStyle} data-cy="practice-categories">
+          <div className="practice-modal-grid" data-cy="practice-categories">
             {Object.entries(categories)
               .sort()
               .slice(0, 4)

@@ -1,11 +1,12 @@
 import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router'
-import { colors } from 'Assets/mui_theme/designTokens'
 import { getLeaderboards } from 'Utilities/redux/leaderboardReducer'
 import LeaderboardList from 'Components/LeaderboardView/LeaderboardList'
 import LastWeeksWinners from 'Components/LeaderboardView/LastWeeksWinners'
+import './HomeView.scss'
 
+// Home page card with last week's winners and the top three, linking to the leaderboard.
 const LeaderboardSummary = () => {
   const dispatch = useDispatch()
 
@@ -16,16 +17,8 @@ const LeaderboardSummary = () => {
   }, [])
 
   return (
-    <Link to="/leaderboard" style={{ textDecoration: 'none' }}>
-      <div
-        style={{
-          boxSizing: 'border-box',
-          backgroundColor: colors.card,
-          borderRadius: 30,
-          padding: '24px 28px',
-          color: colors.ink,
-        }}
-      >
+    <Link to="/leaderboard" className="homeview-leaderboard-link">
+      <div className="homeview-card">
         <LastWeeksWinners />
         <LeaderboardList amountToShow={3} />
       </div>
