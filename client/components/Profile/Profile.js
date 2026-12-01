@@ -97,7 +97,7 @@ export default function Profile({ location }) {
         sx={{
           backgroundColor: colors.card,
           borderRadius: '30px',
-          padding: { xs: '1.25em', sm: '1.75em' },
+          padding: { xs: '1.25em', sm: '20px 30px' },
         }}
       >
         {activeTab.render()}

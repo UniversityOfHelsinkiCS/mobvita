@@ -1618,25 +1618,43 @@ label.file-upload-btn {
 }
 
 .bg-settings {
-  background-color: #faf8ed; // cream (matches the profile card)
-  padding-top: 1em;
-  padding-bottom: 1em;
 
   // Flat on the cream, with a constant margin so expanding is a clean slide-down.
   .add-story-accordion-item {
-    margin: 0.5rem 0 !important;
+    margin: 0 !important;
     background-color: transparent;
     box-shadow: none;
 
     &::before {
       display: none;
     }
+
+    // Keep the header the same height open or closed (MUI grows it 48→64px on expand).
+    .MuiAccordionSummary-root.Mui-expanded {
+      min-height: 48px;
+    }
+
+    .MuiAccordionSummary-content.Mui-expanded {
+      margin: 12px 0;
+    }
   }
-  
+
   .add-story-accordion-item-content {
-    box-sizing: border-box;
-    width: calc(100% - 150px);
-    margin: 0 auto;
+    margin: 0 0 0 100px!important;
+  }
+
+  // Practice settings: every switch, checkbox and radio starts on the same left edge.
+  .practice-settings-list {
+    align-items: flex-start;
+
+    .MuiFormControlLabel-root {
+      margin-left: 0 !important;
+    }
+
+    .MuiCheckbox-root,
+    .MuiRadio-root {
+      padding-left: 0;
+    }
   }
 }
 

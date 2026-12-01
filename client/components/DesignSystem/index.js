@@ -1286,6 +1286,13 @@ const DesignSystem = () => {
             <FormControlLabel value="b" control={<AppRadio />} label="Option B" />
             <FormControlLabel value="c" control={<AppRadio />} label="Option C" disabled />
           </RadioGroup>
+          {/* Every static state side by side, matching the Figma radio. */}
+          <div style={{ display: 'flex', gap: 24, marginTop: 12 }}>
+            <FormControlLabel control={<AppRadio checked={false} />} label="Unchecked" />
+            <FormControlLabel control={<AppRadio checked />} label="Checked" />
+            <FormControlLabel control={<AppRadio checked={false} />} label="Disabled" disabled />
+            <FormControlLabel control={<AppRadio checked />} label="Disabled checked" disabled />
+          </div>
         </Section>
 
         <Section title="AppCheckbox">

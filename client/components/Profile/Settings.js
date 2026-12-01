@@ -126,7 +126,7 @@ const Settings = ({teacherView}) => {
 
   return (
     <div>
-      <div className="const ps-nm bg-settings">
+      <div className="bg-settings">
         <Accordion
           className="add-story-accordion-item"
           expanded={accordionState === 7}
@@ -138,20 +138,31 @@ const Settings = ({teacherView}) => {
             </h2>
           </AccordionSummary>
           <AccordionDetails className="add-story-accordion-item-content">
-            <div>
-              <label style={{ display: 'block', paddingBottom: '0.4rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <label>
                 <FormattedMessage id="interface-language" />
               </label>
-              <div data-cy="ui-lang-dropdown">
+              <div data-cy="ui-lang-dropdown" style={{ flex: 1 }}>
                 <AppSelect
                   placeholder={intl.formatMessage({ id: 'choose-interface-language' })}
                   value={actualLocale}
                   options={localeDropdownOptions}
                   onChange={value => handleLocaleChange(value)}
-                  variant="tan-outline"
+                  variant="contrast-outline"
+                  matchTriggerWidth
                   minWidth={200}
                 />
               </div>
+            </div>
+            <div style={{ marginTop: '.5em' }}>
+              <SettingToggle
+                translationId="enable-tooltips"
+                checked={user.show_tooltips ?? Boolean(user.is_new_user)}
+                onChange={() =>
+                  dispatch(updateShowTooltips(!(user.show_tooltips ?? Boolean(user.is_new_user))))
+                }
+                disabled={pending}
+              />
             </div>
           </AccordionDetails>
         </Accordion>
@@ -194,42 +205,23 @@ const Settings = ({teacherView}) => {
             </h2>
           </AccordionSummary>
           <AccordionDetails className="add-story-accordion-item-content">
-            <div>
-              <div className="space-evenly" style={{ marginTop: '.5em' }}>
-                <span style={{ marginRight: '.5em', fontSize: '18px' }}>
-                  <input
-                    type="radio"
-                    style={{ marginRight: '.75em' }}
-                    onChange={() => dispatch(updateIsTeacher(false))}
-                    checked={!user.is_teacher}
-                    disabled={true}
-                  />
-                  <span style={{ color: user.is_teacher ? '#D3D3D3' : '#000000' }}>
-                    <FormattedMessage id="user-role-select-student" />
-                  </span>
-                </span>
-                <span style={{ marginRight: '.5em', fontSize: '18px' }}>
-                  <input
-                    type="radio"
-                    style={{ marginRight: '.75em' }}
-                    onChange={() => dispatch(updateIsTeacher(true))}
-                    checked={user.is_teacher}
-                    disabled={true}
-                  />
-                  <span style={{ color: !user.is_teacher ? '#D3D3D3' : '#000000' }}>
-                    <FormattedMessage id="user-role-select-teacher" />
-                  </span>
-                </span>
-              </div>
-              <SettingToggle
-                translationId="enable-tooltips"
-                checked={user.show_tooltips ?? Boolean(user.is_new_user)}
-                onChange={() =>
-                  dispatch(updateShowTooltips(!(user.show_tooltips ?? Boolean(user.is_new_user))))
-                }
-                disabled={pending}
+            <RadioGroup
+              value={user.is_teacher ? 'teacher' : 'student'}
+              onChange={e => dispatch(updateIsTeacher(e.target.value === 'teacher'))}
+            >
+              <FormControlLabel
+                value="student"
+                control={<AppRadio />}
+                label={<FormattedMessage id="user-role-select-student" />}
+                disabled
               />
-            </div>
+              <FormControlLabel
+                value="teacher"
+                control={<AppRadio />}
+                label={<FormattedMessage id="user-role-select-teacher" />}
+                disabled
+              />
+            </RadioGroup>
           </AccordionDetails>
         </Accordion>
         <Accordion
@@ -243,7 +235,7 @@ const Settings = ({teacherView}) => {
             </h2>
           </AccordionSummary>
           <AccordionDetails className="add-story-accordion-item-content">
-            <div className="flex-col gap-row-nm">
+            <div className="flex-col gap-row-nm practice-settings-list">
               <SettingToggle
                 translationId="practice-grammar-cloze-exercises"
                 checked={user.blank_filling}
@@ -285,8 +277,8 @@ const Settings = ({teacherView}) => {
                     <FormattedMessage id="participle-exercise" /> (staging only):
                   </span>
                   <RadioGroup
-                    row
                     className="profile-page-radio-button-group"
+                    sx={{ '& .MuiRadio-root': { py: '0' } }}
                     name="part_exer"
                     value={user.part_exer}
                     onChange={e => dispatch(updateParticipleExer(e.target.value))}
@@ -318,20 +310,22 @@ const Settings = ({teacherView}) => {
             </h2>
           </AccordionSummary>
           <AccordionDetails className="add-story-accordion-item-content">
-            <div>
-              <label htmlFor="flashcard-amount" style={{ paddingRight: '0.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <label htmlFor="flashcard-amount">
                 <FormattedMessage id="how-many-cards-per-practice-session" />
-                :&nbsp;&nbsp;
               </label>
-              <AppSelect
-                id="flashcard-amount"
-                value={user.flashcard_num}
-                options={deckSizeOptions}
-                onChange={value => dispatch(updateNumberOfFlashcards(Number(value)))}
-                disabled={pending}
-                variant="tan-outline"
-                minWidth={120}
-              />
+              <div style={{ flex: 1 }}>
+                <AppSelect
+                  id="flashcard-amount"
+                  value={user.flashcard_num}
+                  options={deckSizeOptions}
+                  onChange={value => dispatch(updateNumberOfFlashcards(Number(value)))}
+                  disabled={pending}
+                  variant="contrast-outline"
+                  matchTriggerWidth
+                  minWidth={200}
+                />
+              </div>
             </div>
           </AccordionDetails>
         </Accordion>)}
