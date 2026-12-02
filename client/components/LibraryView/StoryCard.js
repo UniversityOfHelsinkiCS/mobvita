@@ -36,6 +36,7 @@ const liveDescriptionCache = {}
 // Story card title: opens the details modal and decides which actions it offers.
 const StoryTitle = ({
   story,
+  description,
   triggerContent,
   setShareModalOpen,
   inGroupLibrary,
@@ -74,6 +75,7 @@ const StoryTitle = ({
     <StoryDetailsModal
       trigger={triggerContent}
       story={story}
+      description={description}
       setShareModalOpen={setShareModalOpen}
       showShareButton={showShareButton}
       showDeleteButton={showDeleteButton}
@@ -170,7 +172,8 @@ const StoryCard = ({
   const shouldPollForLiveDescription =
     uploadUnfinished || (isUnderProcessingDescription && !processingDescription)
   const showProcessingLabel = shouldPollForLiveDescription && !processingDescription
-  const description = processingDescription || story.description
+  // The stored description wins once it's real, so an edited one beats a cached generated one.
+  const description = (!isUnderProcessingDescription && story.description) || processingDescription
   const commentsOnStory = story?.annotation_count > 0
   const deleteStory = () => dispatch(removeStory(story._id))
   const unshareStory = () => dispatch(unshareStories(selectedGroup, [story._id]))
@@ -254,6 +257,7 @@ const StoryCard = ({
     >
       <StoryTitle
         story={story}
+        description={showProcessingLabel ? null : description}
         setConfirmationOpen={setConfirmationOpen}
         setShareModalOpen={setShareModalOpen}
         inGroupLibrary={inGroupLibrary}

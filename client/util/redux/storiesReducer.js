@@ -215,6 +215,13 @@ export const renameStory = (storyId, title) => {
   return callBuilder(route, prefix, 'post', { title })
 }
 
+// Saves a new story description; same endpoint as renameStory (BE support pending).
+export const updateStoryDescription = (storyId, description) => {
+  const route = `/stories/${storyId}`
+  const prefix = 'UPDATE_STORY_DESCRIPTION'
+  return callBuilder(route, prefix, 'post', { description })
+}
+
 // Removes a story from my library / shared list; `meta.userId` lets the reducer keep group shares.
 export const removeStory = storyId => (dispatch, getState) => {
   const route = `/stories/${storyId}/remove`
@@ -345,6 +352,25 @@ const updateStoryTitleInList = (stories, storyId, title) =>
         String(story._id) === String(storyId) ? { ...story, title, shortTitle: title } : story,
       )
     : stories
+
+// Replaces one story's description in a list (optimistic description edit / its rollback).
+const updateStoryDescriptionInList = (stories, storyId, description) =>
+  Array.isArray(stories)
+    ? stories.map(story =>
+        String(story._id) === String(storyId) ? { ...story, description } : story,
+      )
+    : stories
+
+// Applies a description to the list, search results and focused story in one go.
+const withStoryDescription = (state, storyId, description) => ({
+  ...state,
+  data: updateStoryDescriptionInList(state.data, storyId, description),
+  searchResults: updateStoryDescriptionInList(state.searchResults, storyId, description),
+  focused:
+    String(state.focused?._id) === String(storyId)
+      ? { ...state.focused, description }
+      : state.focused,
+})
 
 // Sets the path field the move targeted (see updateStoryPath): a group share, the receiver's
 // share, or the story's own path.
@@ -795,6 +821,25 @@ export default (state = initialState, action) => {
             ? { ...state.focused, title }
             : state.focused,
         renameUndo: previous ? { storyId, title: previous.title } : null,
+      }
+    }
+    case 'UPDATE_STORY_DESCRIPTION_ATTEMPT': {
+      const storyId = getStoryIdFromRoute(action.requestSettings?.route)
+      const description = action.requestSettings?.data?.description ?? ''
+      const previous = (state.data || []).find(story => String(story._id) === String(storyId))
+      return {
+        ...withStoryDescription(state, storyId, description),
+        descriptionUndo: previous ? { storyId, description: previous.description } : null,
+      }
+    }
+    case 'UPDATE_STORY_DESCRIPTION_SUCCESS':
+      return { ...state, descriptionUndo: null }
+    case 'UPDATE_STORY_DESCRIPTION_FAILURE': {
+      const undo = state.descriptionUndo
+      if (!undo) return state
+      return {
+        ...withStoryDescription(state, undo.storyId, undo.description),
+        descriptionUndo: null,
       }
     }
     case 'RENAME_STORY_SUCCESS':

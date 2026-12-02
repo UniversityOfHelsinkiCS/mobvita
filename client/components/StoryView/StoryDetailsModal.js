@@ -1,25 +1,42 @@
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Box, CircularProgress } from '@mui/material'
+import { Box, CircularProgress, IconButton } from '@mui/material'
 import IosShareOutlinedIcon from '@mui/icons-material/IosShareOutlined'
 import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined'
-import DriveFileRenameOutlineOutlinedIcon from '@mui/icons-material/DriveFileRenameOutlineOutlined'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined'
 import { colors } from 'Assets/mui_theme/designTokens'
 import AppButton from 'Components/AppButton'
 import AppDialog from 'Components/ui/AppDialog'
 import AppIcon from 'Components/ui/AppIcon'
+import AppTruncatedText from 'Components/ui/AppTruncatedText'
 import CustomTooltip from 'Components/CustomTooltip'
 import { Link } from 'react-router'
-import { FormattedMessage } from 'react-intl'
+import { FormattedMessage, useIntl } from 'react-intl'
 import { ACCESS, images, useHasAccess, useIsAnonymous, useIsDeveloper } from 'Utilities/common'
 import { getStoryLoadingProgress } from 'Utilities/redux/storiesReducer'
 import { TERMINOLOGY, TERMINOLOGY_DEFAULT_MODE } from 'Components/Flashcards/terminology'
 import useCopyStories from 'Components/LibraryView/useCopyStories'
-import RenameStoryDialog from './RenameStoryDialog'
+import EditStoryFieldDialog from './EditStoryFieldDialog'
 
 const EMPTY_LOADING_PROGRESS = {}
+
+// Small edit03 icon button shown right of the dialog's title and description.
+const EditFieldButton = ({ labelId, dataCy, onClick }) => {
+  const intl = useIntl()
+  return (
+    <IconButton
+      size="small"
+      onClick={onClick}
+      aria-label={intl.formatMessage({ id: labelId })}
+      data-cy={dataCy}
+      // Negative vertical margin: the click padding stays but doesn't make the row taller.
+      sx={{ flexShrink: 0, my: '-5px', color: colors.ink }}
+    >
+      <AppIcon src={images.edit03} size={18} color="currentColor" />
+    </IconButton>
+  )
+}
 
 // A full-width green "pill" action row: left-aligned icon + label, optionally wrapped in a router
 // Link and/or a permanent tooltip (shown when the action is disabled to explain why).
@@ -70,6 +87,7 @@ const ActionPill = ({ to, onClick, icon, labelId, disabled, variant = 'tan', cla
 const StoryDetailsModal = ({
   trigger,
   story,
+  description,
   setShareModalOpen,
   showShareButton,
   showDeleteButton,
@@ -87,7 +105,15 @@ const StoryDetailsModal = ({
 }) => {
   const dispatch = useDispatch()
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [renameOpen, setRenameOpen] = useState(false)
+  // Inline edit dialog: which field ('title' | 'description') and whether it's open. Kept apart so
+  // the field doesn't flip back mid close-animation.
+  const [editField, setEditField] = useState('title')
+  const [editOpen, setEditOpen] = useState(false)
+  // Opens the inline edit dialog for one story field.
+  const openEdit = field => {
+    setEditField(field)
+    setEditOpen(true)
+  }
   const isAnonymous = useIsAnonymous()
   const { copyStories, copying } = useCopyStories()
   const isOwner = story.user === user?.oid
@@ -182,7 +208,57 @@ const StoryDetailsModal = ({
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         maxWidth="xs"
-        title={<span className="library-dialog-title">{title}</span>}
+        title={
+          <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span className="library-dialog-title" style={{ minWidth: 0 }}>
+              {title}
+            </span>
+            {canRename && (
+              <EditFieldButton
+                labelId="rename-story"
+                dataCy="story-edit-title"
+                onClick={() => openEdit('title')}
+              />
+            )}
+          </Box>
+        }
+        // Same muted one-line description as StoryInfoDialog; hover shows it in full when cut.
+        subtitle={
+          (description || canRename) && (
+            <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              {description ? (
+                <AppTruncatedText
+                  data-cy="story-actions-description"
+                  placement="bottom-start"
+                  maxWidth={480}
+                  style={{
+                    flex: '0 1 auto',
+                    minWidth: 0,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {description}
+                </AppTruncatedText>
+              ) : (
+                // No description yet: a faded placeholder so the edit button has a label.
+                <span style={{ fontStyle: 'italic', opacity: 0.7 }}>
+                  <FormattedMessage id="generate-story-description" />
+                </span>
+              )}
+              {canRename && (
+                <EditFieldButton
+                  labelId="Description"
+                  dataCy="story-edit-description"
+                  onClick={() => openEdit('description')}
+                />
+              )}
+            </Box>
+          )
+        }
+        // 2px title→description gap, same as the library story card (.library-item-main).
+        subtitleSx={{ mt: '2px', fontSize: 14, lineHeight: 1.2, color: colors.muted, minWidth: 0 }}
         sx={{
           // 530px content + 60px padding on each side = 650px paper, so the bottom
           // Share/Edit/Delete row fits on one line even with the longer Russian labels; anything
@@ -348,17 +424,6 @@ const StoryDetailsModal = ({
                   <FormattedMessage id={copying ? 'copying-stories' : 'copy-to-my-library'} />
                 </AppButton>
               )}
-              {canRename && (
-                <AppButton
-                  variant="contrast-outline"
-                  onClick={() => setRenameOpen(true)}
-                  data-cy="story-rename"
-                  sx={{ gap: '0.5em', whiteSpace: 'nowrap', '& > svg': { flexShrink: 0 } }}
-                >
-                  <DriveFileRenameOutlineOutlinedIcon />
-                  <FormattedMessage id="rename-story" />
-                </AppButton>
-              )}
               {canEdit && (
                 <Link to={`/stories/${story._id}/edit`}>
                   <AppButton variant="contrast-outline" sx={{ gap: '0.5em', whiteSpace: 'nowrap' }}>
@@ -390,7 +455,13 @@ const StoryDetailsModal = ({
         </Box>
       </AppDialog>
       {canRename && (
-        <RenameStoryDialog story={story} open={renameOpen} onClose={() => setRenameOpen(false)} />
+        <EditStoryFieldDialog
+          story={story}
+          field={editField}
+          initialValue={editField === 'description' ? description || '' : undefined}
+          open={editOpen}
+          onClose={() => setEditOpen(false)}
+        />
       )}
     </>
   )

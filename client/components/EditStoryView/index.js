@@ -20,7 +20,7 @@ import {
 } from 'Utilities/common'
 import Spinner from 'Components/Spinner'
 
-// Edits a story's title and text and re-uploads it; text outside the length limits can't be saved.
+// Edits a story's title, description and text and re-uploads it; out-of-limit text can't be saved.
 const EditStoryView = ({ match }) => {
   const dispatch = useDispatch()
   const intl = useIntl()
@@ -34,6 +34,8 @@ const EditStoryView = ({ match }) => {
     locale }), shallowEqual)
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
+  const [description, setDescription] = useState('')
+  const [initDescription, setInitDescription] = useState('')
   const [titleMissing, setTitleMissing] = useState(false)
   const [initTitle, setInitTitle] = useState('')
   const [initContent, setInitContent] = useState('')
@@ -49,10 +51,13 @@ const EditStoryView = ({ match }) => {
   // #1406: the BE saves a non-developer's repo-story edit as their own copy and reshares it.
   const showRepoEditNotice = inRepo && !isDeveloper
 
+  // Loads (or resets to) the story's saved title, description and text.
   const initialSettings = () => {
     let string = ''
     setTitle(story.title)
     setInitTitle(story.title)
+    setDescription(story.description || '')
+    setInitDescription(story.description || '')
     for (let i = 0; i < story.paragraph?.length; i++) {
       for (let j = 0; j < story.paragraph[i]?.length; j++) {
         string = string.concat(story.paragraph[i][j].surface)
@@ -75,12 +80,15 @@ const EditStoryView = ({ match }) => {
     }
   }
 
+  // Re-uploads the story; title and text go as separate fields, description only when changed.
   const updateStory = () => {
-    const combineTitleAndText = `${title}\n\n${content}`
     const newStory = {
       language: capitalize(learningLanguage),
-      text: combineTitleAndText,
-      original_id: id }
+      original_id: id,
+      title: title.trim(),
+      text: content,
+    }
+    if (description !== initDescription) newStory.description = description.trim()
 
     dispatch(editStory(newStory))
     dispatch(setCustomUpload(true))
@@ -92,12 +100,12 @@ const EditStoryView = ({ match }) => {
   }, [])
 
   useEffect(() => {
-    if (content !== initContent || title !== initTitle) {
+    if (content !== initContent || title !== initTitle || description !== initDescription) {
       setModified(true)
     } else {
       setModified(false)
     }
-  }, [content, title])
+  }, [content, title, description])
 
   useEffect(() => {
     if (story) {
@@ -163,37 +171,55 @@ const EditStoryView = ({ match }) => {
               <FormattedMessage id="repo-story-edit-notice" />
             </Box>
           )}
-          <div className="flex align-center">
-            <span style={{ marginRight: '.5rem', color: colors.ink }}>
+          {/* Label column sized to the longest label; both fields fill the rest of the row. */}
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'auto 1fr',
+              alignItems: 'center',
+              columnGap: '.5rem',
+              rowGap: '1em',
+              my: '1em',
+              color: colors.ink,
+            }}
+          >
+            <span style={{ whiteSpace: 'nowrap' }}>
               <FormattedMessage id="story-title" />:
             </span>
             <AppTextField
-              fullWidth={false}
               value={title}
-              sx={{ width: bigScreen ? 500 : 250, my: '1em' }}
               onChange={handleTitleTextChange}
               placeholder={intl.formatMessage({ id: 'story-title' })}
             />
-            {submitDisabled && (
-              <div>
+            {submitDisabled && (titleMissing || textTooLong || textTooShort) && (
+              <Box sx={{ gridColumn: 2, mt: '-0.5em', color: colors.alert }}>
                 {titleMissing && (
-                  <div style={{ color: colors.alert, marginLeft: '.5rem' }}>
+                  <div>
                     <FormattedMessage id="story-title-validation" />
                   </div>
                 )}
                 {textTooLong && (
-                  <div style={{ color: colors.alert, marginLeft: '.5rem' }}>
+                  <div>
                     <FormattedMessage id="this-text-is-too-long-maximum-50000-characters" />
                   </div>
                 )}
                 {textTooShort && (
-                  <div style={{ color: colors.alert, marginLeft: '.5rem' }}>
+                  <div>
                     <FormattedMessage id="this-text-is-too-short-minimum-200-characters" />
                   </div>
                 )}
-              </div>
+              </Box>
             )}
-          </div>
+            <span style={{ whiteSpace: 'nowrap' }}>
+              <FormattedMessage id="Description" />:
+            </span>
+            <AppTextField
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+              placeholder={intl.formatMessage({ id: 'generate-story-description' })}
+              inputProps={{ maxLength: 1000, 'data-cy': 'edit-story-description' }}
+            />
+          </Box>
           <AppTextField
             multiline
             value={content}
