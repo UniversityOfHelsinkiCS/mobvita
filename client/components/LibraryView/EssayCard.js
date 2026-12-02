@@ -12,6 +12,7 @@ import { colors } from 'Assets/mui_theme/designTokens'
 import AppButton from 'Components/AppButton'
 import AppDialog from 'Components/ui/AppDialog'
 import AppIcon from 'Components/ui/AppIcon'
+import AppTruncatedText from 'Components/ui/AppTruncatedText'
 import ConfirmationWarning from 'Components/ConfirmationWarning'
 
 // A single essay in the "My Essays" library: icon + title + sentence count. Clicking the card opens
@@ -82,9 +83,12 @@ const EssayCard = ({
           <img src={images.letterGreen} alt="" className="library-item-icon" />
           <div className="library-item-main">
             <div className="library-item-toprow">
-              <span className="library-item-title" style={getTextStyle(learningLanguage)}>
+              <AppTruncatedText
+                className="library-item-title"
+                style={getTextStyle(learningLanguage)}
+              >
                 {title || ''}
-              </span>
+              </AppTruncatedText>
               <div className="library-item-badges">
                 {sentenceCount > 0 && (
                   <span style={{ fontSize: 12, color: '#9d9b92', whiteSpace: 'nowrap' }}>

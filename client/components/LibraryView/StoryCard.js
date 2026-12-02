@@ -25,6 +25,7 @@ import DifficultyLevel, {
 import AppProgressBar from 'Components/ui/AppProgressBar'
 import AppIcon from 'Components/ui/AppIcon'
 import AppTooltip from 'Components/ui/AppTooltip'
+import AppTruncatedText from 'Components/ui/AppTruncatedText'
 import { colors } from 'Assets/mui_theme/designTokens'
 import { cancelControlledStory } from 'Utilities/redux/controlledPracticeReducer'
 import StoryInfoDialog from './StoryInfoDialog'
@@ -276,9 +277,12 @@ const StoryCard = ({
               />
               <div className="library-item-main">
                 <div className="library-item-toprow">
-                  <span className="library-item-title" style={getTextStyle(learningLanguage)}>
+                  <AppTruncatedText
+                    className="library-item-title"
+                    style={getTextStyle(learningLanguage)}
+                  >
                     {story.title}
-                  </span>
+                  </AppTruncatedText>
                 </div>
                 {(showProcessingLabel || description) && (
                   <div className="library-story-card-description">

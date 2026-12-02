@@ -6,6 +6,7 @@ import AppButton from 'Components/AppButton'
 import AppMenu, { AppMenuItem } from 'Components/ui/AppMenu'
 import AppDialog from 'Components/ui/AppDialog'
 import AppTextField from 'Components/ui/AppTextField'
+import AppTruncatedText from 'Components/ui/AppTruncatedText'
 import {
   dialogActionsSx,
   fieldLabelSx,
@@ -155,7 +156,7 @@ const FolderCard = ({
             alt="Folder"
             className="library-folder-icon"
           />
-          <span className="library-folder-name">{name}</span>
+          <AppTruncatedText className="library-folder-name">{name}</AppTruncatedText>
         </span>
 
         {hasMenu && (
