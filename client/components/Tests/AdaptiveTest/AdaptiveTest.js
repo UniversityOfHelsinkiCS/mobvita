@@ -11,6 +11,7 @@ import { learningLanguageSelector, images } from 'Utilities/common'
 import { FormattedMessage } from 'react-intl'
 import MultipleChoice from '../MultipleChoice'
 import CustomTooltip from 'Components/CustomTooltip'
+import Spinner from 'Components/Spinner'
 
 const TIMER_START_DELAY = 3000
 
@@ -116,11 +117,7 @@ const AdaptiveTest = () => {
       setWillPause(false)
     } else {
       timer.setTime(currentAdaptiveQuestion.time * 1000)
-      // The next question shows at once; only the first gets a moment before the clock runs.
-      if (currentAdaptiveQuestionIndex !== 0) {
-        timer.start()
-        return undefined
-      }
+      // Each question is shown at once; the clock waits a moment so it can be read first.
       const startTimer = setTimeout(() => timer.start(), TIMER_START_DELAY)
       return () => clearTimeout(startTimer)
     }
@@ -268,7 +265,13 @@ const AdaptiveTest = () => {
                   </AppButton>
                 </div>
               )}
-              {currentAdaptiveQuestion && !paused && !answerFailure && (
+              {/* Spinner only while the next question loads; it replaces the answered one. */}
+              {answerPending && !answerFailure && (
+                <div className="test-question-spinner-container">
+                  <Spinner inline size={60} />
+                </div>
+              )}
+              {currentAdaptiveQuestion && !paused && !answerFailure && !answerPending && (
                 <div>
                   <MultipleChoice
                     exercise={currentAdaptiveQuestion}
