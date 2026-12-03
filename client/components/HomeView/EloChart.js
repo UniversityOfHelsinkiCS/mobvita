@@ -100,7 +100,7 @@ const EloChart = ({ width }) => {
   const navigate = useNavigate()
   const user = useSelector(({ user }) => user.data.user)
   const { flashcardHistory, irtExerciseHistory, eloExerciseHistory, daysStreaked } = useSelector(
-    state => state.practiceHistory
+    state => state.practiceHistory,
   )
 
   const streak = daysStreaked ?? 0
@@ -134,7 +134,7 @@ const EloChart = ({ width }) => {
       })
       return acc
     },
-    { bronze: 0, silver: 0, gold: 0, platinum: 0, diamond: 0 }
+    { bronze: 0, silver: 0, gold: 0, platinum: 0, diamond: 0 },
   )
   const medals = MEDAL_TIERS.filter(tier => earnedTiers[tier] > 0)
 
@@ -197,11 +197,16 @@ const EloChart = ({ width }) => {
       <div className="homeview-progress-hours-wrap">
         <HoursBars weeks={weeks} />
         <div className="homeview-progress-week-labels">
-          {weeks.map(w => (
-            <span key={w.week} className="homeview-progress-week-label">
-              {w.week}
-            </span>
-          ))}
+          <span className="homeview-progress-week-title">
+            <FormattedMessage id="Week" />
+          </span>
+          <div className="homeview-progress-week-numbers">
+            {weeks.map(w => (
+              <span key={w.week} className="homeview-progress-week-label">
+                {w.week}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
