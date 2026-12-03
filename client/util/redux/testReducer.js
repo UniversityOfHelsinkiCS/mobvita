@@ -518,9 +518,10 @@ export default (state = initialState, action) => {
       }
 
     case 'ANSWER_ADAPTIVE_TEST_QUESTION_ATTEMPT':
+      // The answered question stays on screen until the next arrives; block a second answer to it.
       return {
         ...state,
-        answerPending: false,
+        answerPending: true,
       }
     case 'ANSWER_ADAPTIVE_TEST_QUESTION_SUCCESS':
       return {

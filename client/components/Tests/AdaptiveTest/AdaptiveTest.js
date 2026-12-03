@@ -10,7 +10,6 @@ import { resetTests, sendAdaptiveTestAnswer, resumeAdaptiveTest } from 'Utilitie
 import { learningLanguageSelector, images } from 'Utilities/common'
 import { FormattedMessage } from 'react-intl'
 import MultipleChoice from '../MultipleChoice'
-import Spinner from 'Components/Spinner'
 import CustomTooltip from 'Components/CustomTooltip'
 
 const TIMER_START_DELAY = 3000
@@ -42,6 +41,7 @@ const TimerButton = React.forwardRef(
 )
 TimerButton.displayName = 'TimerButton'
 
+// CEFR adaptive test: one multiple-choice question at a time, optionally timed.
 const AdaptiveTest = () => {
   const { controls: timer } = useTimer({
     initialTime: 30000,
@@ -59,7 +59,6 @@ const AdaptiveTest = () => {
 
   const [willStop, setWillStop] = useState(false)
   const [willPause, setWillPause] = useState(false)
-  const [displaySpinner, setDisplaySpinner] = useState(false)
   const [paused, setPaused] = useState(false)
 
   const {
@@ -117,12 +116,15 @@ const AdaptiveTest = () => {
       setWillPause(false)
     } else {
       timer.setTime(currentAdaptiveQuestion.time * 1000)
-      if (currentAdaptiveQuestionIndex !== 0) setDisplaySpinner(true)
-      setTimeout(() => {
+      // The next question shows at once; only the first gets a moment before the clock runs.
+      if (currentAdaptiveQuestionIndex !== 0) {
         timer.start()
-        setDisplaySpinner(false)
-      }, TIMER_START_DELAY)
+        return undefined
+      }
+      const startTimer = setTimeout(() => timer.start(), TIMER_START_DELAY)
+      return () => clearTimeout(startTimer)
     }
+    return undefined
   }, [currentAdaptiveQuestion])
 
   // Reset tests if user leaves
@@ -266,7 +268,7 @@ const AdaptiveTest = () => {
                   </AppButton>
                 </div>
               )}
-              {currentAdaptiveQuestion && !paused && !answerFailure && !displaySpinner && (
+              {currentAdaptiveQuestion && !paused && !answerFailure && (
                 <div>
                   <MultipleChoice
                     exercise={currentAdaptiveQuestion}
@@ -274,11 +276,6 @@ const AdaptiveTest = () => {
                     answerPending={answerPending}
                     outlineLastChoice
                   />
-                </div>
-              )}
-              {displaySpinner && (
-                <div className="test-question-spinner-container">
-                  <Spinner inline size={60} />
                 </div>
               )}
             </div>
