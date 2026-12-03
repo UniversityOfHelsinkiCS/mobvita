@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useLayoutEffect } from 'react'
-import { Box } from '@mui/material'
 import { useNavigate } from 'react-router'
 import { useSelector, shallowEqual } from 'react-redux'
 import { capitalize, images } from 'Utilities/common'
 import { FormattedMessage } from 'react-intl'
 import Spinner from 'Components/Spinner'
 import AppDialog from 'Components/ui/AppDialog'
-import { colors } from 'Assets/mui_theme/designTokens'
+import { dialogSx } from 'Components/ui/sx/dialogSx'
 import './HomeView.scss'
 
 const extractFilters = object =>
@@ -15,47 +14,27 @@ const extractFilters = object =>
     .map(([key]) => capitalize(key))
 
 // Which custom icon each library / category pill uses (keys into the shared `images` map).
-const LIBRARY_ICON = { public: 'globe02', private: 'lock01', group: 'users01Pick' }
+const LIBRARY_ICON = { public: 'globe04', private: 'lock01', group: 'users01Pick' }
 const CATEGORY_ICON = {
   culture: 'brush01Pick',
-  politics: 'globe04',
+  politics: 'globe02',
   science: 'microscope',
   sport: 'trophy01Pick',
 }
 
 // A "Pick a story" pill: icon on the left, label (+ optional count). Matches the 2026 modal design.
 const PickButton = ({ handleClick, name, iconKey, storyNum }) => (
-  <Box
-    component="button"
-    type="button"
-    data-cy={name}
-    onClick={handleClick}
-    sx={{
-      display: 'flex',
-      alignItems: 'center',
-      gap: '0.7em',
-      width: '100%',
-      padding: '0.7em 1.1em',
-      borderRadius: '999px',
-      border: '1px solid #E3E0D2',
-      backgroundColor: '#fff',
-      cursor: 'pointer',
-      textAlign: 'left',
-      transition: 'background-color 0.15s ease, border-color 0.15s ease',
-      '&:hover': { backgroundColor: colors.card, borderColor: colors.focus },
-    }}
-  >
-    {iconKey && (
-      <img src={images[iconKey]} alt="" className="practice-pick-icon" />
-    )}
+  <button type="button" className="practice-pick" data-cy={name} onClick={handleClick}>
+    {iconKey && <img src={images[iconKey]} alt="" className="practice-pick-icon" />}
     <span className="practice-pick-label">
       <FormattedMessage id={capitalize(name)} />
-      {storyNum != null && (
-        <span className="practice-pick-count"> ({storyNum})</span>
-      )}
+      {storyNum != null && <span className="practice-pick-count">({storyNum})</span>}
     </span>
-  </Box>
+  </button>
 )
+
+// The 2026 dialog chrome at the design's 751px width.
+const PICK_DIALOG_SX = dialogSx(751)
 
 // Practice dialog: start a random story from a chosen library or category.
 const PracticeModal = ({ open, setOpen }) => {
@@ -224,30 +203,21 @@ const PracticeModal = ({ open, setOpen }) => {
     <AppDialog
       open={open}
       onClose={handleClose}
-      maxWidth="sm"
+      maxWidth="md"
+      {...PICK_DIALOG_SX}
       title={<FormattedMessage id="pick-a-story" defaultMessage="Pick a story" />}
     >
       <div className="practice-modal-sections">
-        <div>
+        <div className="practice-modal-section">
           <div className="practice-modal-label">
             <FormattedMessage id="practice-random-story-from-library" />
           </div>
 
           <div className="practice-modal-grid" data-cy="practice-libraries">
             {waiting ? (
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '0.7em 1.1em',
-                  borderRadius: '999px',
-                  border: '1px solid #E3E0D2',
-                  backgroundColor: '#fff',
-                }}
-              >
+              <div className="practice-pick practice-pick--loading">
                 <Spinner inline />
-              </Box>
+              </div>
             ) : (
               <PickButton
                 handleClick={() => navigate(filteredLink)}
@@ -267,7 +237,7 @@ const PracticeModal = ({ open, setOpen }) => {
           </div>
         </div>
 
-        <div>
+        <div className="practice-modal-section">
           <div className="practice-modal-label">
             <FormattedMessage id="or-from-category" />
           </div>

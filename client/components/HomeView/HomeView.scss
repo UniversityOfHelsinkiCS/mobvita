@@ -275,34 +275,82 @@ $homeview-progress-track: #e4e1d3;
 .practice-modal-sections {
   display: flex;
   flex-direction: column;
-  gap: 1.75em;
+  gap: 30px;
+}
+
+.practice-modal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .practice-modal-label {
-  font-size: 14px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 18px;
   color: $color-ink;
-  margin-bottom: 0.9em;
 }
 
 .practice-modal-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.75em;
+  gap: 8px;
+}
+
+// Figma pads 16px 20px inside a 2px inner stroke; CSS borders add, so padding is 2px less.
+.practice-pick {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 68px;
+  padding: 14px 18px;
+  border: 2px solid $color-card-border;
+  border-radius: 30px;
+  background-color: $color-surface;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover {
+    background-color: $color-card;
+    border-color: $color-focus;
+  }
+}
+
+.practice-pick--loading {
+  justify-content: center;
+  cursor: default;
+
+  &:hover {
+    background-color: $color-surface;
+    border-color: $color-card-border;
+  }
 }
 
 .practice-pick-icon {
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
 }
 
 .practice-pick-label {
-  font-size: 17px;
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 28px;
   color: $color-ink;
 }
 
 .practice-pick-count {
-  color: $color-muted;
+  font-size: 22px;
   font-weight: 500;
+  line-height: 22px;
+  color: $color-muted;
 }
