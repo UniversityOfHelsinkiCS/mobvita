@@ -3,7 +3,7 @@ import { FormattedMessage } from 'react-intl'
 import { useDispatch } from 'react-redux'
 import AppButton from 'Components/AppButton'
 import { addToCorrectAnswers, addToTotal } from 'Utilities/redux/flashcardReducer'
-import { finalConfettiRain } from 'Utilities/common'
+import { finalConfettiRain, ACCESS, useHasAccess } from 'Utilities/common'
 import displayedTranslations from '../displayedTranslations'
 
 const WRONG_FLASH_MS = 700
@@ -32,6 +32,7 @@ const letterFor = index => {
 // Matching deck: terms and descriptions in two independently shuffled columns. Pick one from each
 // side to pair them; the backend records every attempt as the `match` exercise.
 const Match = ({ cards, postAnswer, onCompleted, handleNewDeck }) => {
+  const hasAssistant = useHasAccess(ACCESS.HIGH)
   const [selected, setSelected] = useState(null)
   const [matched, setMatched] = useState([])
   const [wrong, setWrong] = useState(null)
@@ -165,7 +166,7 @@ const Match = ({ cards, postAnswer, onCompleted, handleNewDeck }) => {
         <span data-cy="flashcard-match-progress">
           <FormattedMessage id="flashcard-match-progress" /> {matched.length} / {cards.length}
         </span>
-        {complete && (
+        {complete && !hasAssistant && (
           <AppButton variant="primary" data-cy="flashcard-match-new-deck" onClick={handleNewDeck}>
             <FormattedMessage id="next-card-deck" />
           </AppButton>
