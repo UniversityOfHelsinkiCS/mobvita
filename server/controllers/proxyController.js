@@ -2,6 +2,8 @@ const { axios } = require('#util/common')
 
 const TIMEOUT = 180000
 const useMockContextTranslation = process.env.MOCK_CTX_TRANSLATE === 'true'
+// Keeps proxied paths under REVITA_URL even if they look absolute; MT calls need absolute URLs.
+const REVITA_ONLY = { allowAbsoluteUrls: false }
 
 const escapeHtml = value => String(value || '')
   .replace(/&/g, '&amp;')
@@ -13,14 +15,22 @@ const escapeHtml = value => String(value || '')
 // Forwards a GET to the Revita backend with the trimmed headers.
 const proxyGet = async (req, res) => {
   const { url } = req
-  const response = await axios.get(url, { headers: req.proxyHeaders, timeout: TIMEOUT })
+  const response = await axios.get(url, {
+    ...REVITA_ONLY,
+    headers: req.proxyHeaders,
+    timeout: TIMEOUT,
+  })
   res.send(response.data)
 }
 
 // Forwards a POST and its body to the Revita backend with the trimmed headers.
 const proxyPost = async (req, res) => {
   const { url } = req
-  const response = await axios.post(url, req.body, { headers: req.proxyHeaders, timeout: TIMEOUT })
+  const response = await axios.post(url, req.body, {
+    ...REVITA_ONLY,
+    headers: req.proxyHeaders,
+    timeout: TIMEOUT,
+  })
   res.send(response.data)
 }
 
@@ -34,6 +44,7 @@ const proxyFilePost = async (req, res) => {
   Object.entries(req.body).forEach(entry => data.append(entry[0], entry[1]))
 
   const response = await axios.post(url, data, {
+    ...REVITA_ONLY,
     headers: { authorization: req.headers.authorization },
     timeout: TIMEOUT,
   })

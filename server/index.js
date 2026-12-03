@@ -7,6 +7,7 @@ const headers = require('#middleware/headerMiddleware')
 const swaggerUi = require('swagger-ui-express')
 const YAML = require('yaml')
 const fileCheck = require('#middleware/fileCheckMiddleware')
+const pathCheck = require('#middleware/pathCheckMiddleware')
 
 const swaggerPath = path.join(__dirname, '..', 'swagger.yaml')
 const swaggerDocument = YAML.parse(fs.readFileSync(swaggerPath, 'utf8'))
@@ -14,6 +15,7 @@ const app = express()
 
 const distPath = path.join(__dirname, '..', 'dist')
 
+app.use(pathCheck)
 app.use(express.json({ limit: '10mb' }))
 app.use(fileCheck)
 app.use(headers)
