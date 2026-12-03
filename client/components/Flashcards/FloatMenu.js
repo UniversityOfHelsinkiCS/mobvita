@@ -14,7 +14,7 @@ import ViewList from '@mui/icons-material/ViewList'
 import AppIcon from 'Components/ui/AppIcon'
 import { backgroundColors, images } from 'Utilities/common'
 import SelectLanguage from './SelectLanguage'
-import { TERMINOLOGY, flashcardModePath } from './terminology'
+import { flashcardModePath, useSameLanguageDeck } from './terminology'
 
 // One FAB row: round icon + label, wrapped in its explanation tooltip.
 const FabOption = ({ handleClick, iconStyle, translationId, tooltip, children }) => (
@@ -85,15 +85,15 @@ const CardManagementOptions = ({ handleOptionClick }) => {
   )
 }
 
-// Practice-mode rows of the flashcard FAB menu, one per exercise; terminology hides translate.
-const PracticeModeOptions = ({ handleOptionClick, inTerminology }) => {
+// Practice-mode rows of the flashcard FAB menu, one per exercise; X -> X decks keep only two.
+const PracticeModeOptions = ({ handleOptionClick, sameLanguage }) => {
   const { flashcardArticles } = useSelector(({ metadata }) => metadata)
 
   const articleLabel = flashcardArticles && flashcardArticles.join('/')
 
   return (
     <div className="gap-row-sm mt-nm">
-      {!inTerminology && (
+      {!sameLanguage && (
         <FabOption
           handleClick={() => {
             handleOptionClick('fillin')
@@ -125,7 +125,7 @@ const PracticeModeOptions = ({ handleOptionClick, inTerminology }) => {
       >
         <AppIcon src={images.inherit} size={18} style={{ margin: 'auto' }} />
       </FabOption>
-      {flashcardArticles && (
+      {flashcardArticles && !sameLanguage && (
         <button
           type="button"
           onClick={() => handleOptionClick('article')}
@@ -140,17 +140,19 @@ const PracticeModeOptions = ({ handleOptionClick, inTerminology }) => {
           <span className="flashcard-fab-text">{articleLabel}</span>
         </button>
       )}
-      <FabOption
-        handleClick={() => handleOptionClick('quick')}
-        iconStyle={{
-          paddingBottom: '0.4em',
-          paddingTop: '0.2em',
-          backgroundColor: 'rgb(253, 253, 150)' }}
-        translationId="Quick cards"
-        tooltip='flashcards-quick-cards-EXPLANATION'
-      >
-        <Bolt sx={{ margin: 'auto' }} />
-      </FabOption>
+      {!sameLanguage && (
+        <FabOption
+          handleClick={() => handleOptionClick('quick')}
+          iconStyle={{
+            paddingBottom: '0.4em',
+            paddingTop: '0.2em',
+            backgroundColor: 'rgb(253, 253, 150)' }}
+          translationId="Quick cards"
+          tooltip='flashcards-quick-cards-EXPLANATION'
+        >
+          <Bolt sx={{ margin: 'auto' }} />
+        </FabOption>
+      )}
     </div>
   )
 }
@@ -161,6 +163,7 @@ const FloatMenu = () => {
 
   const navigate = useNavigate()
   const { type, storyId } = useParams()
+  const sameLanguage = useSameLanguageDeck()
 
   const handleFabClick = () => {
     setOpen(!open)
@@ -181,7 +184,7 @@ const FloatMenu = () => {
         <div className="flex-column-reverse pb-sm slide-from-left" style={{ paddingLeft: '0.3em' }}>
           <PracticeModeOptions
             handleOptionClick={handleOptionClick}
-            inTerminology={type === TERMINOLOGY}
+            sameLanguage={sameLanguage}
           />
           <CardManagementOptions
             handleOptionClick={handleOptionClick}

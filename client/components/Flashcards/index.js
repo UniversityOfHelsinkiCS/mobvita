@@ -17,7 +17,13 @@ import SettingButton from 'Components/SettingsButton'
 import FlashcardsChatbot from 'Components/ChatBot/FlashcardsChatbot'
 import HelperSidebar from 'Components/PracticeView/HelperSidebar'
 import { setHelperSidebarOpen } from 'Utilities/redux/helperSidebarReducer'
-import { TERMINOLOGY, TERMINOLOGY_DEFAULT_MODE, TERMINOLOGY_EXCLUDED_MODES } from './terminology'
+import {
+  TERMINOLOGY,
+  TERMINOLOGY_DEFAULT_MODE,
+  SAME_LANGUAGE_MODES,
+  flashcardModePath,
+  useSameLanguageDeck,
+} from './terminology'
 
 import './Flashcards.scss'
 
@@ -66,16 +72,20 @@ const Flashcards = () => {
 
   const inBlueCardsTest = location.pathname.includes('test')
   const inTerminology = type === TERMINOLOGY
-  const terminologyModeExcluded = inTerminology && TERMINOLOGY_EXCLUDED_MODES.includes(mode)
+  const sameLanguageDeck = useSameLanguageDeck()
+  // No mode renders fill-in; the blue-cards test keeps its own fill-in flow.
+  const modeHidden =
+    sameLanguageDeck &&
+    !inBlueCardsTest &&
+    PRACTICE_MODES.includes(mode ?? 'fillin') &&
+    !SAME_LANGUAGE_MODES.includes(mode)
 
-  // A terminology deck has no translate cards, so its fill-in URL falls through to matching.
+  // An X -> X deck only offers reversed and matching, so other mode URLs fall through to matching.
   useEffect(() => {
-    if (terminologyModeExcluded) {
-      navigate(`/flashcards/${TERMINOLOGY_DEFAULT_MODE}/${TERMINOLOGY}/${storyId}`, {
-        replace: true,
-      })
+    if (modeHidden) {
+      navigate(flashcardModePath(TERMINOLOGY_DEFAULT_MODE, type, storyId), { replace: true })
     }
-  }, [terminologyModeExcluded, storyId])
+  }, [modeHidden, type, storyId])
 
   // Reset prompt state only when user moves to creation/list views.
   useEffect(() => {
@@ -135,9 +145,9 @@ const Flashcards = () => {
     }
   }
 
-  // The view for the current mode; nothing while an excluded terminology mode redirects.
+  // The view for the current mode; nothing while a hidden X -> X mode redirects.
   const content = () => {
-    if (terminologyModeExcluded) return null
+    if (modeHidden) return null
     switch (mode) {
       case 'new':
         return <FlashcardCreation />
@@ -184,10 +194,10 @@ const Flashcards = () => {
     { value: 'new', label: <FormattedMessage id="Add flashcard" />, icon: tabIcon(images.plusOutline) },
   ]
 
-  // "Practice" opens fill-in, or matching inside a terminology deck.
+  // "Practice" opens fill-in, or matching inside an X -> X deck.
   const handleTabChange = value => {
     if (value === 'new') navigate('/flashcards/new')
-    else if (value === 'fillin' && inTerminology) pushWithOptionalContext(TERMINOLOGY_DEFAULT_MODE)
+    else if (value === 'fillin' && sameLanguageDeck) pushWithOptionalContext(TERMINOLOGY_DEFAULT_MODE)
     else pushWithOptionalContext(value)
   }
 

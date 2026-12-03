@@ -102,9 +102,7 @@ const Practice = ({ mode, open, setHasAnsweredBlueCards }) => {
   const { type, storyId } = useParams()
   // Terminology cards pair a word with an explanation in the learning language itself.
   const deckLanguage = type === TERMINOLOGY ? learningLanguage : dictionaryLanguage
-  // Quick cards uses the default translate set, which has no terminology; reversed's set does.
-  const exercise =
-    type === TERMINOLOGY && mode === 'quick' ? MODE_EXERCISE.learn : MODE_EXERCISE[mode]
+  const exercise = MODE_EXERCISE[mode]
   const dispatch = useDispatch()
   const swiperRef = useRef(null)
   const swipeIndexRef = useRef(0)

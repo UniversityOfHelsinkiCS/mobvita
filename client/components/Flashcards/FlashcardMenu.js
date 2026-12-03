@@ -6,13 +6,13 @@ import TextFields from '@mui/icons-material/TextFields'
 import AppTabs from 'Components/ui/AppTabs'
 import AppIcon from 'Components/ui/AppIcon'
 import { images } from 'Utilities/common'
-import { TERMINOLOGY, TERMINOLOGY_EXCLUDED_MODES, flashcardModePath } from './terminology'
+import { SAME_LANGUAGE_MODES, flashcardModePath, useSameLanguageDeck } from './terminology'
 
 // Practice-mode tab icon at 18px.
 const tabIcon = src => <AppIcon src={src} size={18} />
 
-// The desktop practice-mode bar: one tab per flashcard exercise; terminology drops translate cards.
-const PracticeModeOptions = ({ handleOptionClick, mode, inTerminology }) => {
+// The desktop practice-mode bar: one tab per flashcard exercise; X -> X decks keep only two.
+const PracticeModeOptions = ({ handleOptionClick, mode, sameLanguage }) => {
   const { flashcardArticles } = useSelector(({ metadata }) => metadata)
   const articleLabel = flashcardArticles && flashcardArticles.join(' / ')
 
@@ -44,7 +44,7 @@ const PracticeModeOptions = ({ handleOptionClick, mode, inTerminology }) => {
       icon: tabIcon(images.quick),
       tooltip: 'flashcards-quick-cards-EXPLANATION',
     },
-  ].filter(tab => !inTerminology || !TERMINOLOGY_EXCLUDED_MODES.includes(tab.value))
+  ].filter(tab => !sameLanguage || SAME_LANGUAGE_MODES.includes(tab.value))
 
   // 1px green outline around the whole bar so it reads against the cream card.
   return <AppTabs tabs={tabs} value={mode} onChange={handleOptionClick} fullWidth bordered variant='inner' />
@@ -54,6 +54,7 @@ const PracticeModeOptions = ({ handleOptionClick, mode, inTerminology }) => {
 const FlashcardMenu = () => {
   const navigate = useNavigate()
   const { mode, type, storyId } = useParams()
+  const sameLanguage = useSameLanguageDeck()
 
   // Switching mode keeps a story or terminology deck, but leaves the blue-cards test entirely.
   const handleOptionClick = nextMode => navigate(flashcardModePath(nextMode, type, storyId))
@@ -66,7 +67,7 @@ const FlashcardMenu = () => {
         <PracticeModeOptions
           handleOptionClick={handleOptionClick}
           mode={mode}
-          inTerminology={type === TERMINOLOGY}
+          sameLanguage={sameLanguage}
         />
       )}
     </div>
