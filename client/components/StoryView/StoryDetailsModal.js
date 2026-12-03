@@ -119,11 +119,14 @@ const StoryDetailsModal = ({
   const isOwner = story.user === user?.oid
   const isDeveloper = useIsDeveloper()
   const repoLocked = inGroupLibrary && Boolean(currentGroup?.is_repo) && !isDeveloper
-  const canEdit = (isOwner || (inGroupLibrary && Boolean(currentGroup?.is_teaching))) && !repoLocked
+  // Flashcards-only stories have no text: no edit/rename, copy, compete, crossword or RC.
+  const isFlashcardOnly = Boolean(story.flashcardsOnly)
+  const canEdit =
+    (isOwner || (inGroupLibrary && Boolean(currentGroup?.is_teaching))) &&
+    !repoLocked &&
+    !isFlashcardOnly
   const canRename = canEdit && (isDeveloper || !story.in_repo)
   const canToggleVisibility = inGroupLibrary && isTeacher && !repoLocked
-  // Flashcards-only stories have no text: no edit, copy, compete, crossword or RC (rename stays).
-  const isFlashcardOnly = Boolean(story.flashcardsOnly)
   const canCopy = !isOwner && !isAnonymous && !isFlashcardOnly
   const storyLoadingProgress = useSelector(
     ({ stories }) => stories.loadingProgress?.[story?._id] || EMPTY_LOADING_PROGRESS
@@ -426,7 +429,7 @@ const StoryDetailsModal = ({
                   <FormattedMessage id={copying ? 'copying-stories' : 'copy-to-my-library'} />
                 </AppButton>
               )}
-              {canEdit && !isFlashcardOnly && (
+              {canEdit && (
                 <Link to={`/stories/${story._id}/edit`}>
                   <AppButton variant="contrast-outline" sx={{ gap: '0.5em', whiteSpace: 'nowrap' }}>
                     <AppIcon src={images.iconEdit} size={24} />
