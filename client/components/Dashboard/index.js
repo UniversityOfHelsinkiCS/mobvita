@@ -112,7 +112,7 @@ const Dashboard = () => {
               checked={!!user?.high_access}
               disabled={userPending}
               onChange={ev => dispatch(updateHighAccess(ev.target.checked))}
-              inputProps={{ 'data-cy': 'self-high-access-toggle' }}
+              slotProps={{ input: { 'data-cy': 'self-high-access-toggle' } }}
             />
           }
           label={`High access: ${user?.high_access ? 'on' : 'off'}`}
@@ -142,7 +142,7 @@ const Dashboard = () => {
             value={newDomain}
             onChange={ev => setNewDomain(ev.target.value)}
             style={{ flex: 1 }}
-            inputProps={{ 'data-cy': 'partner-domain-input' }}
+            slotProps={{ htmlInput: { 'data-cy': 'partner-domain-input' } }}
           />
           <TextField
             label="Name (optional)"
@@ -150,7 +150,7 @@ const Dashboard = () => {
             value={newPartnerName}
             onChange={ev => setNewPartnerName(ev.target.value)}
             style={{ flex: 1 }}
-            inputProps={{ 'data-cy': 'partner-name-input' }}
+            slotProps={{ htmlInput: { 'data-cy': 'partner-name-input' } }}
           />
           <Button
             type="submit"
@@ -232,7 +232,7 @@ const Dashboard = () => {
                         checked={!!partner.high_access}
                         disabled={partnerSaving}
                         onChange={ev => handleTogglePartnerAccess(partner, ev.target.checked)}
-                        inputProps={{ 'data-cy': 'partner-high-access-toggle' }}
+                        slotProps={{ input: { 'data-cy': 'partner-high-access-toggle' } }}
                       />
                     }
                     label={`High access: ${partner.high_access ? 'on' : 'off'}`}
@@ -263,7 +263,7 @@ const Dashboard = () => {
             value={query}
             onChange={ev => setQuery(ev.target.value)}
             style={{ flex: 1 }}
-            inputProps={{ 'data-cy': 'admin-user-query' }}
+            slotProps={{ htmlInput: { 'data-cy': 'admin-user-query' } }}
           />
           <Button type="submit" variant="contained" disabled={!query.trim() || pending} data-cy="admin-search-users">
             Search
@@ -322,7 +322,7 @@ const Dashboard = () => {
                       checked={!!u.high_access}
                       disabled={savingUid != null}
                       onChange={ev => dispatch(setUserHighAccess(u.uid, ev.target.checked))}
-                      inputProps={{ 'data-cy': 'admin-high-access-toggle' }}
+                      slotProps={{ input: { 'data-cy': 'admin-high-access-toggle' } }}
                     />
                   }
                   label={`High access: ${u.high_access ? 'on' : 'off'}`}

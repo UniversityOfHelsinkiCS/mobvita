@@ -81,7 +81,7 @@ const AnnotationForm = ({
                   sx={{ p: 0, mr: '0.5em' }}
                   checked={publicNote}
                   onChange={() => setPublicNote(!publicNote)}
-                  inputProps={{ 'data-cy': 'annotation-public-note-checkbox' }}
+                  slotProps={{ input: { 'data-cy': 'annotation-public-note-checkbox' } }}
                 />
               }
               label={intl.formatMessage({ id: 'public-note-checkbox' })}

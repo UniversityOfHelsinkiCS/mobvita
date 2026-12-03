@@ -576,10 +576,12 @@ export default function NavBar() {
                   onChange={handleStudentViewSwitch}
                   offColor={colors.blue}
                   size={tinyWindow ? 'sm' : undefined}
-                  inputProps={{
-                    'aria-label': `${intl.formatMessage({ id: 'teacher' })} / ${intl.formatMessage({
-                      id: 'student',
-                    })}`,
+                  slotProps={{
+                    input: {
+                      'aria-label': `${intl.formatMessage({ id: 'teacher' })} / ${intl.formatMessage({
+                        id: 'student',
+                      })}`,
+                    },
                   }}
                 />
                 {!tinyWindow && (
