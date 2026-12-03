@@ -40,12 +40,10 @@ const UploadFromWeb = ({ closeModal, setActiveComponent }) => {
   const favouriteSites = useSelector(({ user }) => user?.data?.user?.favourite_sites ?? EMPTY_SITES)
 
   const storyUploading = pending || storyId
-  // The selector mirrors the field: the bookmark whose URL is in the field, else the placeholder.
-  const selectedBookmark = favouriteSites.find(site => site.url === storyUrl)
   const bookmarkUrl = toBookmarkUrl(storyUrl)
   const canBookmark =
     Boolean(bookmarkUrl) &&
-    !selectedBookmark &&
+    !favouriteSites.some(site => site.url === storyUrl) &&
     !favouriteSites.some(site => site.url.toLowerCase() === bookmarkUrl)
 
   // Uploads the URL as a story into the library folder the user is in.
@@ -63,6 +61,9 @@ const UploadFromWeb = ({ closeModal, setActiveComponent }) => {
     dispatch(updateFavouriteSites([...favouriteSites, { url: bookmarkUrl, difficulty: 0 }]))
     setStoryUrl('')
   }
+
+  // A picked bookmark opens in a new tab to browse for an article; it never fills the URL field.
+  const openBookmark = url => window.open(url, '_blank', 'noopener,noreferrer')
 
   const removeBookmark = url => {
     dispatch(updateFavouriteSites(favouriteSites.filter(site => site.url !== url)))
@@ -97,8 +98,8 @@ const UploadFromWeb = ({ closeModal, setActiveComponent }) => {
     <div className="upload-from-web">
       <AppSelect
         variant="contrast-outline"
-        value={selectedBookmark?.url ?? ''}
-        onChange={setStoryUrl}
+        value=""
+        onChange={openBookmark}
         options={bookmarkOptions}
         placeholder={intl.formatMessage({ id: 'bookmarks-recommended' })}
         matchTriggerWidth
