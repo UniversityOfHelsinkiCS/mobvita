@@ -1,0 +1,356 @@
+// Home page: action buttons, progress card, leaderboard and medal summaries, practice modal.
+
+// Ring / gridline track; EloChart's TRACK draws the SVG ring with the same colour.
+$homeview-progress-track: #e4e1d3;
+
+// ---------- Page layout (index.js) ----------
+
+// Page column under the shared `cont` layout; children are spaced 0.5rem apart.
+.homeview-page {
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+
+  & > :not(:last-child) {
+    margin-bottom: 0.5rem;
+  }
+}
+
+.homeview-body {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+// Desktop layout: children are spaced 1rem apart.
+.homeview-desktop {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  justify-content: space-between;
+
+  & > :not(:last-child) {
+    margin-bottom: 1rem;
+  }
+}
+
+.homeview-beta {
+  color: red;
+}
+
+// Two classes so it beats the global `.homeview-btns-cont` grid regardless of stylesheet order.
+.homeview-btns-cont.homeview-btns-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.homeview-main-row {
+  gap: 1.5em;
+  padding-bottom: 1rem;
+}
+
+// Learners get the action cards and the progress column side by side.
+.homeview-main-row--split {
+  display: flex;
+}
+
+.homeview-side-column {
+  display: flex;
+  flex-direction: column;
+  width: 350px;
+  gap: 1.9em;
+}
+
+.homeview-mobile-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5em;
+  margin-bottom: 5.5em;
+}
+
+// Cream card shared by the progress card and the leaderboard summary.
+.homeview-card {
+  box-sizing: border-box;
+  background-color: $color-card;
+  border-radius: 30px;
+  padding: 24px 28px;
+  color: $color-ink;
+}
+
+.homeview-leaderboard-link {
+  text-decoration: none;
+}
+
+.homeview-medal-summary {
+  display: flex;
+  justify-content: space-evenly;
+  padding: 1.2em 0.5em 1em 0.5em;
+}
+
+.homeview-medal-amount {
+  padding: 0 0.5rem 0.5rem;
+}
+
+// ---------- Progress card (EloChart.js) ----------
+
+.homeview-progress-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.homeview-progress-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.homeview-progress-current-level {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: default;
+}
+
+.homeview-progress-current-level-label {
+  color: $color-muted;
+  font-size: 14px;
+}
+
+.homeview-progress-ring {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.homeview-progress-ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 15px;
+  color: $color-ink;
+}
+
+.homeview-progress-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin-top: 16px;
+}
+
+.homeview-progress-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: default;
+
+  // Element + class so it beats MUI's `.MuiSvgIcon-root` size regardless of stylesheet order.
+  svg {
+    font-size: 18px;
+  }
+}
+
+.homeview-progress-section-label {
+  color: $color-muted;
+  font-size: 15px;
+}
+
+.homeview-progress-hours-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.homeview-progress-hours-pill {
+  background-color: $color-panel;
+  color: $color-ink;
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.homeview-progress-hours-wrap {
+  margin-top: 12px;
+}
+
+.homeview-progress-hours {
+  display: flex;
+  gap: 12px;
+}
+
+.homeview-progress-hours-chart {
+  position: relative;
+  width: 100%;
+  height: 150px;
+  margin-left: 34px;
+}
+
+.homeview-progress-hours-gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.homeview-progress-hours-axis-label {
+  position: absolute;
+  left: -34px;
+  top: -9px;
+  font-size: 12px;
+  color: $color-muted;
+}
+
+.homeview-progress-hours-line {
+  border-top: 1px solid $homeview-progress-track;
+  width: 100%;
+}
+
+.homeview-progress-hours-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 8px;
+}
+
+.homeview-progress-hours-bar {
+  flex: 1;
+  max-width: 44px;
+  background-color: $color-green;
+  border-radius: 12px;
+}
+
+.homeview-progress-week-labels {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+  margin-left: 46px;
+  margin-top: 6px;
+}
+
+.homeview-progress-week-label {
+  flex: 1;
+  max-width: 44px;
+  text-align: center;
+  font-size: 12px;
+  color: $color-muted;
+}
+
+.homeview-progress-achievements {
+  margin-top: 20px;
+}
+
+.homeview-progress-achievements-label {
+  margin-bottom: 8px;
+}
+
+.homeview-progress-medals {
+  display: flex;
+  gap: 10px;
+}
+
+.homeview-progress-medal {
+  width: 40px;
+}
+
+.homeview-progress-medals-empty {
+  color: $color-muted;
+  font-size: 13px;
+}
+
+// ---------- Practice modal (PracticeModal.js) ----------
+
+.practice-modal-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.practice-modal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.practice-modal-label {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 18px;
+  color: $color-ink;
+}
+
+.practice-modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+// Figma pads 16px 20px inside a 2px inner stroke; CSS borders add, so padding is 2px less.
+.practice-pick {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 68px;
+  padding: 14px 18px;
+  border: 2px solid $color-card-border;
+  border-radius: 30px;
+  background-color: $color-surface;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover {
+    background-color: $color-card;
+    border-color: $color-focus;
+  }
+}
+
+.practice-pick--loading {
+  justify-content: center;
+  cursor: default;
+
+  &:hover {
+    background-color: $color-surface;
+    border-color: $color-card-border;
+  }
+}
+
+.practice-pick-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.practice-pick-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 28px;
+  color: $color-ink;
+}
+
+.practice-pick-count {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 22px;
+  color: $color-muted;
+}
