@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import AppDialog from 'Components/ui/AppDialog'
 
+// "About us" dialog: what Revita is, its main features and third-party credits.
 export default function AboutUs({ trigger }) {
   const [open, setOpen] = useState(false)
 
@@ -145,13 +146,14 @@ export default function AboutUs({ trigger }) {
               <a
                 href="//responsivevoice.org/"
                 target="_blank"
+                rel="noopener noreferrer"
                 title="ResponsiveVoice Text To Speech"
               >
                 ResponsiveVoice
               </a>{' '}
               used under{' '}
               <a
-                rel="license"
+                rel="license noopener noreferrer"
                 href="http://creativecommons.org/licenses/by-nc-nd/4.0/"
                 title="Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License"
                 target="_blank"

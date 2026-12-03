@@ -643,7 +643,7 @@ export default function NavBar() {
               >
                 <FormattedMessage id="your-profile" defaultMessage="Your Profile" />
               </AppMenuItem>
-              <AppMenuItem
+              {/* <AppMenuItem
                 icon={<AppIcon src={images.bell04} size={22} />}
                 href={NewsWebSite}
                 target="_blank"
@@ -675,7 +675,7 @@ export default function NavBar() {
                     </span>
                   )}
                 </span>
-              </AppMenuItem>
+              </AppMenuItem> */}
               {/* The two roles are separate pages: a teacher manages groups, a student joins one
                   with a key. Which one this opens follows the view the user is in. */}
               <AppMenuItem
