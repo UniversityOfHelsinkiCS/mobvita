@@ -122,7 +122,9 @@ const StoryDetailsModal = ({
   const canEdit = (isOwner || (inGroupLibrary && Boolean(currentGroup?.is_teaching))) && !repoLocked
   const canRename = canEdit && (isDeveloper || !story.in_repo)
   const canToggleVisibility = inGroupLibrary && isTeacher && !repoLocked
-  const canCopy = !isOwner && !isAnonymous
+  // Flashcards-only stories have no text: no edit, copy, compete, crossword or RC (rename stays).
+  const isFlashcardOnly = Boolean(story.flashcardsOnly)
+  const canCopy = !isOwner && !isAnonymous && !isFlashcardOnly
   const storyLoadingProgress = useSelector(
     ({ stories }) => stories.loadingProgress?.[story?._id] || EMPTY_LOADING_PROGRESS
   )
@@ -195,7 +197,7 @@ const StoryDetailsModal = ({
   const canAuthorExercises = useHasAccess(ACCESS.HIGH)
   const showCreateControlStory = showCreateControlStoryButton && canAuthorExercises
   const showReadingComprehension =
-    isTeacher && savedLibrarySelection === 'private' && canAuthorExercises
+    isTeacher && savedLibrarySelection === 'private' && canAuthorExercises && !isFlashcardOnly
   const showManagementPills =
     showCreateControlStory || showReadingComprehension || showCancelControlStoryButton
   const showManageRow =
@@ -332,7 +334,7 @@ const StoryDetailsModal = ({
           </Box>
 
           {/* Group 2 — Compete / Crossword (student) */}
-          {!isTeacher && (
+          {!isTeacher && !isFlashcardOnly && (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: '0.75em' }}>
               <ActionPill
                 to={`/stories/${story._id}/compete`}
@@ -424,7 +426,7 @@ const StoryDetailsModal = ({
                   <FormattedMessage id={copying ? 'copying-stories' : 'copy-to-my-library'} />
                 </AppButton>
               )}
-              {canEdit && (
+              {canEdit && !isFlashcardOnly && (
                 <Link to={`/stories/${story._id}/edit`}>
                   <AppButton variant="contrast-outline" sx={{ gap: '0.5em', whiteSpace: 'nowrap' }}>
                     <AppIcon src={images.iconEdit} size={24} />
