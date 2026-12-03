@@ -234,10 +234,23 @@ $homeview-progress-track: #e4e1d3;
 
 .homeview-progress-week-labels {
   display: flex;
+  margin-top: 6px;
+}
+
+// Same width as the chart's left margin, so "Week" sits under the hour labels.
+.homeview-progress-week-title {
+  flex: 0 0 34px;
+  font-size: 12px;
+  color: $color-muted;
+  white-space: nowrap;
+}
+
+// Mirrors `.homeview-progress-hours-bars`, so the numbers line up with the bars.
+.homeview-progress-week-numbers {
+  display: flex;
+  flex: 1;
   justify-content: space-around;
   gap: 8px;
-  margin-left: 46px;
-  margin-top: 6px;
 }
 
 .homeview-progress-week-label {
