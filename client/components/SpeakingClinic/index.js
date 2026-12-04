@@ -88,22 +88,16 @@ const SpeakingClinic = () => {
     [session, busy, hint],
   )
 
-  // Plays the character line at dialogue[index]; audio is fetched once and cached.
-  const play = async (index, sessionId = session?.session_id) => {
+  // Keeps a line's audio (sent with the line by the API) and plays it; replays use the saved copy.
+  const play = async (index, audio) => {
+    if (audio) audioCache.current[index] = audio
+    const url = audioCache.current[index]
+    if (!url) {
+      setError(msg('speaking-clinic-audio-error', 'No audio right now; the text is shown instead.'))
+      setShowText(true)
+      return
+    }
     try {
-      let url = audioCache.current[index]
-      if (!url) {
-        setPlaying(index)
-        const response = await callApi(
-          `${base}/sessions/${sessionId}/turns/${index}/audio`,
-          'get',
-          undefined,
-          undefined,
-          { responseType: 'blob' },
-        )
-        url = URL.createObjectURL(response.data)
-        audioCache.current[index] = url
-      }
       player.current?.pause()
       player.current = new Audio(url)
       setPlaying(index)
@@ -141,7 +135,7 @@ const SpeakingClinic = () => {
       setVocab([])
       setHint('')
       setAttempt(null)
-      if (!sessionId) play(0, response.data.session.session_id)
+      if (!sessionId) play(0, response.data.audio)
     } catch (requestError) {
       fail(
         requestError,
@@ -160,14 +154,15 @@ const SpeakingClinic = () => {
     setAttempt(null)
     try {
       const response = await callApi(`${base}/sessions/${session.session_id}/turns`, 'post', body)
-      const { student, reply, reply_index: replyIndex, vocabulary } = response.data
+      const { student, reply, vocabulary, audio } = response.data
+      const replyIndex = session.dialogue.length + 1
       setSession(current => ({ ...current, dialogue: [...current.dialogue, student, reply] }))
       setVocab(current => [
         ...current,
         ...(vocabulary || []).map(w => ({ ...w, spoken: !!body.attempt_id })),
       ])
       setBusy('')
-      play(replyIndex)
+      play(replyIndex, audio)
     } catch (requestError) {
       fail(
         requestError,
@@ -326,6 +321,8 @@ const SpeakingClinic = () => {
   }
 
   const { scene, dialogue } = session
+  // The newest character line; with the text switched off, only it is hidden.
+  const latest = dialogue.map(turn => turn.role).lastIndexOf('character')
   return (
     <div className="cont speaking-clinic-page">
       <div className="speaking-clinic-top">
@@ -353,17 +350,25 @@ const SpeakingClinic = () => {
             {dialogue.map((turn, index) =>
               turn.role === 'character' ? (
                 <div key={index} className="speaking-clinic-line">
-                  <button
-                    type="button"
-                    className={`speaking-clinic-play${playing === index ? ' playing' : ''}`}
-                    onClick={() => play(index)}
-                    aria-label={msg('speaking-clinic-play', 'Play')}
-                  >
-                    <VolumeUpIcon fontSize="small" />
-                  </button>
+                  {audioCache.current[index] ? (
+                    <button
+                      type="button"
+                      className={`speaking-clinic-play${playing === index ? ' playing' : ''}`}
+                      onClick={() => play(index)}
+                      aria-label={msg('speaking-clinic-play', 'Play')}
+                    >
+                      <VolumeUpIcon fontSize="small" />
+                    </button>
+                  ) : (
+                    <span className="speaking-clinic-play-space" />
+                  )}
                   <ChatBubble variant="bot">
                     <b>{scene.character_name}: </b>
-                    {showText ? turn.text : <i>{msg('speaking-clinic-listen', '(listen)')}</i>}
+                    {showText || index !== latest ? (
+                      turn.text
+                    ) : (
+                      <i>{msg('speaking-clinic-listen', '(listen)')}</i>
+                    )}
                   </ChatBubble>
                 </div>
               ) : (

@@ -32,7 +32,6 @@ router.get('/', (_req, res) => res.send('welcome to root'))
 
 router.post('/file/*path', upload.single('file'), proxyController.proxyFilePost)
 
-router.get('/speaking/:language/sessions/:id/turns/:index/audio', proxyController.proxyBinaryGet)
 router.get('/*path', proxyController.proxyGet)
 router.post('/*path', proxyController.proxyPost)
 

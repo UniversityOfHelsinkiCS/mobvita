@@ -23,18 +23,6 @@ const proxyGet = async (req, res) => {
   res.send(response.data)
 }
 
-// Forwards a GET whose reply is a file (e.g. speaking-clinic audio) as raw bytes with its type.
-const proxyBinaryGet = async (req, res) => {
-  const response = await axios.get(req.url, {
-    ...REVITA_ONLY,
-    headers: req.proxyHeaders,
-    timeout: TIMEOUT,
-    responseType: 'arraybuffer',
-  })
-  res.type(response.headers['content-type'] || 'application/octet-stream')
-  res.send(Buffer.from(response.data))
-}
-
 // Forwards a POST and its body to the Revita backend with the trimmed headers.
 const proxyPost = async (req, res) => {
   const { url } = req
@@ -103,4 +91,4 @@ const mtStatus = async (req, res) => {
 }
 
 
-module.exports = { proxyGet, proxyBinaryGet, proxyPost, proxyFilePost, mtProxyPost, mtStatus }
+module.exports = { proxyGet, proxyPost, proxyFilePost, mtProxyPost, mtStatus }
