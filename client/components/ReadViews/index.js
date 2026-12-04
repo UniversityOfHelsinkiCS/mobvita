@@ -4,10 +4,10 @@ import { useSelector, useDispatch } from 'react-redux'
 import { Link, useNavigate, useLocation } from 'react-router'
 
 const EMPTY_LOADING_PROGRESS = {}
-import { FormControlLabel, Box, Divider } from '@mui/material'
+import { Box } from '@mui/material'
 import { images } from 'Utilities/common'
 import { colors } from 'Assets/mui_theme/designTokens'
-import AppSwitch from 'Components/ui/AppSwitch'
+import PracticeSettingsDialog, { SettingSwitch } from 'Components/PracticeSettingsDialog'
 import AppSelect from 'Components/ui/AppSelect'
 import TopicsSelect from 'Components/StoryView/TopicsSelect'
 import AppDialog from 'Components/ui/AppDialog'
@@ -36,14 +36,8 @@ import {
   updateShowReviewDiff,
   updatePreviewExer,
   practiceTourViewed,
-  updateBlankFilling,
-  updateAudioTask,
-  updateSpeechTask,
-  updateMultiChoice,
-  updateAutoSpeak,
 } from 'Utilities/redux/userReducer'
 import { startPracticeTour } from 'Utilities/redux/tourReducer'
-import { autoSpeakOn, autoSpeakValue } from 'Utilities/practiceSpeech'
 import {
   learningLanguageSelector,
   getTextStyle,
@@ -71,16 +65,6 @@ import './ReadViewsStyles.css'
 // Toolbar buttons are the DS small size (36px); their leading AppIcon is 20px rather than the
 // button's default 24 so the label stays the dominant element.
 const ICON_BUTTON_SX = { gap: '0.5em' }
-
-const SettingToggle = ({ translationId, ...props }) => {
-  return (
-    <FormControlLabel
-      control={<AppSwitch {...props} />}
-      label={<FormattedHTMLMessage id={translationId} />}
-      sx={{ '& .MuiFormControlLabel-label': { marginLeft: '0.5em', color: colors.ink } }}
-    />
-  )
-}
 
 // Story preview/review page: toolbar, story text, practice settings and the helper sidebar.
 const ReadViews = ({ match }) => {
@@ -129,7 +113,7 @@ const ReadViews = ({ match }) => {
   // True while a student preview refetches a processing story, so it fetches once more when done.
   const studentStoryPollingRef = useRef(false)
   const { lesson_topics, lessons } = useSelector(({ metadata }) => metadata)
-  const { data: user, pending: userPending } = useSelector(({ user }) => user)
+  const { data: user } = useSelector(({ user }) => user)
   const uploadStoryId = useSelector(({ uploadProgress }) => uploadProgress.storyId)
   const loadingProgressByStory = useSelector(
     ({ stories }) => stories.loadingProgress ?? EMPTY_LOADING_PROGRESS,
@@ -212,9 +196,6 @@ const ReadViews = ({ match }) => {
     ),
   )
   const ownedRouteStory = oid === routeStory?.owner
-
-  const readingOn = !!user?.user?.reading_comprehension
-  const disableOtherPracticeToggles = userPending || readingOn
 
   const handleStudentChange = value => {
     const parsedValue = JSON.parse(value)
@@ -685,71 +666,23 @@ const ReadViews = ({ match }) => {
 
         <FeedbackInfoModal />
       </div>
-      <AppDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        title={<FormattedMessage id="practice-settings" />}
-      >
-        <div className="flex-col gap-row-nm">
-          {mode === 'preview' && (
-            <>
-              <SettingToggle
-                translationId="show preview"
-                checked={previewToggleOn}
-                onChange={updateUserPreviewExer}
-              />
-              <Divider />
-            </>
-          )}
-          {/* Review's highlight switch, alongside preview's — it used to sit loose in the card. */}
-          {!['practice-preview', 'preview'].includes(mode) && hiddenFeatures && (
-            <>
-              <SettingToggle
-                translationId="show-difficulty-level"
-                checked={showDifficulty}
-                onChange={updateUserReviewDiff}
-              />
-              <Divider />
-            </>
-          )}
-          <SettingToggle
-            translationId="practice-grammar-cloze-exercises"
-            checked={user?.user.blank_filling}
-            onChange={() => dispatch(updateBlankFilling(!user?.user.blank_filling))}
-            disabled={disableOtherPracticeToggles}
+      <PracticeSettingsDialog open={open} onClose={() => setOpen(false)}>
+        {mode === 'preview' && (
+          <SettingSwitch
+            translationId="show preview"
+            checked={previewToggleOn}
+            onChange={updateUserPreviewExer}
           />
-          <SettingToggle
-            translationId="practice-grammar-MC-exercises"
-            checked={user?.user.multi_choice}
-            onChange={() => dispatch(updateMultiChoice(!user?.user.multi_choice))}
-            disabled={disableOtherPracticeToggles}
+        )}
+        {/* Review's highlight switch, alongside preview's — it used to sit loose in the card. */}
+        {!['practice-preview', 'preview'].includes(mode) && hiddenFeatures && (
+          <SettingSwitch
+            translationId="show-difficulty-level"
+            checked={showDifficulty}
+            onChange={updateUserReviewDiff}
           />
-          <SettingToggle
-            translationId="practice-listening-cloze-exercises"
-            checked={user?.user.task_audio}
-            onChange={() => dispatch(updateAudioTask(!user?.user.task_audio))}
-            disabled={disableOtherPracticeToggles}
-          />
-          {hiddenFeatures && (
-            <SettingToggle
-              translationId="practice-pronunciation-exercises"
-              checked={user?.user.task_speech}
-              onChange={() => dispatch(updateSpeechTask(!user?.user.task_speech))}
-              disabled={disableOtherPracticeToggles}
-            />
-          )}
-          {/* An audio preference rather than an exercise type, so it is not disabled alongside
-              them, and it writes the same account field as the profile's Audio settings radio. */}
-          <SettingToggle
-            translationId="pronounce-context-after-check"
-            checked={autoSpeakOn(user?.user.auto_speak)}
-            onChange={() =>
-              dispatch(updateAutoSpeak(autoSpeakValue(!autoSpeakOn(user?.user.auto_speak))))
-            }
-            data-cy="preview-settings-context-speech"
-          />
-        </div>
-      </AppDialog>
+        )}
+      </PracticeSettingsDialog>
       <AppDialog
         open={topicsModal}
         onClose={() => setTopicsModal(false)}

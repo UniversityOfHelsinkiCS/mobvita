@@ -1,0 +1,38 @@
+// Figma "Settings for practice with stories" layout; two-class selectors outrank MUI's emotion rules.
+$ps-ink: #2d2c2a; // mirrors colors.ink in designTokens.js
+
+.practice-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+
+  .practice-settings__checkboxes {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .practice-settings__switch,
+  .practice-settings__checkbox {
+    margin: 0;
+  }
+
+  .practice-settings__switch {
+    gap: 12px;
+  }
+
+  .practice-settings__checkbox {
+    gap: 8px;
+
+    // Drop MUI's 9px hit padding so the 14px box sits 8px from its label.
+    .MuiCheckbox-root {
+      padding: 0;
+    }
+  }
+
+  .MuiFormControlLabel-label {
+    font-size: 16px;
+    line-height: 18px;
+    color: $ps-ink;
+  }
+}
