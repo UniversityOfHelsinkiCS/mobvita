@@ -84,7 +84,8 @@ const CheckAnswersButton = ({ handleClick, checkAnswersButtonTempDisable }) => {
         </div>
       )}
       <button
-        className="check-answers-button"
+        // Tour target on the button, not the meter: the meter is 0 wide before the first check.
+        className="check-answers-button tour-practice-check-answers"
         type="button"
         onClick={() => handleClick()}
         style={{ marginBottom: 0, height: 36 }}
@@ -94,7 +95,7 @@ const CheckAnswersButton = ({ handleClick, checkAnswersButtonTempDisable }) => {
         }
       >
         <div
-          className="attempt-bar tour-practice-check-answers"
+          className="attempt-bar"
           style={{
             // No meter before the first check, so a new snippet shows the plain button colour.
             width: attempt === 0 ? 0 : `${attemptRatioPercentage}%`,
