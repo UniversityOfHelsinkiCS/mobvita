@@ -70,6 +70,7 @@ const ReadingPracticeView = lazyRoute(
 )
 const EssayWritingView = lazyRoute(() => import('./EssayWritingView'))
 const WritingClinic = lazyRoute(() => import('./WritingClinic'))
+const SpeakingClinic = lazyRoute(() => import('./SpeakingClinic'))
 const Dashboard = lazyRoute(() => import('./Dashboard'))
 const NotFound = lazyRoute(() => import('./NotFound'))
 const UploadCachedStory = lazyRoute(() => import('./UploadCachedStory'))
@@ -377,6 +378,10 @@ export default () => {
                           <WritingClinic />
                         </DemoPublicRoute>
                       }
+                    />
+                    <Route
+                      path="/speaking-clinic"
+                      element={<ProtectedRoute component={SpeakingClinic} />}
                     />
                     {/* Hidden admin page — no link in the app; gated to developer_of_language "all" inside the component. */}
                     <Route

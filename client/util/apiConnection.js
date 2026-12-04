@@ -71,7 +71,8 @@ export const hasPendingWrites = () => pendingWrites > 0
 
 const createRequestId = () => `${Date.now()}-${Math.random().toString(16).slice(2)}`
 
-export const callApi = async (url, method = 'get', data, query) => {
+// Authenticated API call; `config` adds axios options such as `responseType: 'blob'`.
+export const callApi = async (url, method = 'get', data, query, config = {}) => {
   const user = localStorage.getItem('user')
   const token = user ? JSON.parse(user).access_token : ''
   const headers = token ? { Authorization: `Bearer ${token}` } : {}
@@ -82,6 +83,7 @@ export const callApi = async (url, method = 'get', data, query) => {
     data,
     headers,
     params: query,
+    ...config,
   })
 }
 
