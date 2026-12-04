@@ -170,13 +170,37 @@
     padding: 4px 0 12px;
   }
 
+  // Bubble and its play / slower / show-text buttons on one row; on narrow screens the
+  // buttons drop below the text.
   .speaking-clinic-line {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
+    gap: 2px;
+    max-width: 92%;
 
-    > div {
-      margin-left: 6px;
+    @media (max-width: 600px) {
+      flex-wrap: wrap;
+      max-width: 100%;
+
+      .speaking-clinic-line-actions {
+        margin-left: 28px;
+      }
     }
+  }
+
+  .speaking-clinic-line-text {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .speaking-clinic-line-actions {
+    display: flex;
+    flex: none;
+    gap: 6px;
+  }
+
+  .speaking-clinic-hidden-text {
+    color: $color-muted;
   }
 
   .speaking-clinic-play {
@@ -195,6 +219,10 @@
 
     &.playing {
       animation: speaking-clinic-pulse 1s ease-in-out infinite;
+    }
+    &.active {
+      background: $color-ink;
+      color: $color-card;
     }
   }
 
@@ -235,14 +263,6 @@
 
   .speaking-clinic-mic-label {
     color: $color-muted;
-  }
-
-  .speaking-clinic-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: $color-muted;
-    cursor: pointer;
   }
 
   .speaking-clinic-word {

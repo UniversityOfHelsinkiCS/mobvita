@@ -5,15 +5,19 @@ import { useIntl } from 'react-intl'
 import { useLocation, useNavigate } from 'react-router'
 import MicIcon from '@mui/icons-material/Mic'
 import StopIcon from '@mui/icons-material/Stop'
+import SlowMotionVideoIcon from '@mui/icons-material/SlowMotionVideo'
+import TextFieldsIcon from '@mui/icons-material/TextFields'
 import VolumeUpIcon from '@mui/icons-material/VolumeUp'
 import AppButton from 'Components/AppButton'
-import AppSwitch from 'Components/ui/AppSwitch'
 import ChatBubble from 'Components/ui/ChatBubble'
 import ChatSpinner from 'Components/ui/ChatSpinner'
 import Spinner from 'Components/Spinner'
 import { callApi } from 'Utilities/apiConnection'
 import useAudioRecorder from 'Utilities/useAudioRecorder'
 import { toDataUrl, typeLabel } from './utils'
+
+// Playback speed of "Play slower".
+const SLOW_RATE = 0.7
 
 // One speaking exercise (a dialog with an AI character); the learner answers by speaking only.
 const Exercise = ({ sessionId, base }) => {
@@ -25,7 +29,7 @@ const Exercise = ({ sessionId, base }) => {
 
   const [session, setSession] = useState(handedOver?.session || null)
   const [hint, setHint] = useState('')
-  const [showText, setShowText] = useState(true)
+  const [shownText, setShownText] = useState({}) // character lines whose text the learner opened
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [playing, setPlaying] = useState(null)
@@ -42,18 +46,23 @@ const Exercise = ({ sessionId, base }) => {
     onMicError,
   )
 
-  // Keeps a line's audio (sent with the line by the API) and plays it; replays use the saved copy.
-  const play = async (index, audio) => {
+  // Shows (or hides again) the text of character line `index`.
+  const showText = (index, show = true) => setShownText(current => ({ ...current, [index]: show }))
+
+  // Keeps a line's audio (sent with the line by the API) and plays it, at `rate` speed; replays use
+  // the saved copy. Without audio the text is shown instead.
+  const play = async (index, audio, rate = 1) => {
     if (audio) audioCache.current[index] = audio
     const url = audioCache.current[index]
     if (!url) {
       setError(msg('speaking-clinic-audio-error', 'No audio right now; the text is shown instead.'))
-      setShowText(true)
+      showText(index)
       return
     }
     try {
       player.current?.pause()
       player.current = new Audio(url)
+      player.current.playbackRate = rate
       setPlaying(index)
       player.current.onended = () => setPlaying(null)
       await player.current.play()
@@ -62,7 +71,7 @@ const Exercise = ({ sessionId, base }) => {
       // The browser blocked autoplay: the learner can still press play.
       if (playError?.name === 'NotAllowedError') return
       setError(msg('speaking-clinic-audio-error', 'No audio right now; the text is shown instead.'))
-      setShowText(true)
+      showText(index)
     }
   }
 
@@ -156,8 +165,6 @@ const Exercise = ({ sessionId, base }) => {
   }
 
   const { scene, dialogue } = session
-  // The newest character line; with the text switched off, only it is hidden.
-  const latest = dialogue.map(turn => turn.role).lastIndexOf('character')
   return (
     <div className="cont speaking-clinic-page">
       <div className="speaking-clinic-top">
@@ -188,26 +195,54 @@ const Exercise = ({ sessionId, base }) => {
             {dialogue.map((turn, index) =>
               turn.role === 'character' ? (
                 <div key={index} className="speaking-clinic-line">
-                  {audioCache.current[index] ? (
-                    <button
-                      type="button"
-                      className={`speaking-clinic-play${playing === index ? ' playing' : ''}`}
-                      onClick={() => play(index)}
-                      aria-label={msg('speaking-clinic-play', 'Play')}
-                    >
-                      <VolumeUpIcon fontSize="small" />
-                    </button>
-                  ) : (
-                    <span className="speaking-clinic-play-space" />
+                  <div className="speaking-clinic-line-text">
+                    <ChatBubble variant="bot" style={{ maxWidth: '100%' }}>
+                      <b>{scene.character_name}: </b>
+                      {/* Text stays hidden until the learner asks for it (listening first); lines
+                        without audio, e.g. in a reopened exercise, show it. */}
+                      {shownText[index] || !audioCache.current[index] ? (
+                        turn.text
+                      ) : (
+                        <i className="speaking-clinic-hidden-text">
+                          {playing === index
+                            ? msg('speaking-clinic-speaking', 'speaking…')
+                            : msg('speaking-clinic-listen', '(listen)')}
+                        </i>
+                      )}
+                    </ChatBubble>
+                  </div>
+                  {audioCache.current[index] && (
+                    <div className="speaking-clinic-line-actions">
+                      <button
+                        type="button"
+                        className={`speaking-clinic-play${playing === index ? ' playing' : ''}`}
+                        onClick={() => play(index)}
+                        aria-label={msg('speaking-clinic-play', 'Play')}
+                        title={msg('speaking-clinic-play', 'Play')}
+                      >
+                        <VolumeUpIcon fontSize="small" />
+                      </button>
+                      <button
+                        type="button"
+                        className="speaking-clinic-play"
+                        onClick={() => play(index, undefined, SLOW_RATE)}
+                        aria-label={msg('speaking-clinic-play-slow', 'Play slower')}
+                        title={msg('speaking-clinic-play-slow', 'Play slower')}
+                      >
+                        <SlowMotionVideoIcon fontSize="small" />
+                      </button>
+                      <button
+                        type="button"
+                        className={`speaking-clinic-play${shownText[index] ? ' active' : ''}`}
+                        onClick={() => showText(index, !shownText[index])}
+                        aria-pressed={!!shownText[index]}
+                        aria-label={msg('speaking-clinic-show-text', 'Show text')}
+                        title={msg('speaking-clinic-show-text', 'Show text')}
+                      >
+                        <TextFieldsIcon fontSize="small" />
+                      </button>
+                    </div>
                   )}
-                  <ChatBubble variant="bot">
-                    <b>{scene.character_name}: </b>
-                    {showText || index !== latest ? (
-                      turn.text
-                    ) : (
-                      <i>{msg('speaking-clinic-listen', '(listen)')}</i>
-                    )}
-                  </ChatBubble>
                 </div>
               ) : (
                 <ChatBubble key={index} variant="user">
@@ -248,10 +283,6 @@ const Exercise = ({ sessionId, base }) => {
             <AppButton size="sm" variant="tan-outline" onClick={askHint} disabled={!!busy}>
               {busy === 'hint' ? <Spinner inline /> : msg('speaking-clinic-hint', 'Hint')}
             </AppButton>
-            <label className="speaking-clinic-toggle">
-              <AppSwitch checked={showText} onChange={event => setShowText(event.target.checked)} />
-              {msg('speaking-clinic-show-text', "Show the character's text")}
-            </label>
           </div>
         </div>
 
