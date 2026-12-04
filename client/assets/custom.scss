@@ -804,7 +804,7 @@ body .hg-theme-default {
 }
 
 .attempt-bar {
-  background: #b1d3c2; // sage green (design system)
+  background: $color-folder-icon-stroke; // attempts meter, a shade darker than the button
 }
 
 .homeview-btn:hover,
@@ -1280,8 +1280,8 @@ body .hg-theme-default {
   height: 36px;
   padding: 0;
   border-radius: 999px;
-  border: 1px solid #b1d3c2;
-  background: #faf8ed; // cream base; the green attempt-bar fills over it
+  border: 1px solid $color-green;
+  background: $color-green; // sage base; the darker attempt-bar fills over it
   margin-bottom: 0.5rem;
   position: relative;
   outline: 0;
@@ -1289,24 +1289,18 @@ body .hg-theme-default {
   overflow: hidden;
 
   &:hover {
-    border: 1px solid #9cc6b2;
-
-    & > div {
-      background-color: #9cc6b2;
-    }
+    border: 1px solid $color-green-hover;
+    background: $color-green-hover;
   }
 
   &:focus {
     outline: 0;
-
-    & > div {
-      background-color: #9cc6b2;
-    }
   }
 
+  // The meter: rounded on the left by the button's clipping, straight where it ends.
   & > div {
     height: 2.5rem;
-    border-radius: 999px;
+    border-radius: 0;
     transition: width 500ms ease-in-out;
   }
 
@@ -1319,10 +1313,6 @@ body .hg-theme-default {
 
   &:disabled {
     opacity: 0.6;
-
-    & > div {
-      background-color: #c9ded2;
-    }
   }
 }
 

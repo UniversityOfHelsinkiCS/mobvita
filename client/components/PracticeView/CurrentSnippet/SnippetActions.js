@@ -56,7 +56,6 @@ const CheckAnswersButton = ({ handleClick, checkAnswersButtonTempDisable }) => {
 
   useEffect(() => {
     if (!snippetPending) {
-      // const isFreshAttempt = !focusedSnippet?.max_attempt || attempt === 0
       const newAttemptRatioPercentage = 100 - 100 * ((attempt + 1) / focusedSnippet?.max_attempt)
 
       if (typeof newAttemptRatioPercentage !== 'number') setBarColor('rgb(50, 170, 248)')
@@ -97,9 +96,9 @@ const CheckAnswersButton = ({ handleClick, checkAnswersButtonTempDisable }) => {
         <div
           className="attempt-bar tour-practice-check-answers"
           style={{
-            width: `${attemptRatioPercentage}%`,
+            // No meter before the first check, so a new snippet shows the plain button colour.
+            width: attempt === 0 ? 0 : `${attemptRatioPercentage}%`,
             height: '100%',
-            borderRadius: '13px',
           }}
         />
         <span
