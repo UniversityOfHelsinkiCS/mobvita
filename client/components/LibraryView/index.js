@@ -731,7 +731,8 @@ const StoryList = () => {
     )
 
     storiesToMove.forEach(story => {
-      dispatch(updateStoryPath(story._id, normalizedTargetPath, getPathTarget(story)))
+      const target = getPathTarget(story)
+      dispatch(updateStoryPath(story._id, normalizedTargetPath, target, story.flashcardsOnly))
     })
   }
 
@@ -785,7 +786,7 @@ const StoryList = () => {
 
     getStoriesInFolder(allStoriesInActiveLibrary, source).forEach(story => {
       const newPath = getRenamedItemPath(story.path, source, newFolderPath)
-      dispatch(updateStoryPath(story._id, newPath, getPathTarget(story)))
+      dispatch(updateStoryPath(story._id, newPath, getPathTarget(story), story.flashcardsOnly))
     })
 
     setLocalFolders(currentLocalFolders =>
@@ -966,6 +967,7 @@ const StoryList = () => {
           story._id,
           getRenamedItemPath(story.path, normalizedOldPath, newFolderPath),
           getPathTarget(story),
+          story.flashcardsOnly,
         ),
       )
     })

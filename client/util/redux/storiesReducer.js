@@ -192,11 +192,12 @@ export const updateTempExerciseTopics = topics => ({ type: 'SAVE_STORY_INTERMEDI
 
 // Moves a story to folder `path`. `target` says whose path: { groupId } = that group's share path,
 // { sharedWithMe: true } = the receiver's private share path, none = the owner's own path.
-export const updateStoryPath = (storyId, path, target = {}) => {
-  const route = `/stories/${storyId}`
+// Flashcards-only stories (`isPack`) go to POST /flashcards/pack/{id} with the same body.
+export const updateStoryPath = (storyId, path, target = {}, isPack = false) => {
+  const route = isPack ? `/flashcards/pack/${storyId}` : `/stories/${storyId}`
   const prefix = 'UPDATE_STORY_PATH'
   const payload = target.groupId ? { path, is_group_path: true } : { path }
-  return { ...callBuilder(route, prefix, 'post', payload), meta: target }
+  return { ...callBuilder(route, prefix, 'post', payload), meta: { ...target, storyId } }
 }
 
 // Copies stories into the private library; `pathDict`: story id → folder (missing → top level).
@@ -220,6 +221,20 @@ export const updateStoryDescription = (storyId, description) => {
   const route = `/stories/${storyId}`
   const prefix = 'UPDATE_STORY_DESCRIPTION'
   return callBuilder(route, prefix, 'post', { description })
+}
+
+// Renames a flashcards-only story (a pack) with POST /flashcards/pack/{id} { title }.
+export const renameFlashcardPack = (packId, title) => {
+  const route = `/flashcards/pack/${packId}`
+  return { ...callBuilder(route, 'RENAME_STORY', 'post', { title }), meta: { storyId: packId } }
+}
+
+// Saves a pack's description; the pack endpoint names the field `descriptions`.
+export const updateFlashcardPackDescription = (packId, description) => {
+  const route = `/flashcards/pack/${packId}`
+  const prefix = 'UPDATE_STORY_DESCRIPTION'
+  const payload = { descriptions: description }
+  return { ...callBuilder(route, prefix, 'post', payload), meta: { storyId: packId } }
 }
 
 // Removes a story from my library / shared list; `meta.userId` lets the reducer keep group shares.
@@ -772,7 +787,8 @@ export default (state = initialState, action) => {
         error: false,
       }
     case 'UPDATE_STORY_PATH_ATTEMPT': {
-      const storyId = getStoryIdFromRoute(action.requestSettings?.route)
+      // Id from meta: pack routes (/flashcards/pack/{id}) don't match getStoryIdFromRoute.
+      const storyId = action.meta?.storyId ?? getStoryIdFromRoute(action.requestSettings?.route)
       const path = action.requestSettings?.data?.path || ''
 
       return {
@@ -809,7 +825,8 @@ export default (state = initialState, action) => {
       return { ...state, copyInProgress: action.inProgress }
 
     case 'RENAME_STORY_ATTEMPT': {
-      const storyId = getStoryIdFromRoute(action.requestSettings?.route)
+      // Pack renames name the story in meta; story renames carry it in the route.
+      const storyId = action.meta?.storyId ?? getStoryIdFromRoute(action.requestSettings?.route)
       const title = action.requestSettings?.data?.title || ''
       const previous = (state.data || []).find(story => String(story._id) === String(storyId))
       return {
@@ -824,8 +841,10 @@ export default (state = initialState, action) => {
       }
     }
     case 'UPDATE_STORY_DESCRIPTION_ATTEMPT': {
-      const storyId = getStoryIdFromRoute(action.requestSettings?.route)
-      const description = action.requestSettings?.data?.description ?? ''
+      // Packs: id in meta and the field is `descriptions`; stories: id in the route, `description`.
+      const storyId = action.meta?.storyId ?? getStoryIdFromRoute(action.requestSettings?.route)
+      const data = action.requestSettings?.data
+      const description = data?.description ?? data?.descriptions ?? ''
       const previous = (state.data || []).find(story => String(story._id) === String(storyId))
       return {
         ...withStoryDescription(state, storyId, description),

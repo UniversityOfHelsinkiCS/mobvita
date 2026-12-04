@@ -6,14 +6,21 @@ import { Box } from '@mui/material'
 import AppButton from 'Components/AppButton'
 import AppDialog from 'Components/ui/AppDialog'
 import AppTextField from 'Components/ui/AppTextField'
-import { renameStory, updateStoryDescription } from 'Utilities/redux/storiesReducer'
+import {
+  renameStory,
+  updateStoryDescription,
+  renameFlashcardPack,
+  updateFlashcardPackDescription,
+} from 'Utilities/redux/storiesReducer'
 
-// Per-field setup: dialog title, placeholder, save action, length limit, whether empty is allowed.
+// Per-field setup: dialog title, placeholder, save action (story / flashcards pack), length limit,
+// whether empty is allowed.
 const FIELDS = {
   title: {
     titleId: 'rename-story',
     placeholderId: 'story-title',
     action: renameStory,
+    packAction: renameFlashcardPack,
     maxLength: 200,
     allowEmpty: false,
   },
@@ -21,12 +28,13 @@ const FIELDS = {
     titleId: 'Description',
     placeholderId: 'generate-story-description',
     action: updateStoryDescription,
+    packAction: updateFlashcardPackDescription,
     maxLength: 1000,
     allowEmpty: true,
   },
 }
 
-// Edits a story's title or description; closes without a request when the value is unchanged.
+// Edits a story's or flashcards pack's title or description; no request when unchanged.
 const EditStoryFieldDialog = ({ story, field, initialValue, open, onClose }) => {
   const intl = useIntl()
   const dispatch = useDispatch()
@@ -42,7 +50,7 @@ const EditStoryFieldDialog = ({ story, field, initialValue, open, onClose }) => 
   const unchanged = trimmed === original.trim()
   const invalid = !config.allowEmpty && !trimmed
 
-  // Sends the new value and closes the dialog.
+  // Sends the new value (flashcards-only stories go to the pack endpoint) and closes the dialog.
   const handleSubmit = event => {
     event.preventDefault()
     if (invalid || unchanged) {
@@ -50,7 +58,8 @@ const EditStoryFieldDialog = ({ story, field, initialValue, open, onClose }) => 
       return
     }
 
-    dispatch(config.action(story._id, trimmed))
+    const save = story.flashcardsOnly ? config.packAction : config.action
+    dispatch(save(story._id, trimmed))
     onClose()
   }
 

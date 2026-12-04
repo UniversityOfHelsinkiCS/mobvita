@@ -119,13 +119,12 @@ const StoryDetailsModal = ({
   const isOwner = story.user === user?.oid
   const isDeveloper = useIsDeveloper()
   const repoLocked = inGroupLibrary && Boolean(currentGroup?.is_repo) && !isDeveloper
-  // Flashcards-only stories have no text: no edit/rename, copy, compete, crossword or RC.
+  // Flashcards-only stories have no text: no text edit, copy, compete, crossword or RC.
+  // Rename/description still work (they save via the flashcards pack endpoint).
   const isFlashcardOnly = Boolean(story.flashcardsOnly)
-  const canEdit =
-    (isOwner || (inGroupLibrary && Boolean(currentGroup?.is_teaching))) &&
-    !repoLocked &&
-    !isFlashcardOnly
-  const canRename = canEdit && (isDeveloper || !story.in_repo)
+  const mayEdit = (isOwner || (inGroupLibrary && Boolean(currentGroup?.is_teaching))) && !repoLocked
+  const canEdit = mayEdit && !isFlashcardOnly
+  const canRename = mayEdit && (isDeveloper || !story.in_repo)
   const canToggleVisibility = inGroupLibrary && isTeacher && !repoLocked
   const canCopy = !isOwner && !isAnonymous && !isFlashcardOnly
   const storyLoadingProgress = useSelector(
