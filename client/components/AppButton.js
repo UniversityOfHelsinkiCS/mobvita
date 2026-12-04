@@ -10,6 +10,7 @@ import { colors, font, shape } from 'Assets/mui_theme/designTokens'
  *   tan              - solid sage-green fill, ink text
  *   contrast         - solid ink fill, cream text
  *   contrast-outline - transparent, ink border/text; hover fills green
+ *   contrast-outline-green - contrast-outline with a green border
  *   tan-outline      - pale-green fill, green border; hover fills green
  *   inverse          - for dark backgrounds: transparent, cream border/text; hover fills green
  *   danger           - solid red (not in the button sheet, kept for destructive actions)
@@ -67,6 +68,13 @@ const VARIANT_STYLES = {
     backgroundColor: 'transparent',
     color: colors.ink,
     border: `2px solid ${colors.ink}`,
+    '&:hover': { backgroundColor: colors.green, borderColor: colors.green, color: colors.ink },
+    '&.Mui-disabled': { backgroundColor: 'transparent', color: DISABLED_TEXT, borderColor: DISABLED_BG },
+  },
+  'contrast-outline-green': {
+    backgroundColor: 'transparent',
+    color: colors.ink,
+    border: `2px solid ${colors.green}`,
     '&:hover': { backgroundColor: colors.green, borderColor: colors.green, color: colors.ink },
     '&.Mui-disabled': { backgroundColor: 'transparent', color: DISABLED_TEXT, borderColor: DISABLED_BG },
   },

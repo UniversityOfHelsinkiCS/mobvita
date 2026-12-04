@@ -1275,7 +1275,8 @@ body .hg-theme-default {
   // Match AppButton's fixed 16px (root font-size is 14px, so 1rem would be too small).
   font-size: 16px;
   color: #2d2c2a;
-  width: 100%;
+  max-width: 430px;
+  width: 430px;
   height: 36px;
   padding: 0;
   border-radius: 999px;
