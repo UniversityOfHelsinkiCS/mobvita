@@ -330,7 +330,7 @@ const SnippetActions = ({
             variant="contrast-outline-green"
             onClick={handleRestart}
             disabled={snippets.answersPending || snippets.pending}
-            sx={{ height: 36, width: 170 }}
+            sx={{ height: 36, width: 170, pl: '12px' }}
           >
             <AppIcon src={images.flipBackward} size={18} color={colors.ink} />
             <FormattedMessage id="start-over" />

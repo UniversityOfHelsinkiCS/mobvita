@@ -20,19 +20,26 @@ import { MenuRow } from './menuRow'
  */
 export const AppMenuCloseContext = createContext(null)
 
+// The cream panel, shared with AppSelect's non-modal list so both surfaces look the same.
+export const menuPaperStyles = {
+  backgroundColor: colors.card,
+  boxShadow: '0 12px 40px rgba(0, 0, 0, 0.18)',
+  padding: '10px 15px',
+  // Scroll long lists (e.g. AppSelect language options) instead of overflowing off-screen.
+  overflowY: 'auto',
+  overflowX: 'hidden',
+  maxHeight: 'min(60vh, 420px)',
+}
+
+// Sits above the app's other overlay layers (tooltips/dialogs) so the menu isn't hidden.
+export const MENU_Z_INDEX = 3000
+
 const StyledPopover = styled(Popover, {
   shouldForwardProp: prop => prop !== 'radius' && prop !== 'menuMinWidth',
 })(({ radius, menuMinWidth }) => ({
-  // Sit above the app's other overlay layers (tooltips/dialogs) so the menu isn't hidden.
-  zIndex: 3000,
+  zIndex: MENU_Z_INDEX,
   '& .MuiPopover-paper': {
-    backgroundColor: colors.card,
-    boxShadow: '0 12px 40px rgba(0, 0, 0, 0.18)',
-    padding: '10px 15px',
-    // Scroll long lists (e.g. AppSelect language options) instead of overflowing off-screen.
-    overflowY: 'auto',
-    overflowX: 'hidden',
-    maxHeight: 'min(60vh, 420px)',
+    ...menuPaperStyles,
     borderRadius: radius,
     minWidth: menuMinWidth,
   },

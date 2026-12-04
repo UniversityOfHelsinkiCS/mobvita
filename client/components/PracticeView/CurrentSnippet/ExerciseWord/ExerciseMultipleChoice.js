@@ -2,40 +2,31 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import AppSelect from 'Components/ui/AppSelect'
-import { useTextWidth, formatGreenFeedbackText, getWordColor, getMode, skillLevels } from 'Utilities/common'
+import {
+  useTextWidth,
+  formatGreenFeedbackText,
+  getWordColor,
+  getMode,
+  skillLevels,
+  composeExerciseContext,
+} from 'Utilities/common'
 import { setFocusedWord, mcExerciseTouched } from 'Utilities/redux/practiceReducer'
 import { setCurrentContext } from 'Utilities/redux/chatbotReducer'
 import Tooltip from 'Components/PracticeView/Tooltip'
-import { composeExerciseContext } from 'Utilities/common'
 import { font } from 'Assets/mui_theme/designTokens'
 
-// Inline multiple-choice exercise: a word-sized trigger opening the choices; Up/Down pick directly.
+// Inline multiple-choice exercise: Tab opens the choices, Up/Down + Enter pick one.
 const ExerciseMultipleChoice = ({ word, snippet, handleChange }) => {
   const dispatch = useDispatch()
   const [className, setClassName] = useState('exercise-multiple')
   const [options, setOptions] = useState([])
-  const [touched, setTouched] = useState(false)
   const [show, setShow] = useState(false)
   const mode = getMode()
   const { show_review_diff, show_preview_exer, grade } = useSelector(state => state.user.data.user)
-  const [keepOpen, setKeepOpen] = useState(false)
   const { answersPending } = useSelector(({ snippets }) => snippets)
   const currentAnswer = useSelector(({ practice }) => practice.currentAnswers[`${word.ID}-${word.id}`])
-  const { attempt, focusedWord, latestMCTouched } = useSelector(({ practice }) => practice)
-  const { 
-    tested, 
-    isWrong, 
-    message, 
-    hints, 
-    ID: wordId, 
-    ref, 
-    explanation, 
-    requested_hints, 
-    frozen_messages, 
-    hint2penalty } = word
-  
-  
-  // `ref` above is one of the word's own fields, hence the explicit name for the DOM ref.
+  const { focusedWord, latestMCTouched } = useSelector(({ practice }) => practice)
+  const { tested, isWrong, hints, frozen_messages } = word
   const triggerRef = useRef(null)
 
   const value = currentAnswer ? currentAnswer.users_answer : ''
@@ -70,12 +61,6 @@ const ExerciseMultipleChoice = ({ word, snippet, handleChange }) => {
     }
   }, [latestMCTouched])
 
-
-  const maximumLength = word.choices.reduce((maxLength, currLength) => {
-    if (currLength.length > maxLength) return currLength.length
-    return maxLength
-  }, 0)
-
   let longestWord = ''
   word.choices.forEach(choice => {
     if (choice.length > longestWord.length) {
@@ -87,33 +72,10 @@ const ExerciseMultipleChoice = ({ word, snippet, handleChange }) => {
     setShow(false)
   }
 
-  const placeholder = '_'.repeat(Math.min(maximumLength, 4))
+  const placeholder = '_'.repeat(Math.min(longestWord.length, 4))
 
-  const handle = (e, word, data) => {
-    if (!touched) {
-      setTouched(true)
-      if (!tested) setClassName('exercise-multiple')
-    }
-
-    handleChange(e, word, data)
-  }
-
-  // Up/Down step through the choices like a native select, stopping at the ends.
-  const handleKeyDown = e => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
-    e.preventDefault()
-    const index = word.choices.indexOf(value)
-    const last = word.choices.length - 1
-    const next = e.key === 'ArrowDown' ? Math.min(index + 1, last) : Math.max(index - 1, 0)
-    if (word.choices[next] !== value) handle(null, word, { value: word.choices[next] })
-  }
-
-  const handleBlur = () => {
-    if (!keepOpen) {
-      setShow(false)
-    }
-    setKeepOpen(false)
-  }
+  // Hides the hint tooltip when focus leaves the exercise.
+  const handleBlur = () => setShow(false)
 
   const handleFocus = () => {
     if (hints && hints?.length > 0 || frozen_messages && frozen_messages?.length > 0) {
@@ -161,8 +123,9 @@ const ExerciseMultipleChoice = ({ word, snippet, handleChange }) => {
       <AppSelect
         options={options}
         value={value}
-        onChange={choice => handle(null, word, { value: choice })}
+        onChange={choice => handleChange(null, word, { value: choice })}
         minWidth={inputWidth}
+        openOnFocus
         trigger={
           <button
             ref={triggerRef}
@@ -173,9 +136,8 @@ const ExerciseMultipleChoice = ({ word, snippet, handleChange }) => {
             disabled={tested && !isWrong || answersPending}
             onBlur={handleBlur}
             onFocus={handleFocus}
-            onKeyDown={handleKeyDown}
             onClick={() => dispatch(mcExerciseTouched(word))}
-            className={`${className}`}
+            className={className}
             style={{
               // Must stay: a <button> resets to `font-size: 100%`, so it would grow to 1.3rem.
               fontSize: font.contentSize,
