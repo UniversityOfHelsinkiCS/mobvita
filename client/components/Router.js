@@ -383,6 +383,10 @@ export default () => {
                       path="/speaking-clinic"
                       element={<ProtectedRoute component={SpeakingClinic} />}
                     />
+                    <Route
+                      path="/speaking-clinic/:sessionId"
+                      element={<ProtectedRoute component={SpeakingClinic} />}
+                    />
                     {/* Hidden admin page — no link in the app; gated to developer_of_language "all" inside the component. */}
                     <Route
                       path="/dashboard"

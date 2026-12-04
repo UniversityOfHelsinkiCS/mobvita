@@ -14,8 +14,14 @@
   .speaking-clinic-top {
     display: flex;
     align-items: flex-start;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 12px;
+    margin-bottom: 18px;
+
+    .speaking-clinic-heading {
+      margin-bottom: 0;
+    }
 
     button {
       flex: none;
@@ -66,25 +72,72 @@
     color: $color-error;
   }
 
-  .speaking-clinic-recent {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 10px;
+  .speaking-clinic-filters {
+    margin-bottom: 14px;
+  }
 
-    button {
-      flex-direction: column;
-      align-items: flex-start;
-      height: auto;
-      padding: 12px 16px;
+  .speaking-clinic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .speaking-clinic-row {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid $color-card-border;
+    border-radius: 14px;
+    background: $color-surface;
+    color: $color-ink;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: $color-card-border-active;
     }
-    small {
-      color: $color-muted;
+
+    @media (max-width: 600px) {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 4px 10px;
+
+      .speaking-clinic-row-meta {
+        grid-column: 2;
+      }
     }
   }
 
-  .speaking-clinic-recent-title {
+  .speaking-clinic-row-title {
     font-weight: 500;
-    text-align: left;
+  }
+
+  .speaking-clinic-row-meta {
+    color: $color-muted;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .speaking-clinic-type-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: $color-green;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    vertical-align: middle;
+
+    &.opinion {
+      background: $color-lavender;
+    }
+    &.reaction {
+      background: $color-alert-soft;
+    }
   }
 
   .speaking-clinic-layout {
@@ -145,32 +198,6 @@
     }
   }
 
-  .speaking-clinic-attempt {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
-  }
-
-  .speaking-clinic-attempt-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-right: 14px;
-    color: $color-muted;
-
-    .speaking-clinic-play {
-      margin-top: 0;
-    }
-  }
-
-  .speaking-clinic-play-space {
-    flex: none;
-    width: 34px;
-  }
-
   .speaking-clinic-mic-mark {
     margin-right: 4px;
     vertical-align: -2px;
@@ -226,18 +253,6 @@
     border-radius: 999px;
     background: #fff;
     border: 1px solid $color-card-border;
-
-    &.used {
-      background: $color-progress-bar-track;
-      border-color: $color-green;
-    }
-    &.wrong {
-      background: #fff1e6;
-      border-color: $color-alert-soft;
-    }
-    &.echoed {
-      opacity: 0.6;
-    }
   }
 }
 
@@ -251,5 +266,41 @@
   .speaking-clinic-page .speaking-clinic-play.playing,
   .speaking-clinic-page .speaking-clinic-mic.recording {
     animation: none;
+  }
+}
+
+// The start dialog renders outside the page (in a portal), so its styles are not nested.
+.speaking-clinic-dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  color: $color-ink;
+
+  .speaking-clinic-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+
+    > span {
+      font-weight: 500;
+    }
+  }
+
+  .speaking-clinic-themes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .speaking-clinic-subtitle {
+    margin: 0;
+    color: $color-muted;
+  }
+
+  .speaking-clinic-error {
+    margin: 0;
+    color: $color-error;
   }
 }
