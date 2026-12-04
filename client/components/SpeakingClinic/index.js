@@ -83,10 +83,11 @@ const SpeakingClinic = () => {
       .catch(() => setRecent([]))
   }, [base])
 
-  useEffect(
-    () => bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }),
-    [session, busy, hint],
-  )
+  // Scrolls to the newest message. Braces matter: new Chrome returns a Promise from scrollIntoView,
+  // and React would call a returned value as the effect's cleanup and crash.
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }, [session, busy, hint])
 
   // Keeps a line's audio (sent with the line by the API) and plays it; replays use the saved copy.
   const play = async (index, audio) => {
