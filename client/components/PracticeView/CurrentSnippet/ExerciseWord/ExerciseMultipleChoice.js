@@ -9,6 +9,7 @@ import Tooltip from 'Components/PracticeView/Tooltip'
 import { composeExerciseContext } from 'Utilities/common'
 import { font } from 'Assets/mui_theme/designTokens'
 
+// Inline multiple-choice exercise: a word-sized trigger opening the choices; Up/Down pick directly.
 const ExerciseMultipleChoice = ({ word, snippet, handleChange }) => {
   const dispatch = useDispatch()
   const [className, setClassName] = useState('exercise-multiple')
@@ -97,6 +98,16 @@ const ExerciseMultipleChoice = ({ word, snippet, handleChange }) => {
     handleChange(e, word, data)
   }
 
+  // Up/Down step through the choices like a native select, stopping at the ends.
+  const handleKeyDown = e => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    e.preventDefault()
+    const index = word.choices.indexOf(value)
+    const last = word.choices.length - 1
+    const next = e.key === 'ArrowDown' ? Math.min(index + 1, last) : Math.max(index - 1, 0)
+    if (word.choices[next] !== value) handle(null, word, { value: word.choices[next] })
+  }
+
   const handleBlur = () => {
     if (!keepOpen) {
       setShow(false)
@@ -156,10 +167,13 @@ const ExerciseMultipleChoice = ({ word, snippet, handleChange }) => {
           <button
             ref={triggerRef}
             type="button"
+            // Explicit, so Safari and Firefox on macOS (which skip buttons on Tab) stop here too.
+            tabIndex={0}
             data-cy={!answersPending && 'exercise-multiple-choice' || 'exercise-multiple-choice-pending'}
             disabled={tested && !isWrong || answersPending}
             onBlur={handleBlur}
             onFocus={handleFocus}
+            onKeyDown={handleKeyDown}
             onClick={() => dispatch(mcExerciseTouched(word))}
             className={`${className}`}
             style={{

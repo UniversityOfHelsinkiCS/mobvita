@@ -70,29 +70,6 @@
   text-decoration: underline;
 }
 
-/* Speaker Icon (Semantic UI) */
-.translation-lemma-card .top-row .volume.icon {
-  font-size: 1.1rem;
-  color: #000000;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.translation-lemma-card .top-row .volume.icon:hover {
-  color: #2563eb;
-}
-
-/* External Link Icon */
-.translation-lemma-card .top-row .external.icon {
-  font-size: 1rem;
-  color: #000000;
-  transition: color 0.2s ease;
-}
-
-.translation-lemma-card .top-row .external.icon:hover {
-  color: #2563eb;
-}
-
 /* =========================================
    Bottom Row: Translations List (Glosses)
    ========================================= */

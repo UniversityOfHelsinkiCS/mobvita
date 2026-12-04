@@ -44,7 +44,6 @@ const ExerciseMultipleChoice = ({ word, choices, setShowRemoveTooltip }) => {
       <AppSelect
         options={options}
         value={choices && choices[0]}
-        // The semantic Dropdown had no onChange either — the value is fixed, picking a row is a no-op.
         onChange={() => {}}
         minWidth={120}
         trigger={

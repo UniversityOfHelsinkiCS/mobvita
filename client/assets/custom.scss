@@ -79,10 +79,6 @@ body {
   background-color: var(--app-bg-color);
 }
 
-button:focus {
-  outline: none;
-}
-
 html,
 body,
 #root {
@@ -430,7 +426,6 @@ body,
   outline: 1px dotted #000;
 }
 
-// SEMANTIC CLASSES:
 .application-content {
   min-height: calc(100vh - #{$navbar-height} - #{$footer-height});
   width: 100%;
@@ -820,17 +815,6 @@ body,
     }
   }
 
-  &-level {
-    color: black;
-    width: 25px;
-    height: 25px;
-    border: 2px solid #000;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
   &-revita-logo {
     color: black !important;
     margin-left: 1.5em;
@@ -851,67 +835,6 @@ body,
       margin-left: 0.2em;
       margin-right: 0.1em;
       font-size: 24px;
-    }
-  }
-
-  &-basic-icon {
-    margin-left: 11px !important;
-    margin-right: 11px !important;
-    cursor: pointer;
-
-    @media (max-width: 755px) {
-      margin-left: 0.2em;
-      margin-right: 0.2em;
-    }
-  }
-
-  &-text-item {
-    margin-top: 0.4em;
-    font-weight: 400;
-    color: black !important;
-    margin-right: 2em;
-
-    @media (max-width: 850px) {
-      margin-right: 1em;
-    }
-  }
-
-  &-dropdown-text {
-    margin-left: -0.4em;
-    margin-top: 0.4em;
-    color: black !important;
-    margin-right: 0em;
-  }
-
-  &-dropdown-icon-cont {
-    margin-left: 10px;
-    margin-right: 3px;
-
-    @media (max-width: 850px) {
-      margin-left: 0.2em;
-      margin-right: 0.2em;
-    }
-  }
-
-  &-dropdown-icon {
-    color: black;
-    margin-right: -0.15em !important;
-  }
-
-  &-text-item:hover,
-  &-dropdown-text:hover {
-    text-decoration: underline;
-  }
-
-  &-external-link {
-    &:visited {
-      color: #212529;
-      background-color: #ffffff;
-    }
-
-    &:hover {
-      color: #212529;
-      background-color: #f8f9fa;
     }
   }
 
@@ -939,10 +862,6 @@ body,
     @media (max-width: $breakpoint-sheet) {
       display: none;
     }
-  }
-
-  &-news-label {
-    font-size: 0.7em !important;
   }
 
   .sidebar-hamburger {
@@ -1481,7 +1400,7 @@ label.file-upload-btn {
   width: 100%;
 }
 
-.library-toggle-button-chosen:focus {
+.library-toggle-button-chosen:focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -1539,7 +1458,7 @@ label.file-upload-btn {
   color: black;
 }
 
-.library-toggle-button:active {
+.library-toggle-button:active:not(:focus-visible) {
   outline: none;
 }
 
@@ -1649,11 +1568,6 @@ label.file-upload-btn {
 
 .group-form {
   margin-top: 1.5em;
-}
-
-.group-form > .form-control {
-  margin-top: 0.5em;
-  margin-bottom: 1.5em;
 }
 
 .label {
@@ -1903,22 +1817,11 @@ label.file-upload-btn {
   }
 }
 
-// No blurring/dimming for popups inside modal elements.
-.blurring.dimmed.dimmable > :not(.dimmer).popup {
-  filter: none;
-}
-
 .review-view-tooltip {
   text-align: center !important;
   color: white !important;
   background-color: $tooltip-green !important;
   padding: 0.25rem 0.5rem 0.75rem 0.5rem !important;
-}
-
-.white-tooltip .tooltip-inner {
-  background-color: #fff !important;
-  color: #000 !important;
-  border: 1px solid #d9d9d9;
 }
 
 .tooltip {
@@ -2010,7 +1913,7 @@ label.file-upload-btn {
     justify-content: space-between;
     font-size: 18px;
 
-    &:focus {
+    &:focus:not(:focus-visible) {
       outline: none;
     }
   }
@@ -2114,11 +2017,6 @@ label.file-upload-btn {
   }
 }
 
-.table-progress-bar {
-  height: 1.5em;
-  border-radius: 1rem;
-  width: 100%;
-}
 
 .competition-pause-btn {
   @extend .justify-center;

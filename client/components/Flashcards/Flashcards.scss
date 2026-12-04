@@ -34,7 +34,7 @@ $flashcard-text-inset: 28px;
   background-color: #f1eede;
   color: #2d2c2a;
 
-  &:focus {
+  &:focus:not(:focus-visible) {
     outline: none;
   }
 }
@@ -156,7 +156,7 @@ $flashcard-text-inset: 28px;
   background: none;
   cursor: pointer;
 
-  &:focus {
+  &:focus:not(:focus-visible) {
     outline: none;
   }
 }
@@ -310,7 +310,7 @@ $flashcard-text-inset: 28px;
   background-color: inherit;
   border: none;
 
-  &:focus {
+  &:focus:not(:focus-visible) {
     outline: none;
   }
 }
@@ -334,7 +334,7 @@ $flashcard-text-inset: 28px;
     font-weight: 600;
     width: 7em;
 
-    &:focus {
+    &:focus:not(:focus-visible) {
       outline: none;
     }
 
@@ -360,7 +360,7 @@ $flashcard-text-inset: 28px;
   border: none;
   background: transparent;
 
-  &:focus {
+  &:focus:not(:focus-visible) {
     outline: none;
   }
 
@@ -401,7 +401,7 @@ $flashcard-text-inset: 28px;
   box-shadow: 0 6px 10px 0 #666;
   pointer-events: auto;
 
-  &:focus {
+  &:focus:not(:focus-visible) {
     outline: 0;
   }
 }
