@@ -12,6 +12,7 @@ import {
   addToCorrectAnswerIDs,
 } from 'Utilities/redux/practiceReducer'
 import Spinner from 'Components/Spinner'
+import 'Components/PracticeView/PracticeView.scss'
 
 const CheckAnswersButton = ({ handleClick, checkAnswersButtonTempDisable, playerFinished }) => {
   const attempt = useSelector(({ practice }) => practice.attempt)

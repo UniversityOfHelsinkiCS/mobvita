@@ -6,6 +6,7 @@ import KeyboardIcon from '@mui/icons-material/Keyboard'
 import { setTouchedIds, setAnswers } from 'Utilities/redux/practiceReducer'
 import { learningLanguageSelector } from 'Utilities/common'
 import { keyboardLayouts, keyboardDisplay } from './KeyboardLayouts'
+import './PracticeView.scss'
 
 const VirtualKeyboard = () => {
   const learningLanguage = useSelector(learningLanguageSelector)

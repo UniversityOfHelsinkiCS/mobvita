@@ -18,6 +18,7 @@ import { getTextStyle, learningLanguageSelector } from 'Utilities/common'
 import { Divider } from '@mui/material'
 import PracticeText from './PracticeText'
 import LessonExerciseActions from './LessonExerciseActions'
+import 'Components/PracticeView/PracticeView.scss'
 
 const LessonExercise = ({ lesson_instance, handleInputChange }) => {
   const dispatch = useDispatch()

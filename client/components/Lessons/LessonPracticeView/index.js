@@ -47,6 +47,7 @@ import LessonPracticeTopicsHelp from './LessonPracticeTopicsHelp'
 import Spinner from 'Components/Spinner'
 import CombinedChatbot from 'Components/PracticeView/CombinedChatbot'
 import HelperSidebar from 'Components/PracticeView/HelperSidebar'
+import 'Components/PracticeView/PracticeView.scss'
 
 const LessonPracticeView = () => {
   const dispatch = useDispatch()

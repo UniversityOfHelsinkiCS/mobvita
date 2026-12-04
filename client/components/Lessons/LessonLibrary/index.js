@@ -266,8 +266,7 @@ const LessonList = () => {
     },
   ].filter(Boolean)
 
-  // The tab content sits in its own cream rounded block (replacing the old black-bordered
-  // universal-background box).
+  // The tab content sits in its own cream rounded block
   const creamBlock = {
     backgroundColor: colors.card,
     borderRadius: 30,

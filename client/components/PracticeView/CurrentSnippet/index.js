@@ -41,6 +41,7 @@ import {
 } from 'Utilities/redux/annotationsReducer'
 import SnippetActions from './SnippetActions'
 import PracticeText from './PracticeText'
+import '../PracticeView.scss'
 
 const CurrentSnippet = ({
   storyId,

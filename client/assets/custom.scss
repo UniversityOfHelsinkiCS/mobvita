@@ -36,13 +36,6 @@ $tooltip-blue: rgba(30, 120, 225, 1);
 $tooltip-green: #0b869a; //  #0890a6; //   #098fa5; // was: #17a2b8;
 $tooltip-blue: #cde3ff;
 
-// universal background color
-$universal-bg-color: #77c8d4;
-
-:root {
-  --universal-bg-color: #{$universal-bg-color};
-}
-
 // app's background color
 $app-bg-color: #c1dce6; // 2026 redesign panel blue (colors.panel); matches the <main> bg
 
@@ -158,38 +151,6 @@ body,
     margin-top: $value;
     margin-bottom: $value;
   }
-}
-
-.universal-background {
-  background: var(--universal-bg-color);
-  border-radius: 0 0 12px 12px;
-  padding: 12px;
-  border-left: 2px solid #000;
-  border-right: 2px solid #000;
-  border-bottom: 2px solid #000;
-  border-top: 0;
-  overflow: hidden;
-  margin-bottom: 8px;
-}
-
-.universal-background-full {
-  background: var(--universal-bg-color);
-  border-radius: 12px 12px 12px 12px;
-  border-left: 2px solid #000;
-  border-right: 2px solid #000;
-  border-bottom: 2px solid #000;
-  border-top: 2px solid #000;
-  overflow: hidden;
-}
-
-.universal-background-sides {
-  background: var(--universal-bg-color);
-  padding: 12px;
-  border-left: 2px solid #000;
-  border-right: 2px solid #000;
-  border-bottom: 0;
-  border-top: 0;
-  overflow: hidden;
 }
 
 .disabled-text {
@@ -425,13 +386,6 @@ body,
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-
-// react-simple-keyboard hardcodes its own Helvetica stack, so it has to be named. The `body` prefix
-// is load-bearing: its sheet lands after this file in the bundle, so the extra specificity is what
-// wins the tie without `!important`.
-body .hg-theme-default {
-  font-family: var(--font-ui);
 }
 
 // REACT VIRTUALIZED OVERRIDES:
@@ -801,10 +755,6 @@ body .hg-theme-default {
     font-size: 1.5em !important;
     font-weight: 500;
   }
-}
-
-.attempt-bar {
-  background: $color-folder-icon-stroke; // attempts meter, a shade darker than the button
 }
 
 .homeview-btn:hover,
@@ -1256,79 +1206,6 @@ body .hg-theme-default {
   }
 }
 
-// `--font-language` first, for the same reason as `.exercise`. Every call site happens to put this
-// class on the getTextStyle() element itself, but move it up one wrapper and a bare
-// `--font-content` would outrank the inherited per-language face.
-.practice-container {
-  margin-bottom: 2em;
-  word-spacing: 1px;
-  line-height: 2em;
-  font-family: var(--font-language, var(--font-content));
-}
-
-.check-answers-button {
-  letter-spacing: 0;
-  // Chrome, but in the lesson view it renders inside `.practice-container`, so it must name the
-  // UI font rather than inherit.
-  font-family: var(--font-ui);
-  font-weight: 500;
-  // Match AppButton's fixed 16px (root font-size is 14px, so 1rem would be too small).
-  font-size: 16px;
-  color: #2d2c2a;
-  max-width: 430px;
-  width: 430px;
-  height: 36px;
-  padding: 0;
-  border-radius: 999px;
-  border: 1px solid $color-green;
-  background: $color-green; // sage base; the darker attempt-bar fills over it
-  margin-bottom: 0.5rem;
-  position: relative;
-  outline: 0;
-  text-align: center;
-  overflow: hidden;
-
-  &:hover {
-    border: 1px solid $color-green-hover;
-    background: $color-green-hover;
-  }
-
-  &:focus {
-    outline: 0;
-  }
-
-  // The meter: rounded on the left by the button's clipping, straight where it ends.
-  & > div {
-    height: 2.5rem;
-    border-radius: 0;
-    transition: width 500ms ease-in-out;
-  }
-
-  & > span {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translateX(-50%) translateY(-50%);
-  }
-
-  &:disabled {
-    opacity: 0.6;
-  }
-}
-
-.virtual-keyboard {
-  &-ctrl-alt {
-    flex-grow: 0 !important;
-    padding-left: 2rem !important;
-    padding-right: 2rem !important;
-  }
-
-  &-active-key {
-    background-color: $btn-color-primary !important;
-    color: white !important;
-  }
-}
-
 .dictionary-button {
   position: fixed;
   height: 43px;
@@ -1596,7 +1473,7 @@ label.file-upload-btn {
   color: black;
   font-weight: 500;
   font-size: medium;
-  background-color: var(--universal-bg-color);
+  background-color: #77c8d4;
   border-radius: 6px 6px 0px 0px;
   border-width: 2px 2px 0px 2px;
   border-style: solid;
@@ -2044,129 +1921,7 @@ label.file-upload-btn {
   border: 1px solid #d9d9d9;
 }
 
-// PracticeView/Tooltip's base look, carried over from react-popper-tooltip's styles.css.
-.tooltip-container {
-  --tooltipBackground: #fff;
-  --tooltipBorder: #c0c0c0;
-  --tooltipColor: #000;
-
-  background-color: var(--tooltipBackground);
-  border-radius: 3px;
-  border: 1px solid var(--tooltipBorder);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
-  color: var(--tooltipColor);
-  display: flex;
-  flex-direction: column;
-  padding: 0.4rem;
-  transition: opacity 0.3s;
-  z-index: 9999;
-}
-
-.tooltip-arrow {
-  height: 1rem;
-  position: absolute;
-  width: 1rem;
-  pointer-events: none;
-
-  &::before,
-  &::after {
-    border-style: solid;
-    content: '';
-    display: block;
-    height: 0;
-    margin: auto;
-    width: 0;
-  }
-
-  &::after {
-    position: absolute;
-  }
-}
-
-.tooltip-container[data-popper-placement*='bottom'] .tooltip-arrow {
-  left: 0;
-  margin-top: -0.4rem;
-  top: 0;
-
-  &::before {
-    border-color: transparent transparent var(--tooltipBorder) transparent;
-    border-width: 0 0.5rem 0.4rem 0.5rem;
-    position: absolute;
-    top: -1px;
-  }
-
-  &::after {
-    border-color: transparent transparent var(--tooltipBackground) transparent;
-    border-width: 0 0.5rem 0.4rem 0.5rem;
-  }
-}
-
-.tooltip-container[data-popper-placement*='top'] .tooltip-arrow {
-  bottom: 0;
-  left: 0;
-  margin-bottom: -1rem;
-
-  &::before {
-    border-color: var(--tooltipBorder) transparent transparent transparent;
-    border-width: 0.4rem 0.5rem 0 0.5rem;
-    position: absolute;
-    top: 1px;
-  }
-
-  &::after {
-    border-color: var(--tooltipBackground) transparent transparent transparent;
-    border-width: 0.4rem 0.5rem 0 0.5rem;
-  }
-}
-
-.tooltip-container[data-popper-placement*='right'] .tooltip-arrow {
-  left: 0;
-  margin-left: -0.7rem;
-
-  &::before {
-    border-color: transparent var(--tooltipBorder) transparent transparent;
-    border-width: 0.5rem 0.4rem 0.5rem 0;
-  }
-
-  &::after {
-    border-color: transparent var(--tooltipBackground) transparent transparent;
-    border-width: 0.5rem 0.4rem 0.5rem 0;
-    left: 6px;
-    top: 0;
-  }
-}
-
-.tooltip-container[data-popper-placement*='left'] .tooltip-arrow {
-  margin-right: -0.7rem;
-  right: 0;
-
-  &::before {
-    border-color: transparent transparent transparent var(--tooltipBorder);
-    border-width: 0.5rem 0 0.5rem 0.4em;
-  }
-
-  &::after {
-    border-color: transparent transparent transparent var(--tooltipBackground);
-    border-width: 0.5rem 0 0.5rem 0.4em;
-    left: 3px;
-    top: 0;
-  }
-}
-
 .tooltip {
-  // Overrides the base tooltip styles above.
-
-  &-container {
-    padding: 0.3em !important;
-    z-index: 102;
-
-    &.clickable {
-      &:hover {
-        cursor: pointer;
-      }
-    }
-  }
-
   &-diff {
     text-align: center;
     color: black;
@@ -2365,20 +2120,6 @@ label.file-upload-btn {
   width: 100%;
 }
 
-.progress-bar {
-  border-radius: 1rem;
-  height: 1.5em;
-
-  &-cont {
-    // Scrolls with the content instead of pinning to the top of the card.
-    position: static;
-    margin-bottom: 1em;
-    background-color: transparent;
-    padding: 0.15em;
-    border-radius: 1em;
-  }
-}
-
 .competition-pause-btn {
   @extend .justify-center;
   @extend .align-center;
@@ -2394,54 +2135,6 @@ label.file-upload-btn {
 
   & > .clicked:hover {
     cursor: auto;
-  }
-}
-
-.practice-timer {
-  @extend .justify-center;
-  @extend .align-center;
-  border-radius: 7px;
-  height: 2em;
-  width: 2em;
-  font-size: 1.5em;
-
-  &-cont {
-    display: flex;
-    position: sticky;
-    z-index: 1;
-    top: 5.25em;
-
-    @media (max-width: 700px) {
-      top: 2.25em;
-    }
-  }
-
-  &-btns-cont {
-    @extend .justify-center;
-    @extend .align-center;
-    font-size: 1.5em;
-    position: absolute;
-    right: 0.2em;
-    font-weight: 700;
-    gap: 0.5em;
-  }
-
-  &-pause-btn {
-    @extend .practice-timer;
-    background: rgb(239, 239, 239);
-
-    & > .unclicked:hover {
-      cursor: pointer;
-    }
-
-    & > .clicked:hover {
-      cursor: auto;
-    }
-  }
-
-  &-value {
-    @extend .practice-timer;
-    background: #ffd970;
   }
 }
 

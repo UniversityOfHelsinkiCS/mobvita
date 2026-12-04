@@ -56,6 +56,7 @@ import AppIcon from 'Components/ui/AppIcon'
 import StoryInfoButton from 'Components/StoryInfoButton'
 import CombinedChatbot from './CombinedChatbot'
 import StoryTitleTranslate from './StoryTitleTranslate'
+import './PracticeView.scss'
 
 const PracticeView = () => {
   const dispatch = useDispatch()
