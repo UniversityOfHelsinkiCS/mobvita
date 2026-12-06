@@ -36,6 +36,7 @@ const Exercise = ({ sessionId, base }) => {
   const audioCache = useRef({})
   const player = useRef(null)
   const bottom = useRef(null)
+  const cancelled = useRef(false) // the current recording was cancelled, so it is not sent
 
   const onMicError = useCallback(
     () => setError(msg('speaking-clinic-mic-error', 'Could not use the microphone.')),
@@ -125,11 +126,21 @@ const Exercise = ({ sessionId, base }) => {
     }
   }
 
-  // A finished recording is sent straight away as the learner's answer (one shot).
+  // A finished recording is sent straight away as the learner's answer, unless it was cancelled.
   useEffect(() => {
     if (!recordingBlob || !session) return
+    if (cancelled.current) {
+      cancelled.current = false
+      return
+    }
     toDataUrl(recordingBlob).then(audio => sendTurn({ audio }))
   }, [recordingBlob])
+
+  // Stops the recording and throws it away; the learner can record again.
+  const cancelRecording = () => {
+    cancelled.current = true
+    stopRecording()
+  }
 
   // The character's suggestion of what to say next.
   const askHint = async () => {
@@ -278,6 +289,11 @@ const Exercise = ({ sessionId, base }) => {
                 ? msg('speaking-clinic-recording', 'Recording… tap to send')
                 : msg('speaking-clinic-tap', 'Tap to speak your answer')}
             </span>
+            {isRecording && (
+              <AppButton size="sm" variant="contrast-outline" onClick={cancelRecording}>
+                {msg('speaking-clinic-cancel', 'Cancel')}
+              </AppButton>
+            )}
           </div>
           <div className="speaking-clinic-actions">
             <AppButton size="sm" variant="tan-outline" onClick={askHint} disabled={!!busy}>
