@@ -340,6 +340,15 @@
 
 // The start dialog renders outside the page (in a portal), so its styles are not nested.
 .speaking-clinic-dialog {
+  .speaking-clinic-soon-tag {
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: $color-progress-bar-track;
+    color: $color-muted;
+    font-size: 11px;
+  }
+
   display: flex;
   flex-direction: column;
   align-items: flex-start;

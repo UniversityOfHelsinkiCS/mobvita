@@ -52,20 +52,26 @@ const StartDialog = ({ open, onClose, base }) => {
       title={msg('speaking-clinic-new-exercise', 'New speaking exercise')}
     >
       <div className="speaking-clinic-dialog">
-        <label className="speaking-clinic-field">
+        <div className="speaking-clinic-field">
           <span>{msg('speaking-clinic-type', 'Type')}</span>
-          <AppSelect
-            value={type}
-            onChange={setType}
-            variant="tan-outline"
-            options={TYPES.map(t => ({
-              value: t.value,
-              label: t.ready
-                ? t.label
-                : `${t.label} · ${msg('speaking-clinic-soon', 'coming soon')}`,
-            }))}
-          />
-        </label>
+          <div className="speaking-clinic-themes">
+            {TYPES.map(t => (
+              <AppButton
+                key={t.value}
+                size="sm"
+                variant={type === t.value ? 'tan' : 'contrast-outline'}
+                onClick={() => setType(t.value)}
+              >
+                {t.label}
+                {!t.ready && (
+                  <span className="speaking-clinic-soon-tag">
+                    {msg('speaking-clinic-soon', 'soon')}
+                  </span>
+                )}
+              </AppButton>
+            ))}
+          </div>
+        </div>
 
         <div className="speaking-clinic-field">
           <span>{msg('speaking-clinic-theme', 'Theme')}</span>
