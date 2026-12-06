@@ -14,6 +14,8 @@ import ChatSpinner from 'Components/ui/ChatSpinner'
 import Spinner from 'Components/Spinner'
 import { callApi } from 'Utilities/apiConnection'
 import useAudioRecorder from 'Utilities/useAudioRecorder'
+import DictionaryHelp from 'Components/DictionaryHelp'
+import LineText from './LineText'
 import { toDataUrl, typeLabel } from './utils'
 
 // Playback speed of "Play slower".
@@ -112,9 +114,13 @@ const Exercise = ({ sessionId, base }) => {
     setHint('')
     try {
       const response = await callApi(`${base}/sessions/${session.session_id}/turns`, 'post', body)
-      const { student, reply, audio } = response.data
+      const { student, reply, audio, ended } = response.data
       const replyIndex = session.dialogue.length + 1
-      setSession(current => ({ ...current, dialogue: [...current.dialogue, student, reply] }))
+      setSession(current => ({
+        ...current,
+        ended,
+        dialogue: [...current.dialogue, student, reply],
+      }))
       setBusy('')
       play(replyIndex, audio)
     } catch (requestError) {
@@ -155,6 +161,18 @@ const Exercise = ({ sessionId, base }) => {
     }
   }
 
+  // Ends the exercise early; the conversation stays in the library.
+  const endExercise = async () => {
+    player.current?.pause()
+    setPlaying(null)
+    try {
+      await callApi(`${base}/sessions/${session.session_id}/end`, 'post')
+      setSession(current => ({ ...current, ended: true }))
+    } catch (requestError) {
+      fail(requestError, msg('speaking-clinic-end-error', 'Could not end the exercise.'))
+    }
+  }
+
   const back = (
     <AppButton size="sm" variant="contrast-outline" onClick={() => navigate('/speaking-clinic')}>
       {msg('speaking-clinic-back', 'All exercises')}
@@ -176,6 +194,7 @@ const Exercise = ({ sessionId, base }) => {
   }
 
   const { scene, dialogue } = session
+  const answers = dialogue.filter(turn => turn.role === 'student').length
   return (
     <div className="cont speaking-clinic-page">
       <div className="speaking-clinic-top">
@@ -212,7 +231,7 @@ const Exercise = ({ sessionId, base }) => {
                       {/* Text stays hidden until the learner asks for it (listening first); lines
                         without audio, e.g. in a reopened exercise, show it. */}
                       {shownText[index] || !audioCache.current[index] ? (
-                        turn.text
+                        <LineText text={turn.text} language={session.language} />
                       ) : (
                         <i className="speaking-clinic-hidden-text">
                           {playing === index
@@ -270,36 +289,71 @@ const Exercise = ({ sessionId, base }) => {
           </div>
 
           {error && <p className="speaking-clinic-error">{error}</p>}
-          <div className="speaking-clinic-controls">
-            <button
-              type="button"
-              className={`speaking-clinic-mic${isRecording ? ' recording' : ''}`}
-              onClick={isRecording ? stopRecording : startRecording}
-              disabled={!!busy}
-              aria-label={
-                isRecording
-                  ? msg('speaking-clinic-stop', 'Stop')
-                  : msg('speaking-clinic-speak', 'Speak')
-              }
-            >
-              {isRecording ? <StopIcon /> : <MicIcon />}
-            </button>
-            <span className="speaking-clinic-mic-label">
-              {isRecording
-                ? msg('speaking-clinic-recording', 'Recording… tap to send')
-                : msg('speaking-clinic-tap', 'Tap to speak your answer')}
-            </span>
-            {isRecording && (
-              <AppButton size="sm" variant="contrast-outline" onClick={cancelRecording}>
-                {msg('speaking-clinic-cancel', 'Cancel')}
-              </AppButton>
-            )}
-          </div>
-          <div className="speaking-clinic-actions">
-            <AppButton size="sm" variant="tan-outline" onClick={askHint} disabled={!!busy}>
-              {busy === 'hint' ? <Spinner inline /> : msg('speaking-clinic-hint', 'Hint')}
-            </AppButton>
-          </div>
+          {session.ended ? (
+            <div className="speaking-clinic-ended">
+              <p>
+                {msg(
+                  'speaking-clinic-ended',
+                  'This conversation has ended. ' +
+                    'You gave {n, plural, one {# answer} other {# answers}}.',
+                  {
+                    n: answers,
+                  },
+                )}
+              </p>
+              {back}
+            </div>
+          ) : (
+            <>
+              <div className="speaking-clinic-controls">
+                <button
+                  type="button"
+                  className={`speaking-clinic-mic${isRecording ? ' recording' : ''}`}
+                  onClick={isRecording ? stopRecording : startRecording}
+                  disabled={!!busy}
+                  aria-label={
+                    isRecording
+                      ? msg('speaking-clinic-stop', 'Stop')
+                      : msg('speaking-clinic-speak', 'Speak')
+                  }
+                >
+                  {isRecording ? <StopIcon /> : <MicIcon />}
+                </button>
+                <span className="speaking-clinic-mic-label">
+                  {isRecording
+                    ? msg('speaking-clinic-recording', 'Recording… tap to send')
+                    : msg('speaking-clinic-tap', 'Tap to speak your answer')}
+                </span>
+                {isRecording && (
+                  <AppButton size="sm" variant="contrast-outline" onClick={cancelRecording}>
+                    {msg('speaking-clinic-cancel', 'Cancel')}
+                  </AppButton>
+                )}
+              </div>
+              <div className="speaking-clinic-actions">
+                <AppButton size="sm" variant="tan-outline" onClick={askHint} disabled={!!busy}>
+                  {busy === 'hint' ? <Spinner inline /> : msg('speaking-clinic-hint', 'Hint')}
+                </AppButton>
+                {session.max_answers && (
+                  <span className="speaking-clinic-mic-label">
+                    {msg('speaking-clinic-answers-left', 'Answer {n} of {max}', {
+                      n: Math.min(answers + 1, session.max_answers),
+                      max: session.max_answers,
+                    })}
+                  </span>
+                )}
+                <AppButton
+                  size="sm"
+                  variant="contrast-outline"
+                  onClick={endExercise}
+                  disabled={!!busy || isRecording}
+                  sx={{ marginLeft: 'auto' }}
+                >
+                  {msg('speaking-clinic-end', 'End')}
+                </AppButton>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="speaking-clinic-side">
@@ -315,6 +369,7 @@ const Exercise = ({ sessionId, base }) => {
               ))}
             </div>
           </div>
+          <DictionaryHelp />
         </div>
       </div>
     </div>

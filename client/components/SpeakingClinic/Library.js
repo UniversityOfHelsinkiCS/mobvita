@@ -78,7 +78,14 @@ const Library = ({ language, base }) => {
               onClick={() => navigate(`/speaking-clinic/${s.session_id}`)}
             >
               <span className={`speaking-clinic-type-tag ${s.type}`}>{typeLabel(s.type)}</span>
-              <span className="speaking-clinic-row-title">{s.title}</span>
+              <span className="speaking-clinic-row-title">
+                {s.title}
+                {s.ended && (
+                  <span className="speaking-clinic-ended-tag">
+                    {msg('speaking-clinic-finished', 'Finished')}
+                  </span>
+                )}
+              </span>
               <span className="speaking-clinic-row-meta">
                 {s.level} ·{' '}
                 {msg('speaking-clinic-turns', '{n, plural, one {# answer} other {# answers}}', {

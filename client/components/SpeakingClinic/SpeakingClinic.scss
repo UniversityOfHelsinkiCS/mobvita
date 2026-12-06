@@ -122,6 +122,31 @@
     white-space: nowrap;
   }
 
+  .speaking-clinic-ended-tag {
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: $color-progress-bar-track;
+    color: $color-muted;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .speaking-clinic-ended {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: $color-progress-bar-track;
+
+    p {
+      margin: 0;
+    }
+  }
+
   .speaking-clinic-type-tag {
     display: inline-block;
     padding: 3px 10px;
@@ -170,16 +195,17 @@
     padding: 4px 0 12px;
   }
 
-  // Bubble and its play / slower / show-text buttons on one row; on narrow screens the
-  // buttons drop below the text.
+  // Bubble and its play / slower / show-text buttons on one row.
   .speaking-clinic-line {
     display: flex;
     align-items: center;
     gap: 2px;
     max-width: 92%;
 
+    // No room beside the text on phones: the buttons go above it, never below.
     @media (max-width: 600px) {
-      flex-wrap: wrap;
+      flex-direction: column-reverse;
+      align-items: flex-start;
       max-width: 100%;
 
       .speaking-clinic-line-actions {
@@ -197,6 +223,29 @@
     display: flex;
     flex: none;
     gap: 6px;
+  }
+
+  // The shared dictionary box, matched to the cards above it (same width, radius, padding and shadow).
+  // On small screens it stays the floating overlay it is everywhere else.
+  .speaking-clinic-side .dictionary-help:not(.dictionary-help-overlay) {
+    width: 100%;
+    margin-left: 0;
+
+    .dictionary-help-card {
+      padding: 22px 26px;
+      border-radius: 24px;
+      box-shadow: 0 2px 12px rgba(45, 44, 42, 0.06);
+    }
+  }
+
+  .speaking-clinic-word-link {
+    cursor: pointer;
+    border-radius: 4px;
+
+    &:hover,
+    &:focus-visible {
+      background: $color-menu-hover;
+    }
   }
 
   .speaking-clinic-hidden-text {
