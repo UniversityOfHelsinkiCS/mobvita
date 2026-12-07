@@ -2,15 +2,12 @@ import React, { useState, useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { FormattedMessage, useIntl } from 'react-intl'
 import { useNavigate, useLocation, useParams } from 'react-router'
-import { Box, FormControlLabel } from '@mui/material'
+import { Box } from '@mui/material'
 import ThumbUpIcon from '@mui/icons-material/ThumbUp'
-import AppSwitch from 'Components/ui/AppSwitch'
-import FormattedHTMLMessage from 'Components/FormattedHTMLMessage'
-import AppDialog from 'Components/ui/AppDialog'
+import PracticeSettingsDialog, { SettingSwitch } from 'Components/PracticeSettingsDialog'
 import CustomTooltip from 'Components/CustomTooltip'
 import { colors } from 'Assets/mui_theme/designTokens'
 import { getStoryAction } from 'Utilities/redux/storiesReducer'
-import { autoSpeakOn, autoSpeakValue } from 'Utilities/practiceSpeech'
 import {
   clearFocusedSnippet,
   resetCachedSnippets,
@@ -19,13 +16,7 @@ import {
   resetCurrentSnippet,
   resetSnippets,
 } from 'Utilities/redux/snippetsReducer'
-import {
-  updateAudioTask,
-  updateAutoSpeak,
-  updateBlankFilling,
-  updateMultiChoice,
-  updateShowReviewDiff,
-} from 'Utilities/redux/userReducer'
+import { updateShowReviewDiff } from 'Utilities/redux/userReducer'
 import {
   setTouchedIds,
   setAnswers,
@@ -65,14 +56,7 @@ import AppIcon from 'Components/ui/AppIcon'
 import StoryInfoButton from 'Components/StoryInfoButton'
 import CombinedChatbot from './CombinedChatbot'
 import StoryTitleTranslate from './StoryTitleTranslate'
-
-const SettingToggle = ({ translationId, ...props }) => (
-  <FormControlLabel
-    control={<AppSwitch {...props} />}
-    label={<FormattedHTMLMessage id={translationId} />}
-    sx={{ m: 0, '& .MuiFormControlLabel-label': { marginLeft: '0.5em', color: colors.ink } }}
-  />
-)
+import './PracticeView.scss'
 
 const PracticeView = () => {
   const dispatch = useDispatch()
@@ -94,18 +78,7 @@ const PracticeView = () => {
     ({ practice }) => practice,
   )
   const newVocabulary = useSelector(state => state.newVocabulary.newVocabulary)
-  const {
-    show_review_diff,
-    auto_speak: autoSpeak,
-    blank_filling,
-    multi_choice,
-    task_audio,
-    reading_comprehension,
-  } = useSelector(({ user }) => user.data.user)
-  // The user slice's own flag — `pending` above belongs to stories.
-  const userPending = useSelector(({ user }) => user.pending)
-  // Same rule as the preview/review modal: reading comprehension replaces the exercise types.
-  const disableExerciseToggles = userPending || !!reading_comprehension
+  const { show_review_diff } = useSelector(({ user }) => user.data.user)
   const [startModalOpen, setStartModalOpen] = useState(false)
   const [showMessageDialog, setShowMessageDialog] = useState(false)
 
@@ -130,9 +103,6 @@ const PracticeView = () => {
   const currentSnippetNum = currentSnippetId + 1
 
   const [showDifficulty, setShowDifficulty] = useState(show_review_diff || false)
-  // On the account, so it stays in step with the same switch in the preview/review settings and
-  // with the radio in the profile's Audio settings.
-  const contextSpeech = autoSpeakOn(autoSpeak)
   const showPauseButton =
     (snippetsTotalNum - currentSnippetId > 1 && !practiceFinished) ||
     (snippetsTotalNum - currentSnippetId === 1 && isPaused)
@@ -233,10 +203,6 @@ const PracticeView = () => {
     } else {
       dispatch(setWillPause(true))
     }
-  }
-
-  const toggleContextSpeech = () => {
-    dispatch(updateAutoSpeak(autoSpeakValue(!contextSpeech)))
   }
 
   const updateUserReviewDiff = () => {
@@ -432,46 +398,15 @@ const PracticeView = () => {
         )}
         <FeedbackInfoModal />
       </div>
-      <AppDialog
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        title={<FormattedMessage id="practice-settings" />}
-      >
-        <div className="flex-col gap-row-nm">
-          {hiddenFeatures && (
-            <SettingToggle
-              translationId="show-difficulty-level"
-              checked={showDifficulty}
-              onChange={updateUserReviewDiff}
-            />
-          )}
-          <SettingToggle
-            translationId="practice-grammar-cloze-exercises"
-            checked={blank_filling}
-            onChange={() => dispatch(updateBlankFilling(!blank_filling))}
-            disabled={disableExerciseToggles}
+      <PracticeSettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)}>
+        {hiddenFeatures && (
+          <SettingSwitch
+            translationId="show-difficulty-level"
+            checked={showDifficulty}
+            onChange={updateUserReviewDiff}
           />
-          <SettingToggle
-            translationId="practice-grammar-MC-exercises"
-            checked={multi_choice}
-            onChange={() => dispatch(updateMultiChoice(!multi_choice))}
-            disabled={disableExerciseToggles}
-          />
-          <SettingToggle
-            translationId="practice-listening-cloze-exercises"
-            checked={task_audio}
-            onChange={() => dispatch(updateAudioTask(!task_audio))}
-            disabled={disableExerciseToggles}
-          />
-          {/* An audio preference rather than an exercise type, so it is not disabled with them. */}
-          <SettingToggle
-            translationId="pronounce-context-after-check"
-            checked={contextSpeech}
-            onChange={toggleContextSpeech}
-            data-cy="practice-settings-context-speech"
-          />
-        </div>
-      </AppDialog>
+        )}
+      </PracticeSettingsDialog>
     </div>
   )
 }

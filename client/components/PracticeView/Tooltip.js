@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Popper } from '@mui/material'
+import './PracticeView.scss'
 
 // Controlled popover anchored to `children`; only controlled-story words may open it.
 // Callers' `trigger`, `onVisibilityChange`, `closeOnOutOfBoundaries` never took effect; ignored.

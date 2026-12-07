@@ -4,6 +4,7 @@ import { useNavigate, useLocation } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
 import { FormattedMessage } from 'react-intl'
 import { Box } from '@mui/material'
+import MicNoneOutlinedIcon from '@mui/icons-material/MicNoneOutlined'
 import { images, hiddenFeatures, ACCESS, useHasAccess, getHelpLink } from 'Utilities/common'
 import { sidebarSetOpen } from 'Utilities/redux/sidebarReducer'
 import {
@@ -264,6 +265,13 @@ export default function Sidebar() {
                     onClick={() => go('/writing-clinic')}
                   >
                     <FormattedMessage id="writing-clinic-title" defaultMessage="Writing Clinic" />
+                  </MenuRow>
+                  <MenuRow
+                    icon={<MicNoneOutlinedIcon sx={{ fontSize: 22 }} />}
+                    selected={isActive('/speaking-clinic')}
+                    onClick={() => go('/speaking-clinic')}
+                  >
+                    <FormattedMessage id="speaking-clinic-title" defaultMessage="Speaking Clinic" />
                   </MenuRow>
                 </>
               )}

@@ -2,6 +2,7 @@ import React from 'react'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import PauseIcon from '@mui/icons-material/Pause'
 import { useSelector } from 'react-redux'
+import './PracticeView.scss'
 
 const PracticeTimer = ({
   controlledPractice,

@@ -451,12 +451,27 @@ const DesignSystem = () => {
           </div>
         </Section>
 
+        <Section title="AppIcon — flip (one asset, mirrored)">
+          <div style={{ display: 'flex', gap: 28, alignItems: 'center', flexWrap: 'wrap' }}>
+            {[undefined, 'horizontal', 'vertical', 'both'].map(flip => (
+              <div
+                key={flip || 'none'}
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}
+              >
+                <AppIcon src={images.flipBackward} flip={flip} size={28} />
+                <span style={{ fontSize: 12, color: colors.muted }}>{flip || 'none'}</span>
+              </div>
+            ))}
+          </div>
+        </Section>
+
         <Section title="AppButton — design variants (active / disabled)">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {[
               'tan',
               'contrast',
               'contrast-outline',
+              'contrast-outline-green',
               'tan-outline',
               'card',
               'danger',
@@ -464,7 +479,7 @@ const DesignSystem = () => {
               'link',
             ].map(v => (
               <div key={v} style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                <span style={{ width: 130, color: '#666', fontSize: 13 }}>{v}</span>
+                <span style={{ width: 160, color: '#666', fontSize: 13 }}>{v}</span>
                 <AppButton variant={v}>
                   <MicNoneIcon />
                   Button L

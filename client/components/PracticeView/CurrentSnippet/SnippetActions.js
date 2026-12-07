@@ -38,8 +38,9 @@ import {
 } from 'Utilities/redux/practiceReducer'
 import { setIrtDummyScore } from 'Utilities/redux/userReducer'
 import Spinner from 'Components/Spinner'
+import '../PracticeView.scss'
 
-// Full-width Check Answers button; its fill bar shows how many attempts are used.
+// Check Answers button with the pending spinner on top; its fill bar shows the attempts used.
 const CheckAnswersButton = ({ handleClick, checkAnswersButtonTempDisable }) => {
   const { attempt, isNewSnippet } = useSelector(({ practice }) => practice)
   const {
@@ -55,7 +56,6 @@ const CheckAnswersButton = ({ handleClick, checkAnswersButtonTempDisable }) => {
 
   useEffect(() => {
     if (!snippetPending) {
-      // const isFreshAttempt = !focusedSnippet?.max_attempt || attempt === 0
       const newAttemptRatioPercentage = 100 - 100 * ((attempt + 1) / focusedSnippet?.max_attempt)
 
       if (typeof newAttemptRatioPercentage !== 'number') setBarColor('rgb(50, 170, 248)')
@@ -77,28 +77,29 @@ const CheckAnswersButton = ({ handleClick, checkAnswersButtonTempDisable }) => {
   }, [attempt, isNewSnippet])
 
   return (
-    <>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       {answersPending && (
         <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'center' }}>
           <Spinner inline size={60} />
         </div>
       )}
       <button
-        data-cy="check-answer"
+        // Tour target on the button, not the meter: the meter is 0 wide before the first check.
+        className="check-answers-button tour-practice-check-answers"
         type="button"
         onClick={() => handleClick()}
-        className="check-answers-button"
         style={{ marginBottom: 0, height: 36 }}
+        data-cy="check-answer"
         disabled={
           answersPending || snippetPending || !focusedSnippet || checkAnswersButtonTempDisable
         }
       >
         <div
-          className="attempt-bar tour-practice-check-answers"
+          className="attempt-bar"
           style={{
-            width: `${attemptRatioPercentage}%`,
+            // No meter before the first check, so a new snippet shows the plain button colour.
+            width: attempt === 0 ? 0 : `${attemptRatioPercentage}%`,
             height: '100%',
-            borderRadius: '13px',
           }}
         />
         <span
@@ -108,7 +109,7 @@ const CheckAnswersButton = ({ handleClick, checkAnswersButtonTempDisable }) => {
           <FormattedMessage id="check-answer" />
         </span>
       </button>
-    </>
+    </div>
   )
 }
 
@@ -324,48 +325,37 @@ const SnippetActions = ({
     <div>
       <div
         className="snippet-actions"
-        style={{ display: 'flex', flexDirection: 'column', gap: '0.75em' }}
       >
-        {/* Check Answers spans the full width on its own row. */}
+        {!isControlledStory && (
+          <AppButton
+            variant="contrast-outline-green"
+            onClick={handleRestart}
+            disabled={snippets.answersPending || snippets.pending}
+            sx={{ height: 36, width: 170, pl: '12px' }}
+          >
+            <AppIcon src={images.flipBackward} size={18} color={colors.ink} />
+            <FormattedMessage id="start-over" />
+          </AppButton>
+        )}
+
         <CheckAnswersButton
           handleClick={checkAnswers}
           checkAnswersButtonTempDisable={checkAnswersButtonTempDisable}
         />
-        {/* Next Snippet / Start Over sit on the next row, aligned to the right. */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'flex-end',
-            gap: '0.75em',
-          }}
+
+        <AppButton
+          variant="contrast-outline"
+          disabled={
+            snippets.answersPending ||
+            snippets.pending ||
+            !snippets.focused ||
+            snippets.cacheSize === 0
+          }
+          onClick={submitAnswers}
+          sx={{ height: 36, width: 170 }}
         >
-          <AppButton
-            variant="contrast-outline"
-            disabled={
-              snippets.answersPending ||
-              snippets.pending ||
-              !snippets.focused ||
-              snippets.cacheSize === 0
-            }
-            onClick={submitAnswers}
-            sx={{ height: 36 }}
-          >
-            <img src={images.arrowRight} alt="" style={{ width: 18, height: 18 }} />
-            <FormattedMessage id="go-to-next-snippet" />
-          </AppButton>
-          {!isControlledStory && (
-            <AppButton
-              variant="contrast-outline"
-              onClick={handleRestart}
-              disabled={snippets.answersPending || snippets.pending}
-              sx={{ height: 36 }}
-            >
-              <AppIcon src={images.flipBackward} size={18} color={colors.folderIconStroke} />
-              <FormattedMessage id="start-over" />
-            </AppButton>
-          )}
-        </div>
+          <FormattedMessage id="go-to-next-snippet" />
+        </AppButton>
       </div>
     </div>
   )

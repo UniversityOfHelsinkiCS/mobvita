@@ -116,6 +116,7 @@ export const font = {
   brand: 76, // "Revita" wordmark
   title: 28, // derived — card title ("Login"/"Sign Up"), not supplied
   h2: 36, // Figma "H2" — dialog title
+  h4: 22, // Figma "H4" — compact dialog title (practice settings)
   lead: 16, // Figma "text 1 Reg" — dialog lead line under the title
   label: 12,
   input: 16,

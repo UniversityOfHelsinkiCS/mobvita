@@ -32,6 +32,7 @@ import {
 } from 'Utilities/redux/practiceReducer'
 import SnippetActions from './SnippetActions'
 import PracticeText from './PracticeText'
+import 'Components/PracticeView/PracticeView.scss'
 
 const CurrentSnippet = ({ storyId, handleInputChange, setYouWon, finished }) => {
   const SNIPPET_FETCH_INTERVAL = 5000

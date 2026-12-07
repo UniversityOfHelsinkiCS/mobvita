@@ -5,6 +5,7 @@ import { clearTouchedIds, addToCorrectAnswerIDs, incrementAttempts } from 'Utili
 import { FormattedMessage } from 'react-intl'
 import { finalConfettiRain, confettiRain } from 'Utilities/common'
 import Spinner from 'Components/Spinner'
+import 'Components/PracticeView/PracticeView.scss'
 
 const getFontStyle = (attemptRatioPercentage) => {
   if (attemptRatioPercentage > 60) return { color: 'white' }

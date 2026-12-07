@@ -19,6 +19,7 @@ import ProgressBar from '../../PracticeView/CurrentSnippet/ProgressBar'
 import useWindowDimensions from 'Utilities/windowDimensions'
 import LessonExercise from './LessonExercise'
 import { colors } from 'Assets/mui_theme/designTokens'
+import 'Components/PracticeView/PracticeView.scss'
 
 const LessonsPracticeView = () => {
   const dispatch = useDispatch()

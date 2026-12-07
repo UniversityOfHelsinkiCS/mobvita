@@ -191,11 +191,14 @@ $hs-sheet-peek: 64px; // assistant header height = what a collapsed bottom sheet
       height: 30px;
       border-radius: 14px 14px 0 0;
       border: none;
-      outline: none;
       background: $hs-card;
       border-bottom: none;
       box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
       z-index: 1100;
+
+      &:focus:not(:focus-visible) {
+        outline: none;
+      }
 
       svg {
         font-size: 22px;
