@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-unused-vars
 import React, { useState } from 'react'
 import AppButton from 'Components/AppButton'
 import AppTextField from 'Components/ui/AppTextField'
@@ -5,7 +6,13 @@ import { useDispatch } from 'react-redux'
 import { useIntl, FormattedMessage } from 'react-intl'
 import { changePassword } from 'Utilities/redux/userReducer'
 import { useCurrentUser } from 'Utilities/common'
+import { colors } from 'Assets/mui_theme/designTokens'
+import AccountSection from './AccountSection'
 
+// Masked-looking placeholder for the empty password fields.
+const PASSWORD_PLACEHOLDER = '***************'
+
+// Reset password section: current password, then the new one twice.
 export default function ChangePassword() {
   const intl = useIntl()
   const dispatch = useDispatch()
@@ -19,6 +26,7 @@ export default function ChangePassword() {
     currentPassword: '',
   })
 
+  // Sends the change when both new passwords match; otherwise marks the fields as errors.
   const saveSettings = () => {
     const { newPassword, newPasswordAgain, currentPassword } = settings
     if (newPassword && currentPassword && newPassword === newPasswordAgain) {
@@ -37,6 +45,7 @@ export default function ChangePassword() {
     }
   }
 
+  // Stores a field's value under its input name.
   const handleSettingChange = e => {
     const { name, value } = e.target
 
@@ -48,63 +57,61 @@ export default function ChangePassword() {
 
   const { newPassword, newPasswordAgain, currentPassword, passwordError } = settings
 
-  return (
-    <div>
-      <div>
-        <h2 className="header-2 pb-sm">{intl.formatMessage({ id: 'reset-password' })}</h2>
+  // Small muted labels above the fields, as in the design.
+  const labelSx = { color: colors.muted, fontSize: 12, fontWeight: 400 }
 
-        <form
-          onSubmit={e => {
-            e.preventDefault()
-            saveSettings()
-          }}
-        >
+  return (
+    <AccountSection title={intl.formatMessage({ id: 'reset-password' })}>
+      <form
+        className="account-password-form"
+        onSubmit={e => {
+          e.preventDefault()
+          saveSettings()
+        }}
+      >
+        <AppTextField
+          label={`${intl.formatMessage({ id: 'current-password' })}:`}
+          labelSx={labelSx}
+          type="password"
+          placeholder={PASSWORD_PLACEHOLDER}
+          name="currentPassword"
+          value={currentPassword}
+          error={passwordError}
+          onChange={handleSettingChange}
+        />
+        <div className="account-password-new">
           <AppTextField
-            label={`${intl.formatMessage({ id: 'current-password' })}:`}
+            label={intl.formatMessage({ id: 'new-password' })}
+            labelSx={labelSx}
             type="password"
-            name="currentPassword"
-            value={currentPassword}
-            error={passwordError}
-            onChange={handleSettingChange}
-          />
-          <hr />
-          <AppTextField
-            label={`${intl.formatMessage({ id: 'new-password' })}:`}
-            type="password"
+            placeholder={PASSWORD_PLACEHOLDER}
             name="newPassword"
             value={newPassword}
             error={passwordError}
             onChange={handleSettingChange}
           />
           <AppTextField
-            label={`${intl.formatMessage({ id: 'repeat-password' })}:`}
+            label={intl.formatMessage({ id: 'repeat-password' })}
+            labelSx={labelSx}
             type="password"
+            placeholder={PASSWORD_PLACEHOLDER}
             name="newPasswordAgain"
             value={newPasswordAgain}
             error={passwordError}
             onChange={handleSettingChange}
           />
-          {!isAnonymousUser && (
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <AppButton variant="primary" data-cy="reset-password" type="submit">
-                {intl.formatMessage({ id: 'Save' })}
-              </AppButton>
-            </div>
-          )}
-          {isAnonymousUser && (
-            <>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <AppButton variant="secondary" data-cy="reset-password" type="submit" disabled>
-                  {intl.formatMessage({ id: 'Save' })}
-                </AppButton>
-              </div>
-              <div style={{ marginTop: '1rem' }}>
-                <FormattedMessage id="pw-reset-for-registered-users-only" />
-              </div>
-            </>
-          )}
-        </form>
-      </div>
-    </div>
+        </div>
+        <AppButton
+          variant="tan"
+          block
+          data-cy="reset-password"
+          type="submit"
+          disabled={isAnonymousUser}
+        >
+          <FormattedMessage id="reset-password" />
+        </AppButton>
+        {isAnonymousUser && <FormattedMessage id="pw-reset-for-registered-users-only" />}
+      </form>
+    </AccountSection>
   )
 }

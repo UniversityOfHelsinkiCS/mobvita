@@ -1,12 +1,19 @@
+// eslint-disable-next-line no-unused-vars
 import React, { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
-import { FormattedMessage } from 'react-intl'
-import EditOutlined from '@mui/icons-material/EditOutlined'
+import { FormattedMessage, useIntl } from 'react-intl'
+import { IconButton } from '@mui/material'
 import AppButton from 'Components/AppButton'
+import AppIcon from 'Components/ui/AppIcon'
 import AppTextField from 'Components/ui/AppTextField'
+import { colors } from 'Assets/mui_theme/designTokens'
+import { images } from 'Utilities/common'
 import { updateUsername } from 'Utilities/redux/userReducer'
+import AccountSection from './AccountSection'
 
+// Email (read-only) and Username sections; the username is edited inline via the edit03 icon.
 const AccountInfo = () => {
+  const intl = useIntl()
   const { username, email } = useSelector(({ user }) => user.data.user)
 
   const [editingUser, setEditingUser] = useState(false)
@@ -14,44 +21,46 @@ const AccountInfo = () => {
 
   const dispatch = useDispatch()
 
-  const handleUsernameSave = () => {
+  const handleUsernameSave = event => {
+    event.preventDefault()
     setEditingUser(false)
     dispatch(updateUsername(usernameValue))
   }
 
   return (
-    <div>
-      <span className="sm-label">
-        <FormattedMessage id="Email" />:
-      </span>
-      <p className="account-info-item">{email}</p>
-      <br />
-      <div style={{ display: 'flex', alignItems: 'flex-start' }}>
-        <span className="sm-label">
-          <FormattedMessage id="username" />
-          :&nbsp;
-        </span>
-        {!editingUser && (
-          <EditOutlined
-            onClick={() => setEditingUser(true)}
-            sx={{ fontSize: 18, color: 'grey', marginLeft: '0.5em', cursor: 'pointer' }}
-          />
+    <>
+      <AccountSection title={<FormattedMessage id="Email" />}>
+        <div className="account-section-value">{email}</div>
+      </AccountSection>
+
+      <AccountSection title={<FormattedMessage id="username" />}>
+        {editingUser ? (
+          <form className="account-section-row" onSubmit={handleUsernameSave}>
+            <AppTextField
+              autoFocus
+              value={usernameValue}
+              onChange={e => setUsernameValue(e.target.value)}
+            />
+            <AppButton variant="tan" type="submit">
+              <FormattedMessage id="Save" />
+            </AppButton>
+          </form>
+        ) : (
+          <div className="account-section-row">
+            <span className="account-section-value">{usernameValue}</span>
+            <IconButton
+              size="small"
+              onClick={() => setEditingUser(true)}
+              aria-label={intl.formatMessage({ id: 'username' })}
+              data-cy="account-edit-username"
+              sx={{ color: colors.ink }}
+            >
+              <AppIcon src={images.edit03} size={22} color="currentColor" />
+            </IconButton>
+          </div>
         )}
-      </div>
-      {editingUser ? (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <AppTextField
-            value={usernameValue}
-            onChange={e => setUsernameValue(e.target.value)}
-          />
-          <AppButton variant="primary" onClick={handleUsernameSave}>
-            <FormattedMessage id="Save" />
-          </AppButton>
-        </div>
-      ) : (
-        <p className="account-info-item">{usernameValue}</p>
-      )}
-    </div>
+      </AccountSection>
+    </>
   )
 }
 

@@ -1,16 +1,59 @@
+// eslint-disable-next-line no-unused-vars
 import React, { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { FormattedMessage, useIntl } from 'react-intl'
+import { IconButton } from '@mui/material'
 import AppButton from 'Components/AppButton'
-import { unfollowUser, unblockUser } from 'Utilities/redux/userReducer'
-import { Table, TableHead, TableRow, TableCell, TableBody } from '@mui/material'
-import InfoOutlined from '@mui/icons-material/InfoOutlined'
-import CloseIcon from '@mui/icons-material/Close'
+import AppIcon from 'Components/ui/AppIcon'
 import CustomTooltip from 'Components/CustomTooltip'
 import ConfirmationWarning from 'Components/ConfirmationWarning'
-import { sanitizeHtml } from 'Utilities/common'
+import { colors } from 'Assets/mui_theme/designTokens'
+import { images, sanitizeHtml } from 'Utilities/common'
+import { unfollowUser, unblockUser } from 'Utilities/redux/userReducer'
+import AccountSection from '../Account/AccountSection'
 import FollowUserModal from './FollowUserModal'
 import BlockUserModal from './BlockUserModal'
+
+const TitleWithInfo = ({ titleId, infoId }) => (
+  <span className="profile-section-title-with-info">
+    <FormattedMessage id={titleId} />
+    <CustomTooltip title={<FormattedMessage id={infoId} />} placement="top" permanent>
+      <span style={{ display: 'inline-flex' }}>
+        <AppIcon src={images.infoIcon} size={16} color={colors.muted} />
+      </span>
+    </CustomTooltip>
+  </span>
+)
+
+const UserList = ({ users, dataCy, emptyId, onRemove, removeLabelId, button }) => {
+  const intl = useIntl()
+  return (
+    <>
+      {users.length > 0 ? (
+        <ul className="profile-user-list" data-cy={dataCy}>
+          {users.map(user => (
+            <li key={user.uid ?? user.email} data-cy={user.email} title={user.username}>
+              <span className="account-section-value">{user.email}</span>
+              <IconButton
+                size="small"
+                onClick={() => onRemove(user)}
+                aria-label={intl.formatMessage({ id: removeLabelId })}
+                sx={{ color: colors.ink }}
+              >
+                <AppIcon src={images.xClose} size={20} color="currentColor" />
+              </IconButton>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="profile-user-list-empty">
+          <FormattedMessage id={emptyId} />
+        </p>
+      )}
+      {button}
+    </>
+  )
+}
 
 const Following = () => {
   const { friends: followedUsers, blocked } = useSelector(({ user }) => user.data.user)
@@ -27,21 +70,22 @@ const Following = () => {
   const remove = () => dispatch(unfollowUser(userToUnfollow.uid))
   const unblock = () => dispatch(unblockUser(userToUnblock.uid))
 
+  // Confirmation text for unfollowing or unblocking the chosen user.
   const getWarningText = action => {
     if (action === 'remove') {
       return intl.formatMessage(
         { id: 'user-unfollow-confirmation' },
-        { user: userToUnfollow?.username }
+        { user: userToUnfollow?.username },
       )
     }
     return intl.formatMessage(
       { id: 'user-unblock-confirmation' },
-      { user: userToUnblock?.username }
+      { user: userToUnblock?.username },
     )
   }
 
   return (
-    <div className="cont ps-nm">
+    <div className="profile-section-page">
       <FollowUserModal showModal={showFollowUserModal} setShowModal={setShowFollowUserModal} />
       <ConfirmationWarning open={!!userToUnfollow} setOpen={setUserToUnfollow} action={remove}>
         <span dangerouslySetInnerHTML={sanitizeHtml(getWarningText('remove'))} />
@@ -52,123 +96,49 @@ const Following = () => {
         <span dangerouslySetInnerHTML={sanitizeHtml(getWarningText('unblock'))} />
       </ConfirmationWarning>
 
-      <div style={{ margin: '2em 0em' }}>
-        <div className="header-2" style={{ marginBottom: '1em' }}>
-          <CustomTooltip
-            title={<FormattedMessage id="following-users-information" />}
-            placement="top"
-            permanent
-          >
-            <span style={{ display: 'inline-flex' }}>
-              <InfoOutlined fontSize="small" sx={{ color: 'grey' }} />
-            </span>
-          </CustomTooltip>
-          <FormattedMessage id="followed-users" />{' '}
-        </div>
+      <AccountSection
+        title={<TitleWithInfo titleId="followed-users" infoId="following-users-information" />}
+      >
+        <UserList
+          users={followedUsers}
+          dataCy="followed-table"
+          emptyId="no-followed-users"
+          onRemove={setUserToUnfollow}
+          removeLabelId="Remove"
+          button={
+            <AppButton
+              variant="tan"
+              block
+              data-cy="follow-user-button"
+              onClick={() => setShowFollowUserModal(true)}
+            >
+              <FormattedMessage id="follow-a-user" />
+            </AppButton>
+          }
+        />
+      </AccountSection>
 
-        {followedUsers.length > 0 ? (
-          <Table size="small" data-cy="followed-table">
-            <TableHead>
-              <TableRow key="followed-header-row">
-                <TableCell>
-                  <div className="space-between">
-                    <div>
-                      <FormattedMessage id="username" />
-                    </div>
-                    <div>
-                      <FormattedMessage id="actions" />
-                    </div>
-                  </div>
-                </TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {followedUsers.map(followed => (
-                <TableRow key={`${followed.usename}`}>
-                  <TableCell>
-                    <div className="space-between">
-                      <div>
-                        {followed.username} ({followed.email})
-                      </div>
-                      <CloseIcon
-                        sx={{ cursor: 'pointer', color: 'red' }}
-                        onClick={() => setUserToUnfollow(followed)}
-                      />
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        ) : (
-          <span className="additional-info">
-            <FormattedMessage id="no-followed-users" />
-          </span>
-        )}
-      </div>
-
-      <AppButton data-cy="follow-user-button" onClick={() => setShowFollowUserModal(true)}>
-        <FormattedMessage id="follow-a-user" />
-      </AppButton>
-      <hr />
-
-      <div style={{ margin: '2em 0em' }}>
-        <div className="header-2" style={{ marginBottom: '1em' }}>
-          <CustomTooltip
-            title={<FormattedMessage id="blocking-users-information" />}
-            placement="top"
-            permanent
-          >
-            <span style={{ display: 'inline-flex' }}>
-              <InfoOutlined fontSize="small" sx={{ color: 'grey' }} />
-            </span>
-          </CustomTooltip>
-          <FormattedMessage id="blocked-users" />{' '}
-        </div>
-
-        {blocked.length > 0 ? (
-          <Table size="small" data-cy="blocked-table">
-            <TableHead>
-              <TableRow key="blocked-header-row">
-                <TableCell>
-                  <div className="space-between">
-                    <div>
-                      <FormattedMessage id="username" />
-                    </div>
-                    <div>
-                      <FormattedMessage id="actions" />
-                    </div>
-                  </div>
-                </TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {blocked.map(user => (
-                <TableRow key={`${user.username}`}>
-                  <TableCell>
-                    <div className="space-between">
-                      <div data-cy={user.email}>
-                        {user.username} ({user.email})
-                      </div>
-                      <CloseIcon
-                        sx={{ cursor: 'pointer', color: 'red' }}
-                        onClick={() => setUserToUnblock(user)}
-                      />
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        ) : (
-          <span className="additional-info">
-            <FormattedMessage id="no-blocked-users" />
-          </span>
-        )}
-      </div>
-      <AppButton data-cy="block-user-button" onClick={() => setShowBlockUserModal(true)}>
-        <FormattedMessage id="block-a-user" />
-      </AppButton>
+      <AccountSection
+        title={<TitleWithInfo titleId="blocked-users" infoId="blocking-users-information" />}
+      >
+        <UserList
+          users={blocked}
+          dataCy="blocked-table"
+          emptyId="no-blocked-users"
+          onRemove={setUserToUnblock}
+          removeLabelId="Remove"
+          button={
+            <AppButton
+              variant="tan"
+              block
+              data-cy="block-user-button"
+              onClick={() => setShowBlockUserModal(true)}
+            >
+              <FormattedMessage id="block-a-user" />
+            </AppButton>
+          }
+        />
+      </AccountSection>
     </div>
   )
 }

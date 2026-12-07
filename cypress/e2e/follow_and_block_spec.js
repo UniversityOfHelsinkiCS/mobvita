@@ -25,7 +25,7 @@ describe("in 'profile' page", function () {
       cy.get('textarea').eq(0).type(globalUser.email)
       cy.get('.group-form [type=submit]').click()
       cy.reload()
-      cy.get('[data-cy=followed-table]').contains(globalUser.username)
+      cy.get('[data-cy=followed-table]').contains(globalUser.email)
     })
 
     it('a user can be blocked', function () {
@@ -35,7 +35,7 @@ describe("in 'profile' page", function () {
         cy.get('textarea').eq(0).type(globalUser.email)
         cy.get('.group-form [type=submit]').click()
         cy.reload()
-        cy.get('[data-cy=blocked-table]').contains(globalUser.username)
+        cy.get('[data-cy=blocked-table]').contains(globalUser.email)
       })
   })
 

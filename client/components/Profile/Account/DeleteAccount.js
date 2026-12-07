@@ -1,11 +1,15 @@
+// eslint-disable-next-line no-unused-vars
 import React, { useState, useEffect } from 'react'
 import { useIntl, FormattedMessage } from 'react-intl'
 import AppButton from 'Components/AppButton'
+import { colors } from 'Assets/mui_theme/designTokens'
 import AppDialog from 'Components/ui/AppDialog'
 import AppTextField from 'Components/ui/AppTextField'
 import { logout, deleteUser } from 'Utilities/redux/userReducer'
 import { useDispatch, useSelector } from 'react-redux'
+import AccountSection from './AccountSection'
 
+// Delete my account section: the button opens a password-confirmed dialog.
 const DeleteAccount = () => {
   const intl = useIntl()
   const [open, setOpen] = useState(false)
@@ -28,9 +32,14 @@ const DeleteAccount = () => {
   }
 
   return (
-    <div>
-      <h2 className="header-2 pb-sm">{intl.formatMessage({ id: 'delete-account' })}</h2>
-      <AppButton variant="danger" onClick={() => setOpen(true)}>
+    <AccountSection title={intl.formatMessage({ id: 'delete-account' })}>
+      <AppButton
+        variant="alert"
+        block
+        onClick={() => setOpen(true)}
+        data-cy="delete-account"
+        sx={{ color: colors.card }}
+      >
         <FormattedMessage id="delete-account" />
       </AppButton>
       <AppDialog
@@ -59,7 +68,7 @@ const DeleteAccount = () => {
           </AppButton>
         </div>
       </AppDialog>
-    </div>
+    </AccountSection>
   )
 }
 
