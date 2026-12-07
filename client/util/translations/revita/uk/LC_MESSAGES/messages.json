@@ -1176,5 +1176,13 @@
     "story-TAILORED-completed-message": "Хочеш знову опрацювати цю історію?",
     "repo-group-hover-notice": "This story comes from a repository group, so it can't be edited directly. You can copy the story to your own library or share it with another group.",
     "repo-story-edit-notice": "This story comes from a repository group, so it can't be edited directly. Saving uploads your edited version to your own library and replaces the original story in the group you last opened.",
-    "pick-a-story": "Pick a story"
+    "pick-a-story": "Pick a story",
+    "add-user-to-follow": "Add user to follow",
+    "users-label": "Users",
+    "enter-emails-placeholder": "Enter emails...",
+    "block-user-submit": "Block",
+    "unfollow": "Unfollow",
+    "unfollow-confirmation-question": "Are you sure you want to unfollow?",
+    "unblock": "Unblock",
+    "unblock-confirmation-question": "Are you sure you want to unblock?"
 }

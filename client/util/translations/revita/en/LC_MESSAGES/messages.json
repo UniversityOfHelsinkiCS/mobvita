@@ -1118,7 +1118,7 @@
     "hide-feedback": "Hide feedback",
     "Weather": "Weather",
     "show-feedback": "Show feedback",
-    "upload-from-web-instructions": "Revita will try to find the story from the URL. If it fails, or if the result contains unwanted text, please use the \"Paste a text\" box below to enter the story manually.",
+    "upload-from-web-instructions": "Revita will extract the story from the URL you choose. \nIt may not work for all web pages. \nYou can instead use the option \"Paste a text\", and enter the story manually.",
     "word-not-in-note-yet": "No notes yet for this word.",
     "click-arrow-buttons-to-expand-shrink": "Click the arrow buttons « and »  to expand/shrink the selection.",
     "words-not-in-note-yet": "No notes yet for these words.",
@@ -2062,5 +2062,13 @@
     "story-TAILORED-completed-message": "Would you like to practice this story again?",
     "repo-group-hover-notice": "This story comes from a repository group, so it can't be edited directly. You can copy the story to your own library or share it with another group.",
     "repo-story-edit-notice": "This story comes from a repository group, so it can't be edited directly. Saving uploads your edited version to your own library and replaces the original story in the group you last opened.",
-    "pick-a-story": "Pick a story"
+    "pick-a-story": "Pick a story",
+    "add-user-to-follow": "Add user to follow",
+    "users-label": "Users",
+    "enter-emails-placeholder": "Enter emails...",
+    "block-user-submit": "Block",
+    "unfollow": "Unfollow",
+    "unfollow-confirmation-question": "Are you sure you want to unfollow?",
+    "unblock": "Unblock",
+    "unblock-confirmation-question": "Are you sure you want to unblock?"
 }

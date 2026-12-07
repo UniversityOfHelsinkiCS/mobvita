@@ -1090,7 +1090,7 @@
     "hide-feedback": "Nascondi feedback",
     "Weather": "Tempo",
     "show-feedback": "Mostra il feedback",
-    "upload-from-web-instructions": "Revita tenterà di estrarre il testo dalla tua pagina web. Se il risultato non sarà ben riuscito, copialo manualmente e incollalo nella casella per il caricamento dei file (opzione \"Copia un testo\").",
+    "upload-from-web-instructions": "Revita estrarrà il testo dalla pagina web che indicherai. Se il risultato non sarà ben riuscito, copialo manualmente e incollalo nella casella per il caricamento dei file (opzione \"Copia un testo\").",
     "word-not-in-note-yet": "La parola selezionata non ha nessuna appunto al momento.",
     "click-arrow-buttons-to-expand-shrink": "Clicca sul pulsante freccia « e »  per estendere/rimpicciolire la selezione.",
     "words-not-in-note-yet": "Le parole selezionate non sono collegate a nessun appunto al momento.",
@@ -2061,5 +2061,13 @@
     "story-TAILORED-completed-message": "Vuoi ricominciare e mettere in pratica questa storia di nuovo?",
     "repo-group-hover-notice": "This story comes from a repository group, so it can't be edited directly. You can copy the story to your own library or share it with another group.",
     "repo-story-edit-notice": "This story comes from a repository group, so it can't be edited directly. Saving uploads your edited version to your own library and replaces the original story in the group you last opened.",
-    "pick-a-story": "Pick a story"
+    "pick-a-story": "Pick a story",
+    "add-user-to-follow": "Add user to follow",
+    "users-label": "Users",
+    "enter-emails-placeholder": "Enter emails...",
+    "block-user-submit": "Block",
+    "unfollow": "Unfollow",
+    "unfollow-confirmation-question": "Are you sure you want to unfollow?",
+    "unblock": "Unblock",
+    "unblock-confirmation-question": "Are you sure you want to unblock?"
 }

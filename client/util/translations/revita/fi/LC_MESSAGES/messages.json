@@ -1089,7 +1089,7 @@
     "hide-feedback": "Piilota palaute",
     "Weather": "Sää",
     "show-feedback": "Näytä palaute",
-    "upload-from-web-instructions": "Syötä alla olevaan kenttään esimerkiksi jonkin uutisen tai lyhyen kertomuksen URL-osoite. Revita yrittää noutaa tekstin.  Jos noutaminen ei kuitenkaan onnistu, voit käyttää myös alla olevaa \"Liitä teksti\"-vaihtoehtoa, ja kopioida itse tekstin. (Varmista, että tekstin kieli on sama kuin valitsemasi opiskelukieli.)",
+    "upload-from-web-instructions": "Revita poimii tarinan valitsemastasi URL-osoitteesta.\nSe ei välttämättä toimi kaikkien verkkosivujen kohdalla.\nVoit sen sijaan käyttää vaihtoehtoa ”Liitä teksti” ja syöttää tarinan manuaalisesti.",
     "word-not-in-note-yet": "Valittu sana ei kuulu vielä yhteenkään muistiinpanoon.",
     "click-arrow-buttons-to-expand-shrink": "Käytä nuolipainikkeita « ja »  laajentaaksesi/pienentääksesi valintaa.",
     "words-not-in-note-yet": "Valitut sanat eivät kuulu vielä yhteenkään muistiinpanoon.",
@@ -2053,7 +2053,7 @@
     "write-here": "Kirjoita tähän",
     "send-feedback": "Lähetä palaute",
     "show-examples": "Näytä esimerkit",
-    "preprocessing-story-with-percent": "Esikäsittellään... {progress} % valmis",
+    "preprocessing-story-with-percent": "Esikäsitellään... {progress} % valmis",
     "connection-server-down": "Revita-palvelinta ei tavoiteta",
     "connection-online-tooltip": "Olet verkkoyhteydessä, ja Revita-palvelin toimii normaalisti.",
     "connection-server-down-tooltip": "Internet-yhteytesi toimii, mutta Revita-palvelin ei vastaa juuri nyt. Piste muuttuu vihreäksi, kun palvelin on taas käytettävissä.",
@@ -2061,5 +2061,13 @@
     "story-TAILORED-completed-message": "Haluatko aloittaa alusta ja harjoitella tätä tekstiä uudelleen?",
     "repo-group-hover-notice": "Tämä teksti on peräisin repositorioryhmästä, joten sitä ei voi muokata suoraan. Voit kopioida tekstin omaan kirjastoosi tai jakaa sen toiselle ryhmälle.",
     "repo-story-edit-notice": "Tämä teksti on peräisin repositorioryhmästä, joten sitä ei voi muokata suoraan. Tallentaminen lataa muokatun version omaan kirjastoosi ja korvaa alkuperäisen tekstin viimeksi avaamassasi ryhmässä.",
-    "pick-a-story": "Valitse teksti"
+    "pick-a-story": "Valitse teksti",
+    "add-user-to-follow": "Add user to follow",
+    "users-label": "Users",
+    "enter-emails-placeholder": "Enter emails...",
+    "block-user-submit": "Block",
+    "unfollow": "Unfollow",
+    "unfollow-confirmation-question": "Are you sure you want to unfollow?",
+    "unblock": "Unblock",
+    "unblock-confirmation-question": "Are you sure you want to unblock?"
 }

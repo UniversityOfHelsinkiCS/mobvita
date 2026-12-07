@@ -6,13 +6,12 @@ import { IconButton } from '@mui/material'
 import AppButton from 'Components/AppButton'
 import AppIcon from 'Components/ui/AppIcon'
 import CustomTooltip from 'Components/CustomTooltip'
-import ConfirmationWarning from 'Components/ConfirmationWarning'
 import { colors } from 'Assets/mui_theme/designTokens'
-import { images, sanitizeHtml } from 'Utilities/common'
-import { unfollowUser, unblockUser } from 'Utilities/redux/userReducer'
+import { images } from 'Utilities/common'
+import { followUser, blockUser, unfollowUser, unblockUser } from 'Utilities/redux/userReducer'
 import AccountSection from '../Account/AccountSection'
-import FollowUserModal from './FollowUserModal'
-import BlockUserModal from './BlockUserModal'
+import UserEmailsDialog from './UserEmailsDialog'
+import UserConfirmDialog from './UserConfirmDialog'
 
 const TitleWithInfo = ({ titleId, infoId }) => (
   <span className="profile-section-title-with-info">
@@ -25,6 +24,7 @@ const TitleWithInfo = ({ titleId, infoId }) => (
   </span>
 )
 
+// "username (email)" rows with a remove X each, the empty-state text if none, then the add button.
 const UserList = ({ users, dataCy, emptyId, onRemove, removeLabelId, button }) => {
   const intl = useIntl()
   return (
@@ -32,8 +32,10 @@ const UserList = ({ users, dataCy, emptyId, onRemove, removeLabelId, button }) =
       {users.length > 0 ? (
         <ul className="profile-user-list" data-cy={dataCy}>
           {users.map(user => (
-            <li key={user.uid ?? user.email} data-cy={user.email} title={user.username}>
-              <span className="account-section-value">{user.email}</span>
+            <li key={user.uid ?? user.email} data-cy={user.email}>
+              <span className="account-section-value">
+                {user.username} ({user.email})
+              </span>
               <IconButton
                 size="small"
                 onClick={() => onRemove(user)}
@@ -55,46 +57,53 @@ const UserList = ({ users, dataCy, emptyId, onRemove, removeLabelId, button }) =
   )
 }
 
+// Following tab: followed and blocked users, their add dialogs and remove confirmations.
 const Following = () => {
   const { friends: followedUsers, blocked } = useSelector(({ user }) => user.data.user)
 
   const dispatch = useDispatch()
-  const intl = useIntl()
 
   const [showFollowUserModal, setShowFollowUserModal] = useState(false)
   const [showBlockUserModal, setShowBlockUserModal] = useState(false)
 
-  const [userToUnfollow, setUserToUnfollow] = useState(false)
-  const [userToUnblock, setUserToUnblock] = useState(false)
-
-  const remove = () => dispatch(unfollowUser(userToUnfollow.uid))
-  const unblock = () => dispatch(unblockUser(userToUnblock.uid))
-
-  // Confirmation text for unfollowing or unblocking the chosen user.
-  const getWarningText = action => {
-    if (action === 'remove') {
-      return intl.formatMessage(
-        { id: 'user-unfollow-confirmation' },
-        { user: userToUnfollow?.username },
-      )
-    }
-    return intl.formatMessage(
-      { id: 'user-unblock-confirmation' },
-      { user: userToUnblock?.username },
-    )
-  }
+  const [userToUnfollow, setUserToUnfollow] = useState(null)
+  const [userToUnblock, setUserToUnblock] = useState(null)
 
   return (
     <div className="profile-section-page">
-      <FollowUserModal showModal={showFollowUserModal} setShowModal={setShowFollowUserModal} />
-      <ConfirmationWarning open={!!userToUnfollow} setOpen={setUserToUnfollow} action={remove}>
-        <span dangerouslySetInnerHTML={sanitizeHtml(getWarningText('remove'))} />
-      </ConfirmationWarning>
+      <UserEmailsDialog
+        open={showFollowUserModal}
+        setOpen={setShowFollowUserModal}
+        titleId="add-user-to-follow"
+        submitLabelId="Add"
+        action={followUser}
+        dataCy="follow-user-dialog"
+      />
+      <UserConfirmDialog
+        user={userToUnfollow}
+        onClose={() => setUserToUnfollow(null)}
+        onConfirm={user => dispatch(unfollowUser(user.uid))}
+        titleId="unfollow"
+        questionId="unfollow-confirmation-question"
+        confirmLabelId="unfollow"
+      />
 
-      <BlockUserModal showModal={showBlockUserModal} setShowModal={setShowBlockUserModal} />
-      <ConfirmationWarning open={!!userToUnblock} setOpen={setUserToUnblock} action={unblock}>
-        <span dangerouslySetInnerHTML={sanitizeHtml(getWarningText('unblock'))} />
-      </ConfirmationWarning>
+      <UserEmailsDialog
+        open={showBlockUserModal}
+        setOpen={setShowBlockUserModal}
+        titleId="block-a-user"
+        submitLabelId="block-user-submit"
+        action={blockUser}
+        dataCy="block-user-dialog"
+      />
+      <UserConfirmDialog
+        user={userToUnblock}
+        onClose={() => setUserToUnblock(null)}
+        onConfirm={user => dispatch(unblockUser(user.uid))}
+        titleId="unblock"
+        questionId="unblock-confirmation-question"
+        confirmLabelId="unblock"
+      />
 
       <AccountSection
         title={<TitleWithInfo titleId="followed-users" infoId="following-users-information" />}
@@ -104,7 +113,7 @@ const Following = () => {
           dataCy="followed-table"
           emptyId="no-followed-users"
           onRemove={setUserToUnfollow}
-          removeLabelId="Remove"
+          removeLabelId="unfollow"
           button={
             <AppButton
               variant="tan"
@@ -126,7 +135,7 @@ const Following = () => {
           dataCy="blocked-table"
           emptyId="no-blocked-users"
           onRemove={setUserToUnblock}
-          removeLabelId="Remove"
+          removeLabelId="unblock"
           button={
             <AppButton
               variant="tan"

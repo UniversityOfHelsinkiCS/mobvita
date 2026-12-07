@@ -22,20 +22,20 @@ describe("in 'profile' page", function () {
 
       globalUser = createRandomUser()
       cy.get('[data-cy=follow-user-button]').click()
-      cy.get('textarea').eq(0).type(globalUser.email)
+      cy.get('[data-cy=user-emails-input]').type(globalUser.email)
       cy.get('.group-form [type=submit]').click()
       cy.reload()
-      cy.get('[data-cy=followed-table]').contains(globalUser.email)
+      cy.get('[data-cy=followed-table]').contains(globalUser.username)
     })
 
     it('a user can be blocked', function () {
         globalUser = createRandomUser()
         console.log(globalUser)
         cy.get('[data-cy=block-user-button]').click()
-        cy.get('textarea').eq(0).type(globalUser.email)
+        cy.get('[data-cy=user-emails-input]').type(globalUser.email)
         cy.get('.group-form [type=submit]').click()
         cy.reload()
-        cy.get('[data-cy=blocked-table]').contains(globalUser.email)
+        cy.get('[data-cy=blocked-table]').contains(globalUser.username)
       })
   })
 
