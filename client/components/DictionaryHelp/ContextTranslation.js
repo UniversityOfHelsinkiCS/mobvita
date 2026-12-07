@@ -49,6 +49,11 @@ const ContextTranslation = ({surfaceWord, wordTranslated}) => {
                 learningLanguageLocaleCodes[dictionaryLanguage]))
         }
     }, [dictionaryLanguage])
+
+    // The MT pair list can arrive late (useMTAvailability retries); show the button once it does.
+    useEffect(() => {
+        setTranslatable(mtLanguages.includes([learningLanguage, dictionaryLanguage].join('-')))
+    }, [mtLanguages, learningLanguage])
     useEffect(() => {
         setShow(false)
     }, [wordTranslated])

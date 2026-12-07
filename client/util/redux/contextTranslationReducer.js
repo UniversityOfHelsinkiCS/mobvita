@@ -4,13 +4,18 @@ import { learningLanguageLocaleCodes } from '../common'
  * Actions and reducers are in the same file for readability
  */
 
-const loadAvailableLanguage = ({languages}) => {
+// "Learning-Dictionary" language-name pairs from the /mtStatus reply; a reply without
+// `languages` (MT error object) gives an empty list instead of throwing in the reducer.
+const loadAvailableLanguage = response => {
+  const languages = response?.languages
+  if (!languages || typeof languages !== 'object') return []
   const availableLanguage = []
   const langCode2Language = {}
   Object.entries(learningLanguageLocaleCodes).forEach(([from, to]) => {
     langCode2Language[to] = from
   })
   Object.entries(languages).forEach(([from, to]) => {
+    if (!Array.isArray(to)) return
     to.forEach(lang => {
       availableLanguage.push([langCode2Language[from], langCode2Language[lang]].join('-'))
     })
@@ -101,11 +106,9 @@ export default (
         ...state,
         avail: loadAvailableLanguage(action.response),
       }
+    // Keep the last good list on failure; useMTAvailability retries while it is empty.
     case 'GET_CONTEXT_TRANSLATION_STATUS_FAILURE':
-      return {
-        ...state,
-        avail: []
-      }
+      return state
     default:
       return state
   }

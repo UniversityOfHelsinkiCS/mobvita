@@ -4,14 +4,12 @@ import { useLocation } from 'react-router'
 import { checkRevitaStatus, useLanguageFont } from 'Utilities/common'
 import { useDispatch, useSelector } from 'react-redux'
 import { setServerError } from 'Utilities/redux/serverErrorReducer'
-import { getMTAvailableLanguage } from 'Utilities/redux/contextTranslationReducer'  
+import useMTAvailability from 'Utilities/useMTAvailability'
 import Toaster from './Toaster'
 import Sidebar from './Sidebar'
 import StoryFetcher from './StoryFetcher'
 import AddNewStoryDialog from 'Components/AddNewStoryDialog'
 import { closeAddStoryOptions } from 'Utilities/redux/helperSidebarReducer'
-// import Chatbot from './ChatBot'
-
 import { hiddenFeatures } from 'Utilities/common'
 
 const RouteEffects = () => {
@@ -37,8 +35,9 @@ const App = () => {
   const dispatch = useDispatch()
   const addStoryOpen = useSelector(({ helperSidebar }) => helperSidebar.addStoryOptionsOpen)
 
-  // Loads the learner's script-specific webfont; mounted at the root so it survives route changes.
   useLanguageFont()
+  // MT language pairs for the context translation button; retried while the list is empty.
+  useMTAvailability()
 
   const [revitaStatus, setRevitaStatus] = useState('OK')
 
@@ -48,10 +47,6 @@ const App = () => {
       .catch(() => {
         setRevitaStatus('NOT OK')
       })
-
-    Promise.resolve(dispatch(getMTAvailableLanguage())).catch(() => {
-      // Request middleware already dispatches failure actions; this prevents uncaught promise noise.
-    })
   }, [dispatch])
 
   useEffect(() => {
@@ -67,9 +62,6 @@ const App = () => {
       <Sidebar />
       <Router />
       <AddNewStoryDialog open={addStoryOpen} onClose={() => dispatch(closeAddStoryOptions())} />
-      {/* {hiddenFeatures && location.pathname.includes('practice') && (
-        <Chatbot />
-      )} */}
       <Toaster />
     </>
   )
