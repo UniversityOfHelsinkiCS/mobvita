@@ -314,6 +314,58 @@
     color: $color-muted;
   }
 
+  // The heard answer, word by word: a tapped word opens for fixing.
+  .speaking-clinic-draft {
+    margin: 10px 0 12px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: $color-progress-bar-track;
+
+    p {
+      margin: 0 0 10px;
+    }
+  }
+
+  // Reads as a sentence: no boxes, unsure words are only coloured.
+  .speaking-clinic-draft-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  .speaking-clinic-draft-word,
+  .speaking-clinic-draft-input {
+    padding: 0 3px;
+    border: none;
+    border-radius: 4px;
+    background: none;
+    color: $color-ink;
+    font: inherit;
+  }
+
+  .speaking-clinic-draft-word {
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: $color-menu-hover;
+    }
+
+    &.unsure {
+      color: $color-alert;
+      font-weight: 600;
+    }
+  }
+
+  .speaking-clinic-draft-input {
+    border-bottom: 2px solid $color-card-border-active;
+    border-radius: 0;
+    background: #fff;
+    outline: none;
+  }
+
   .speaking-clinic-word {
     display: inline-flex;
     align-items: center;
