@@ -69,6 +69,7 @@ import AppIcon from 'Components/ui/AppIcon'
 import PracticeCompletedEncouragement from 'Components/Encouragements/PracticeCompletedEncouragement'
 import BlueCardsTestEncouragement from 'Components/Encouragements/BlueCardsTestEncouragement'
 import ChatSpinner from 'Components/ui/ChatSpinner'
+import useScrollIntoView from 'Utilities/useScrollIntoView'
 
 import './CombinedChatbot.scss'
 import AssistentSettings from './AssistentSettings'
@@ -276,6 +277,17 @@ const CombinedChatbot = ({
   const [wordNestChosenWord, setWordNestChosenWord] = useState('')
   const [wordNestRestoreWord, setWordNestRestoreWord] = useState('')
   const [showContexTranslation, setShowContextTranslation] = useState(false)
+  // Changes when the context bubble shows or its content does (spinner → result / error).
+  const {
+    kind: ctxKind,
+    pending: ctxPending,
+    data: ctxData,
+    error: ctxError,
+  } = contextTranslationState
+  const ctxStatus = ctxPending ? 'pending' : ctxError ? 'error' : ctxData ? 'data' : 'none'
+  const contextBoxShown = showContexTranslation || contextTranslationState.visible
+  const contextBoxKey = contextBoxShown ? `${ctxKind}-${ctxStatus}` : null
+  const contextBoxRef = useScrollIntoView(contextBoxKey)
 
   const wordNest = useSelector(({ wordNest }) => wordNest)
   const { data: words } = wordNest
@@ -1250,7 +1262,7 @@ const CombinedChatbot = ({
                   </div>
                 )}
                 {(showContexTranslation || contextTranslationState.visible) && (
-                  <div className="context-translation-box">
+                  <div className="context-translation-box" ref={contextBoxRef}>
                     {contextTranslationState.pending ? (
                       <ChatSpinner />
                     ) : contextTranslationState.data ? (
@@ -1671,7 +1683,7 @@ const CombinedChatbot = ({
                   </>
                 )}
                 {(showContexTranslation || contextTranslationState.visible) && (
-                  <div className="context-translation-box">
+                  <div className="context-translation-box" ref={contextBoxRef}>
                     {contextTranslationState.pending ? (
                       <ChatSpinner />
                     ) : contextTranslationState.data ? (

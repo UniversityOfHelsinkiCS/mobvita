@@ -26,6 +26,7 @@ import AppIcon from 'Components/ui/AppIcon'
 import WordNestModal from 'Components/WordNestModal'
 import { Speaker } from 'Components/DictionaryHelp/dictComponents'
 import AppLemma from 'Components/ui/AppLemma'
+import useScrollIntoView from 'Utilities/useScrollIntoView'
 import 'Components/PracticeView/CombinedChatbot.scss'
 
 const glossCheckLanguage = ['English']
@@ -50,6 +51,16 @@ const WordTranslationPanel = () => {
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [showContextTranslation, setShowContextTranslation] = useState(false)
+  // Changes when the context bubble shows or its content does (spinner → result / error).
+  const {
+    kind: ctxKind,
+    pending: ctxPending,
+    data: ctxData,
+    error: ctxError,
+  } = contextTranslationState
+  const ctxStatus = ctxPending ? 'pending' : ctxError ? 'error' : ctxData ? 'data' : 'none'
+  const contextBoxKey = showContextTranslation ? `${ctxKind}-${ctxStatus}` : null
+  const contextBoxRef = useScrollIntoView(contextBoxKey)
   const [wordNestModalOpen, setWordNestModalOpen] = useState(false)
   const [wordNestChosenWord, setWordNestChosenWord] = useState('')
   const [wordNestRestoreWord, setWordNestRestoreWord] = useState('')
@@ -427,7 +438,11 @@ const WordTranslationPanel = () => {
           </div>
 
           {showContextTranslation && (
-            <div className="context-translation-box" data-cy="word-translation-context-translation">
+            <div
+              className="context-translation-box"
+              data-cy="word-translation-context-translation"
+              ref={contextBoxRef}
+            >
               {contextTranslationState.pending ? (
                 <Spinner inline />
               ) : contextTranslationState.data ? (
