@@ -79,7 +79,7 @@ const Library = ({ language, base }) => {
             >
               <span className={`speaking-clinic-type-tag ${s.type}`}>{typeLabel(s.type)}</span>
               <span className="speaking-clinic-row-title">
-                {s.title}
+                {s.type === 'reaction' ? msg('speaking-clinic-situations', 'Situations') : s.title}
                 {s.ended && (
                   <span className="speaking-clinic-ended-tag">
                     {msg('speaking-clinic-finished', 'Finished')}

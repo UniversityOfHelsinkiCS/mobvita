@@ -248,6 +248,20 @@
     }
   }
 
+  .speaking-clinic-theme-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: $color-card-border;
+    color: $color-muted;
+    font-size: 13px;
+  }
+
+  // Reaction: only the answers to the current situation, so no fixed height.
+  .speaking-clinic-answers {
+    min-height: 0;
+  }
+
   .speaking-clinic-hidden-text {
     color: $color-muted;
   }

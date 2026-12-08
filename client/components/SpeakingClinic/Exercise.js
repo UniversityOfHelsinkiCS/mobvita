@@ -1,10 +1,9 @@
 // React must remain in scope because Vite compiles this project's JSX with the classic runtime.
 // eslint-disable-next-line no-unused-vars
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { useLocation, useNavigate } from 'react-router'
 import MicIcon from '@mui/icons-material/Mic'
-import StopIcon from '@mui/icons-material/Stop'
 import SlowMotionVideoIcon from '@mui/icons-material/SlowMotionVideo'
 import TextFieldsIcon from '@mui/icons-material/TextFields'
 import VolumeUpIcon from '@mui/icons-material/VolumeUp'
@@ -13,24 +12,16 @@ import ChatBubble from 'Components/ui/ChatBubble'
 import ChatSpinner from 'Components/ui/ChatSpinner'
 import Spinner from 'Components/Spinner'
 import { callApi } from 'Utilities/apiConnection'
-import useAudioRecorder from 'Utilities/useAudioRecorder'
 import DictionaryHelp from 'Components/DictionaryHelp'
-import DraftCheck from './DraftCheck'
+import AnswerMic from './AnswerMic'
 import LineText from './LineText'
-import { toDataUrl, typeLabel } from './utils'
+import Reaction from './Reaction'
+import { typeLabel } from './utils'
 
 // Playback speed of "Play slower".
 const SLOW_RATE = 0.7
 
-// The API's draft as word chips; words speech-to-text was unsure of are marked.
-const draftWords = draft =>
-  draft &&
-  (draft.words || draft.text.split(/\s+/).map(word => ({ word }))).map(w => ({
-    word: w.word,
-    unsure: !!w.unsure,
-  }))
-
-// One speaking exercise (a dialog with an AI character); the learner answers by speaking only.
+// One speaking exercise: a dialog with an AI character (a Reaction one is shown by Reaction).
 const Exercise = ({ sessionId, base }) => {
   const intl = useIntl()
   const msg = (id, defaultMessage, values) => intl.formatMessage({ id, defaultMessage }, values)
@@ -44,20 +35,10 @@ const Exercise = ({ sessionId, base }) => {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [playing, setPlaying] = useState(null)
-  const [draft, setDraft] = useState(null) // words heard in an unclear recording, until sent
+  const [micBusy, setMicBusy] = useState('') // what the answer mic is doing (AnswerMic)
   const audioCache = useRef({})
   const player = useRef(null)
   const bottom = useRef(null)
-  const cancelled = useRef(false) // the current recording was cancelled, so it is not sent
-
-  const onMicError = useCallback(
-    () => setError(msg('speaking-clinic-mic-error', 'Could not use the microphone.')),
-    [],
-  )
-  const { startRecording, stopRecording, isRecording, recordingBlob } = useAudioRecorder(
-    true,
-    onMicError,
-  )
 
   // Shows (or hides again) the text of character line `index`.
   const showText = (index, show = true) => setShownText(current => ({ ...current, [index]: show }))
@@ -99,7 +80,6 @@ const Exercise = ({ sessionId, base }) => {
     callApi(`${base}/sessions/${sessionId}`)
       .then(response => {
         setSession(response.data.session)
-        setDraft(draftWords(response.data.session.draft))
       })
       .catch(() => setError(msg('speaking-clinic-not-found', 'This exercise was not found.')))
   }, [sessionId])
@@ -120,68 +100,13 @@ const Exercise = ({ sessionId, base }) => {
     else setError(requestError.response?.data?.message || fallback)
   }
 
-  // Sends a recording: heard clearly, it is the answer; otherwise a draft comes back to check.
-  const sendRecording = async audio => {
-    setBusy('hearing')
-    setError('')
-    try {
-      const response = await callApi(`${base}/sessions/${session.session_id}/turns`, 'post', {
-        audio,
-      })
-      if (response.data.draft) setDraft(draftWords(response.data.draft))
-      else showAnswer(response.data)
-    } catch (requestError) {
-      fail(
-        requestError,
-        msg('speaking-clinic-turn-error', 'Something went wrong. Please try again.'),
-      )
-    } finally {
-      setBusy('')
-    }
-  }
-
   // Appends the learner's answer and the character's reply, and plays the reply.
   const showAnswer = ({ student, reply, audio, ended }) => {
-    setDraft(null)
+    setHint('')
     const replyIndex = session.dialogue.length + 1
     setSession(current => ({ ...current, ended, dialogue: [...current.dialogue, student, reply] }))
     setBusy('')
     play(replyIndex, audio)
-  }
-
-  // Sends the checked answer and appends the character's reply.
-  const sendAnswer = async () => {
-    setBusy('reply')
-    setError('')
-    setHint('')
-    try {
-      const response = await callApi(`${base}/sessions/${session.session_id}/turns`, 'post', {
-        text: draft.map(w => w.word).join(' '),
-      })
-      showAnswer(response.data)
-    } catch (requestError) {
-      fail(
-        requestError,
-        msg('speaking-clinic-turn-error', 'Something went wrong. Please try again.'),
-      )
-      setBusy('')
-    }
-  }
-
-  // A finished recording goes to speech-to-text straight away, unless it was cancelled.
-  useEffect(() => {
-    if (!recordingBlob || !session) return
-    if (cancelled.current) {
-      cancelled.current = false
-      return
-    }
-    toDataUrl(recordingBlob).then(sendRecording)
-  }, [recordingBlob])
-
-  // Stops the recording and throws it away; the learner can record again.
-  const cancelRecording = () => {
-    cancelled.current = true
-    stopRecording()
   }
 
   // The character's suggestion of what to say next.
@@ -211,10 +136,13 @@ const Exercise = ({ sessionId, base }) => {
 
   const back = (
     <AppButton size="sm" variant="contrast-outline" onClick={() => navigate('/speaking-clinic')}>
-      {msg('speaking-clinic-back', 'All exercises')}
+      {msg('speaking-clinic-back', 'Back')}
     </AppButton>
   )
 
+  if (session?.type === 'reaction') {
+    return <Reaction session={session} setSession={setSession} base={base} back={back} />
+  }
   if (!session) {
     return (
       <div className="cont speaking-clinic-page">
@@ -320,7 +248,7 @@ const Exercise = ({ sessionId, base }) => {
               ),
             )}
             {hint && <ChatBubble variant="hint">💡 {hint}</ChatBubble>}
-            {(busy === 'reply' || busy === 'hearing') && <ChatSpinner />}
+            {(micBusy === 'reply' || micBusy === 'hearing') && <ChatSpinner />}
             <div ref={bottom} />
           </div>
 
@@ -339,46 +267,22 @@ const Exercise = ({ sessionId, base }) => {
               </p>
               {back}
             </div>
-          ) : draft ? (
-            <DraftCheck
-              words={draft}
-              onChange={setDraft}
-              onSend={sendAnswer}
-              onRecordAgain={() => {
-                setDraft(null)
-                startRecording()
-              }}
-              sending={busy === 'reply'}
-            />
           ) : (
-            <>
-              <div className="speaking-clinic-controls">
-                <button
-                  type="button"
-                  className={`speaking-clinic-mic${isRecording ? ' recording' : ''}`}
-                  onClick={isRecording ? stopRecording : startRecording}
-                  disabled={!!busy}
-                  aria-label={
-                    isRecording
-                      ? msg('speaking-clinic-stop', 'Stop')
-                      : msg('speaking-clinic-speak', 'Speak')
-                  }
-                >
-                  {isRecording ? <StopIcon /> : <MicIcon />}
-                </button>
-                <span className="speaking-clinic-mic-label">
-                  {isRecording
-                    ? msg('speaking-clinic-recording-stop', 'Recording… tap to stop')
-                    : msg('speaking-clinic-tap', 'Tap to speak your answer')}
-                </span>
-                {isRecording && (
-                  <AppButton size="sm" variant="contrast-outline" onClick={cancelRecording}>
-                    {msg('speaking-clinic-cancel', 'Cancel')}
-                  </AppButton>
-                )}
-              </div>
+            <AnswerMic
+              base={base}
+              session={session}
+              onAnswer={showAnswer}
+              onBusy={setMicBusy}
+              onError={setError}
+              disabled={!!busy}
+            >
               <div className="speaking-clinic-actions">
-                <AppButton size="sm" variant="tan-outline" onClick={askHint} disabled={!!busy}>
+                <AppButton
+                  size="sm"
+                  variant="tan-outline"
+                  onClick={askHint}
+                  disabled={!!busy || !!micBusy}
+                >
                   {busy === 'hint' ? <Spinner inline /> : msg('speaking-clinic-hint', 'Hint')}
                 </AppButton>
                 {session.max_answers && (
@@ -393,13 +297,13 @@ const Exercise = ({ sessionId, base }) => {
                   size="sm"
                   variant="contrast-outline"
                   onClick={endExercise}
-                  disabled={!!busy || isRecording}
+                  disabled={!!busy || !!micBusy}
                   sx={{ marginLeft: 'auto' }}
                 >
                   {msg('speaking-clinic-end', 'End')}
                 </AppButton>
               </div>
-            </>
+            </AnswerMic>
           )}
         </div>
 
