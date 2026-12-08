@@ -15,11 +15,20 @@ import Spinner from 'Components/Spinner'
 import { callApi } from 'Utilities/apiConnection'
 import useAudioRecorder from 'Utilities/useAudioRecorder'
 import DictionaryHelp from 'Components/DictionaryHelp'
+import DraftCheck from './DraftCheck'
 import LineText from './LineText'
 import { toDataUrl, typeLabel } from './utils'
 
 // Playback speed of "Play slower".
 const SLOW_RATE = 0.7
+
+// The API's draft as word chips; words speech-to-text was unsure of are marked.
+const draftWords = draft =>
+  draft &&
+  (draft.words || draft.text.split(/\s+/).map(word => ({ word }))).map(w => ({
+    word: w.word,
+    unsure: !!w.unsure,
+  }))
 
 // One speaking exercise (a dialog with an AI character); the learner answers by speaking only.
 const Exercise = ({ sessionId, base }) => {
@@ -35,6 +44,7 @@ const Exercise = ({ sessionId, base }) => {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [playing, setPlaying] = useState(null)
+  const [draft, setDraft] = useState(null) // words heard in an unclear recording, until sent
   const audioCache = useRef({})
   const player = useRef(null)
   const bottom = useRef(null)
@@ -87,7 +97,10 @@ const Exercise = ({ sessionId, base }) => {
       return
     }
     callApi(`${base}/sessions/${sessionId}`)
-      .then(response => setSession(response.data.session))
+      .then(response => {
+        setSession(response.data.session)
+        setDraft(draftWords(response.data.session.draft))
+      })
       .catch(() => setError(msg('speaking-clinic-not-found', 'This exercise was not found.')))
   }, [sessionId])
 
@@ -107,22 +120,45 @@ const Exercise = ({ sessionId, base }) => {
     else setError(requestError.response?.data?.message || fallback)
   }
 
-  // Sends the learner's recording and appends the character's reply.
-  const sendTurn = async body => {
+  // Sends a recording: heard clearly, it is the answer; otherwise a draft comes back to check.
+  const sendRecording = async audio => {
+    setBusy('hearing')
+    setError('')
+    try {
+      const response = await callApi(`${base}/sessions/${session.session_id}/turns`, 'post', {
+        audio,
+      })
+      if (response.data.draft) setDraft(draftWords(response.data.draft))
+      else showAnswer(response.data)
+    } catch (requestError) {
+      fail(
+        requestError,
+        msg('speaking-clinic-turn-error', 'Something went wrong. Please try again.'),
+      )
+    } finally {
+      setBusy('')
+    }
+  }
+
+  // Appends the learner's answer and the character's reply, and plays the reply.
+  const showAnswer = ({ student, reply, audio, ended }) => {
+    setDraft(null)
+    const replyIndex = session.dialogue.length + 1
+    setSession(current => ({ ...current, ended, dialogue: [...current.dialogue, student, reply] }))
+    setBusy('')
+    play(replyIndex, audio)
+  }
+
+  // Sends the checked answer and appends the character's reply.
+  const sendAnswer = async () => {
     setBusy('reply')
     setError('')
     setHint('')
     try {
-      const response = await callApi(`${base}/sessions/${session.session_id}/turns`, 'post', body)
-      const { student, reply, audio, ended } = response.data
-      const replyIndex = session.dialogue.length + 1
-      setSession(current => ({
-        ...current,
-        ended,
-        dialogue: [...current.dialogue, student, reply],
-      }))
-      setBusy('')
-      play(replyIndex, audio)
+      const response = await callApi(`${base}/sessions/${session.session_id}/turns`, 'post', {
+        text: draft.map(w => w.word).join(' '),
+      })
+      showAnswer(response.data)
     } catch (requestError) {
       fail(
         requestError,
@@ -132,14 +168,14 @@ const Exercise = ({ sessionId, base }) => {
     }
   }
 
-  // A finished recording is sent straight away as the learner's answer, unless it was cancelled.
+  // A finished recording goes to speech-to-text straight away, unless it was cancelled.
   useEffect(() => {
     if (!recordingBlob || !session) return
     if (cancelled.current) {
       cancelled.current = false
       return
     }
-    toDataUrl(recordingBlob).then(audio => sendTurn({ audio }))
+    toDataUrl(recordingBlob).then(sendRecording)
   }, [recordingBlob])
 
   // Stops the recording and throws it away; the learner can record again.
@@ -284,7 +320,7 @@ const Exercise = ({ sessionId, base }) => {
               ),
             )}
             {hint && <ChatBubble variant="hint">💡 {hint}</ChatBubble>}
-            {busy === 'reply' && <ChatSpinner />}
+            {(busy === 'reply' || busy === 'hearing') && <ChatSpinner />}
             <div ref={bottom} />
           </div>
 
@@ -303,6 +339,17 @@ const Exercise = ({ sessionId, base }) => {
               </p>
               {back}
             </div>
+          ) : draft ? (
+            <DraftCheck
+              words={draft}
+              onChange={setDraft}
+              onSend={sendAnswer}
+              onRecordAgain={() => {
+                setDraft(null)
+                startRecording()
+              }}
+              sending={busy === 'reply'}
+            />
           ) : (
             <>
               <div className="speaking-clinic-controls">
@@ -321,7 +368,7 @@ const Exercise = ({ sessionId, base }) => {
                 </button>
                 <span className="speaking-clinic-mic-label">
                   {isRecording
-                    ? msg('speaking-clinic-recording', 'Recording… tap to send')
+                    ? msg('speaking-clinic-recording-stop', 'Recording… tap to stop')
                     : msg('speaking-clinic-tap', 'Tap to speak your answer')}
                 </span>
                 {isRecording && (
@@ -364,7 +411,7 @@ const Exercise = ({ sessionId, base }) => {
             <div className="speaking-clinic-words">
               {scene.useful_words.map(word => (
                 <span key={word} className="speaking-clinic-word">
-                  {word}
+                  <LineText text={word} language={session.language} />
                 </span>
               ))}
             </div>
