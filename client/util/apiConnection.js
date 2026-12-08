@@ -106,6 +106,9 @@ const SERVER_INTERNAL_ERROR_STATUS = 500
 // own state.
 const ADMIN_PREFIXES = ['ADMIN_SEARCH_USERS', 'MANAGE_USER']
 
+// Requests to the separate MT service: their 502/503/504 don't mean the Revita server is down.
+const MT_PREFIXES = ['GET_CONTEXT_TRANSLATION', 'GET_CONTEXT_TRANSLATION_STATUS']
+
 class EndpointError extends Error {
   constructor(message) {
     super(message)
@@ -125,6 +128,7 @@ const sendSentryEvent = (message, fingerprint) => {
 }
 
 // Reports 500s and gateway errors to Sentry, then dispatches the request's _FAILURE action.
+// MT gateway errors skip the global server-issues flag (the MT service is separate).
 const handleError = (store, error, prefix, query, requestId, meta) => {
   console.log('handle error')
   if (error?.response?.status === SERVER_INTERNAL_ERROR_STATUS) {
@@ -137,7 +141,7 @@ const handleError = (store, error, prefix, query, requestId, meta) => {
     const sentryMessage = 'Endpoint unresponsive'
     const sentryFingerprint = ['Type: 502/503/504']
     sendSentryEvent(sentryMessage, sentryFingerprint)
-    store.dispatch({ type: 'SET_SERVER_ERROR' })
+    if (!MT_PREFIXES.includes(prefix)) store.dispatch({ type: 'SET_SERVER_ERROR' })
     store.dispatch({ type: `${prefix}_FAILURE`, query, requestId, meta })
   } else {
     store.dispatch({

@@ -1,16 +1,10 @@
 const { axios } = require('#util/common')
 
 const TIMEOUT = 180000
-const useMockContextTranslation = process.env.MOCK_CTX_TRANSLATE === 'true'
+// Mocks only /mtStatus (the button shows off the server network); /ctxTranslate always hits MT.
+const useMockMTStatus = process.env.MOCK_CTX_TRANSLATE === 'true'
 // Keeps proxied paths under REVITA_URL even if they look absolute; MT calls need absolute URLs.
 const REVITA_ONLY = { allowAbsoluteUrls: false }
-
-const escapeHtml = value => String(value || '')
-  .replace(/&/g, '&amp;')
-  .replace(/</g, '&lt;')
-  .replace(/>/g, '&gt;')
-  .replace(/"/g, '&quot;')
-  .replace(/'/g, '&#039;')
 
 // Forwards a GET to the Revita backend with the trimmed headers.
 const proxyGet = async (req, res) => {
@@ -51,15 +45,8 @@ const proxyFilePost = async (req, res) => {
   res.send(response.data)
 }
 
-// Context translation via the MT service, echoing the request fields back with the result.
+// Context translation via the MT service (never mocked: off its network it fails with 504).
 const mtProxyPost = async (req, res) => {
-  if (useMockContextTranslation) {
-    return res.send({
-      ...req.body,
-      translation: `<strong>Mock context translation</strong><br />${escapeHtml(req.body.source)}`,
-    })
-  }
-
   const url = (process.env.MT_URL || 'http://svm-58.cs.helsinki.fi:8888') + '/api/translate'
   const response = await axios.post(url, req.body, { headers: req.proxyHeaders, timeout: TIMEOUT })
   res.send({
@@ -70,7 +57,7 @@ const mtProxyPost = async (req, res) => {
 
 // Languages the MT service supports.
 const mtStatus = async (req, res) => {
-  if (useMockContextTranslation) {
+  if (useMockMTStatus) {
     return res.send({
       languages: {
         en: ['fi', 'de', 'ru', 'es', 'fr', 'it', 'sv'],

@@ -15,6 +15,7 @@ import { getContextTranslation } from 'Utilities/redux/contextTranslationReducer
 import Spinner from 'Components/Spinner'
 
 // Sentence translation of the clicked word's context, opened with the + button.
+// If /ctxTranslate failed, the button opens a "server not reachable" note.
 const ContextTranslation = ({surfaceWord, wordTranslated}) => {
     const glossCheckLanguage = ['English']
 
@@ -22,7 +23,7 @@ const ContextTranslation = ({surfaceWord, wordTranslated}) => {
     const learningLanguage = useLearningLanguage()
     const dictionaryLanguage = useDictionaryLanguage()
     const mtLanguages = useMTAvailableLanguage()
-    const { data, pending, lastTrans } = useSelector(({ contextTranslation }) => contextTranslation)
+    const { data, pending, lastTrans, error } = useSelector(({ contextTranslation }) => contextTranslation)
     const [translatable, setTranslatable] = useState(mtLanguages.includes([learningLanguage, dictionaryLanguage].join('-'))) 
     const [show, setShow] = useState(false)
 
@@ -125,7 +126,8 @@ const ContextTranslation = ({surfaceWord, wordTranslated}) => {
     }
     
 
-    if (!translatable || !pending && !data) return null
+    // After a failed request the button stays and opens a server-unreachable note.
+    if (!translatable || (!pending && !data && !error)) return null
     if (!show && translatable) return (
         <CustomTooltip
             placement="top"
@@ -148,7 +150,15 @@ const ContextTranslation = ({surfaceWord, wordTranslated}) => {
 
     return (
         <div className="context-translation">
-            { !pending ? (
+            { !pending && error && (
+                <p
+                    style={{ color: '#555555', marginBottom: '1em', padding: '1em' }}
+                    data-cy="context-translation-error"
+                >
+                    <FormattedMessage id="context-translation-server-unreachable" />
+                </p>
+            )}
+            { !pending && !error && (
                 <p style={{
                     color: '#555555',
                     marginBottom: '1em',
@@ -159,7 +169,8 @@ const ContextTranslation = ({surfaceWord, wordTranslated}) => {
                     data-cy="context-translation-text"
                     dangerouslySetInnerHTML={{__html: highlightTarget(data)}}
                 />
-            ): (
+            )}
+            { pending && (
                 <div>
                     <span>
                         <FormattedMessage id="dictionaryhelp-loading-please-wait" />

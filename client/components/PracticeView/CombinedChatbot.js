@@ -770,6 +770,7 @@ const CombinedChatbot = ({
   const prevId = useRef(currentWord?.ID)
   const prevTransKey = useRef(translationState?.surfaceWord || translationState?.lemmas || '')
 
+  // Hides the context bubble on word change; no clear, so the word-click prefetch stays reusable.
   useEffect(() => {
     const currentId = currentWord?.ID
     const transKey = translationState?.surfaceWord || translationState?.lemmas || ''
@@ -777,7 +778,7 @@ const CombinedChatbot = ({
     const transChanged =
       typeof prevTransKey.current !== 'undefined' && transKey !== prevTransKey.current
     if (idChanged || transChanged) {
-      dispatch({ type: 'CLEAR_CONTEXT_TRANSLATION' })
+      dispatch({ type: 'SET_CONTEXT_TRANSLATION_VISIBLE', visible: false })
       setShowContextTranslation(false)
     }
     prevId.current = currentId
@@ -1254,11 +1255,11 @@ const CombinedChatbot = ({
                       <ChatSpinner />
                     ) : contextTranslationState.data ? (
                       renderContextTranslationContent()
-                    ) : window?.location?.hostname === 'localhost' ||
-                      window?.location?.hostname === '127.0.0.1' ? (
+                    ) : contextTranslationState.error ? (
+                      // Failed /ctxTranslate (MT service down or off its network).
                       <ChatBubble variant="note">
-                        <p>
-                          {contextTranslationState.lastTrans || translationState.surfaceWord || ''}
+                        <p data-cy="context-translation-error">
+                          <FormattedMessage id="context-translation-server-unreachable" />
                         </p>
                       </ChatBubble>
                     ) : null}
@@ -1675,11 +1676,11 @@ const CombinedChatbot = ({
                       <ChatSpinner />
                     ) : contextTranslationState.data ? (
                       renderContextTranslationContent()
-                    ) : window?.location?.hostname === 'localhost' ||
-                      window?.location?.hostname === '127.0.0.1' ? (
+                    ) : contextTranslationState.error ? (
+                      // Failed /ctxTranslate (MT service down or off its network).
                       <ChatBubble variant="note">
-                        <p>
-                          {contextTranslationState.lastTrans || translationState.surfaceWord || ''}
+                        <p data-cy="context-translation-error">
+                          <FormattedMessage id="context-translation-server-unreachable" />
                         </p>
                       </ChatBubble>
                     ) : null}

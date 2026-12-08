@@ -48,6 +48,16 @@ export const getContextTranslation = (
   return { ...callBuilder(route, prefix, 'post', data), kind }
 }
 
+// True when the stored request (done, running or failed) already covers `sentence`: the word-click
+// prefetch sends the sentence with its neighbours, so a button for that sentence can reuse it.
+export const hasContextTranslationFor = (state, sentence) =>
+  Boolean(
+    sentence &&
+    state?.kind !== 'title' &&
+    state?.lastTrans?.includes(sentence) &&
+    (state.pending || state.data || state.error),
+  )
+
 export const clearContextTranslation = () => ({ type: 'CLEAR_CONTEXT_TRANSLATION' })
 
 export const setContextTranslationVisible = visible => ({
@@ -69,8 +79,11 @@ export default (
         data: null,
         pending: true,
         error: false,
+        requestId: action.requestId,
       }
+    // Replies to an older request (another word clicked during retries) are ignored.
     case 'GET_CONTEXT_TRANSLATION_SUCCESS':
+      if (action.requestId !== state.requestId) return state
       return {
         ...state,
         data: action.response,
@@ -78,6 +91,7 @@ export default (
         error: false,
       }
     case 'GET_CONTEXT_TRANSLATION_FAILURE':
+      if (action.requestId !== state.requestId) return state
       return {
         ...state,
         focused: action.response,
@@ -90,6 +104,8 @@ export default (
         data: null,
         lastTrans: null,
         visible: false,
+        error: false,
+        requestId: null,
       }
     }
     case 'SET_CONTEXT_TRANSLATION_VISIBLE':

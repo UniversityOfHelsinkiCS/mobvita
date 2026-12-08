@@ -12,7 +12,10 @@ import {
   learningLanguageLocaleCodes,
   images,
 } from 'Utilities/common'
-import { getContextTranslation } from 'Utilities/redux/contextTranslationReducer'
+import {
+  getContextTranslation,
+  hasContextTranslationFor,
+} from 'Utilities/redux/contextTranslationReducer'
 import { changeTranslationStageAction } from 'Utilities/redux/translationReducer'
 import { recordFlashcardAnswer } from 'Utilities/redux/flashcardReducer'
 import { getWordNestAction } from 'Utilities/redux/wordNestReducer'
@@ -90,11 +93,13 @@ const WordTranslationPanel = () => {
     return ''
   }
 
+  // Shows the sentence translation; reuses the word-click prefetch when it covers this sentence.
   const handleSentenceTranslation = () => {
     setMenuOpen(false)
     const sentence = findSentenceText()
     if (!sentence) return
     setShowContextTranslation(true)
+    if (hasContextTranslationFor(contextTranslationState, sentence)) return
     dispatch(
       getContextTranslation(
         sentence,
@@ -427,10 +432,12 @@ const WordTranslationPanel = () => {
                 <Spinner inline />
               ) : contextTranslationState.data ? (
                 renderContextTranslationContent()
-              ) : window?.location?.hostname === 'localhost' || window?.location?.hostname === '127.0.0.1' ? (
-                // Local dev fallback: the MT backend isn't reachable, so show the original sentence.
+              ) : contextTranslationState.error ? (
+                // Failed /ctxTranslate (MT service down or off its network).
                 <ChatBubble variant="note">
-                  <p>{contextTranslationState.lastTrans || surfaceWord || ''}</p>
+                  <p data-cy="context-translation-error">
+                    <FormattedMessage id="context-translation-server-unreachable" />
+                  </p>
                 </ChatBubble>
               ) : null}
             </div>

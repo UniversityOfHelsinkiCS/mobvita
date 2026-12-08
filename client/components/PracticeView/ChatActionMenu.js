@@ -4,7 +4,10 @@ import MoreVertIcon from '@mui/icons-material/MoreVert'
 import CloseIcon from '@mui/icons-material/Close'
 import HelpOutlinedIcon from '@mui/icons-material/HelpOutlined'
 import { FormattedMessage } from 'react-intl'
-import { getContextTranslation } from 'Utilities/redux/contextTranslationReducer'
+import {
+  getContextTranslation,
+  hasContextTranslationFor,
+} from 'Utilities/redux/contextTranslationReducer'
 import {
   addAnnotationCandidates,
   resetAnnotationCandidates,
@@ -60,6 +63,7 @@ const ChatActionMenu = ({
   const chat_history = useSelector(state => state.snippets.focused_snippet_chat_history)
 
   const translationState = useSelector(({ translation }) => translation)
+  const contextTranslationState = useSelector(({ contextTranslation }) => contextTranslation)
   const learningLanguage = useLearningLanguage()
   const dictionaryLanguage = useDictionaryLanguage()
   // Machine translation only has models for some pairs; the row is hidden rather than failing.
@@ -79,6 +83,7 @@ const ChatActionMenu = ({
     surface,
   } = currentWord || {}
 
+  // Shows the sentence translation; reuses the word-click prefetch when it covers this sentence.
   const handleSentenceTranslation = () => {
         setShowContextTranslation(true)
         let sentence = ''
@@ -122,7 +127,9 @@ const ChatActionMenu = ({
                 }
               }
 
-        if (sentence) {
+        if (sentence && hasContextTranslationFor(contextTranslationState, sentence)) {
+          // Prefetched on the word click (done, running or failed): just show it.
+        } else if (sentence) {
           dispatch(getContextTranslation(
             sentence,
             learningLanguageLocaleCodes[learningLanguage],
