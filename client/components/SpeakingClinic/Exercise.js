@@ -15,13 +15,13 @@ import { callApi } from 'Utilities/apiConnection'
 import DictionaryHelp from 'Components/DictionaryHelp'
 import AnswerMic from './AnswerMic'
 import LineText from './LineText'
-import Reaction from './Reaction'
+import PromptExercise from './PromptExercise'
 import { typeLabel } from './utils'
 
 // Playback speed of "Play slower".
 const SLOW_RATE = 0.7
 
-// One speaking exercise: a dialog with an AI character (a Reaction one is shown by Reaction).
+// One speaking exercise: a dialog with an AI character (Reaction and Opinion: PromptExercise).
 const Exercise = ({ sessionId, base }) => {
   const intl = useIntl()
   const msg = (id, defaultMessage, values) => intl.formatMessage({ id, defaultMessage }, values)
@@ -140,8 +140,8 @@ const Exercise = ({ sessionId, base }) => {
     </AppButton>
   )
 
-  if (session?.type === 'reaction') {
-    return <Reaction session={session} setSession={setSession} base={base} back={back} />
+  if (session?.type === 'reaction' || session?.type === 'opinion') {
+    return <PromptExercise session={session} setSession={setSession} base={base} back={back} />
   }
   if (!session) {
     return (

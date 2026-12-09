@@ -257,7 +257,13 @@
     font-size: 13px;
   }
 
-  // Reaction: only the answers to the current situation, so no fixed height.
+  // Opinion: the statement to react to, larger than the rest of the box.
+  .speaking-clinic-statement {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  // Reaction and Opinion: only the answers to the current prompt, so no fixed height.
   .speaking-clinic-answers {
     min-height: 0;
   }

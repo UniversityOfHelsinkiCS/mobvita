@@ -34,6 +34,12 @@ const Library = ({ language, base }) => {
       hour: '2-digit',
       minute: '2-digit',
     })
+  // A row's title: the scene for a dialog, the type's own title for Reaction and Opinion.
+  const rowTitle = s => {
+    if (s.type === 'reaction') return msg('speaking-clinic-situations', 'Situations')
+    if (s.type === 'opinion') return msg('speaking-clinic-opinions', 'Opinions')
+    return s.title
+  }
 
   return (
     <div className="cont speaking-clinic-page">
@@ -79,7 +85,7 @@ const Library = ({ language, base }) => {
             >
               <span className={`speaking-clinic-type-tag ${s.type}`}>{typeLabel(s.type)}</span>
               <span className="speaking-clinic-row-title">
-                {s.type === 'reaction' ? msg('speaking-clinic-situations', 'Situations') : s.title}
+                {rowTitle(s)}
                 {s.ended && (
                   <span className="speaking-clinic-ended-tag">
                     {msg('speaking-clinic-finished', 'Finished')}
