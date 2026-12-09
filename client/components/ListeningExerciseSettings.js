@@ -1,6 +1,6 @@
 import FormattedHTMLMessage from 'Components/FormattedHTMLMessage'
 import React from 'react'
-import { FormControlLabel } from '@mui/material'
+import { Box, FormControlLabel } from '@mui/material'
 import { useDispatch, useSelector } from 'react-redux'
 import AppSwitch from 'Components/ui/AppSwitch'
 import AppCheckbox from 'Components/ui/AppCheckbox'
@@ -13,8 +13,10 @@ import {
 } from 'Utilities/redux/userReducer'
 
 const labelSx = { color: colors.ink }
+// Sub-items start where the switch label's text does: 56px switch + 8px label gap.
+const SUB_INDENT = '64px'
 
-// Listening cloze switch and its three exercise-type checkboxes (indented, greyed out while off).
+// Listening cloze switch and its three exercise-type checkboxes (under its text, greyed while off).
 const ListeningExerciseSettings = () => {
   const dispatch = useDispatch()
 
@@ -27,15 +29,27 @@ const ListeningExerciseSettings = () => {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '8px',
+        // MUI's -11px label offset and checkbox padding would shift the alignment off this page;
+        // no vertical checkbox padding keeps the sub-items 8px apart (like the participle radios).
+        '& .MuiFormControlLabel-root': { ml: 0 },
+        '& .MuiCheckbox-root': { pl: 0, py: 0 },
+      }}
+    >
       <FormControlLabel
         control={
           <AppSwitch checked={task_audio} onChange={() => dispatch(updateAudioTask(!task_audio))} />
         }
         label={<FormattedHTMLMessage id="practice-listening-cloze-exercises" />}
-        sx={{ '& .MuiFormControlLabel-label': { marginLeft: '0.5em', ...labelSx } }}
+        sx={{ '& .MuiFormControlLabel-label': { marginLeft: '8px', ...labelSx } }}
       />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', paddingLeft: '56px' }}>
+      <div
+        style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingLeft: SUB_INDENT }}
+      >
         <FormControlLabel
           control={
             <AppCheckbox
@@ -73,7 +87,7 @@ const ListeningExerciseSettings = () => {
           sx={subLabelSx}
         />
       </div>
-    </div>
+    </Box>
   )
 }
 

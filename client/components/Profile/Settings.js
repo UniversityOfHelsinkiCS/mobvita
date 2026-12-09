@@ -37,6 +37,7 @@ import ListeningExerciseSettings from 'Components/ListeningExerciseSettings'
 import { autoSpeakOn, autoSpeakValue } from 'Utilities/practiceSpeech'
 import LearningSettingsModal from '../LearningSettingsModal'
 
+// Switch + label row; the fixed 8px gap lets sub-options indent 64px to the label's text.
 const SettingToggle = ({ translationId, ...props }) => {
   return (
     <FormControlLabel
@@ -45,7 +46,7 @@ const SettingToggle = ({ translationId, ...props }) => {
       disabled={props.disabled}
       sx={{
         '& .MuiFormControlLabel-label': {
-          marginLeft: '0.5em',
+          marginLeft: '8px',
           color: colors.ink,
         },
       }}
@@ -243,9 +244,9 @@ const Settings = ({teacherView}) => {
                 onChange={() => dispatch(updateBlankFilling(!user.blank_filling))}
                 disabled={pending}
               />
-              {/* Staging only: sub-option of grammar cloze, inactive while that switch is off. */}
+              {/* Staging only: grammar cloze sub-option, under its text (56px switch + 8px). */}
               {hiddenFeatures && (
-                <div style={{ paddingLeft: '56px' }}>
+                <div style={{ paddingLeft: '64px' }}>
                   <span
                     className="pb-sm bold"
                     style={{ color: user.blank_filling ? colors.ink : colors.muted }}
@@ -255,6 +256,7 @@ const Settings = ({teacherView}) => {
                   <RadioGroup
                     className="profile-page-radio-button-group"
                     sx={{
+                      gap: '8px',
                       '& .MuiRadio-root': { py: '0' },
                       '& .MuiFormControlLabel-label': {
                         color: user.blank_filling ? colors.ink : colors.muted,
