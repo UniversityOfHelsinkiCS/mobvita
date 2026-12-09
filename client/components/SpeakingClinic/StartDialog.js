@@ -11,7 +11,7 @@ import Spinner from 'Components/Spinner'
 import { callApi } from 'Utilities/apiConnection'
 import { LEVELS, THEMES, TYPES } from './utils'
 
-// "Start new speaking exercise": type, then theme and level (Reaction needs neither).
+// "Start new speaking exercise": type, then theme and level (Reaction and Opinion need neither).
 const StartDialog = ({ open, onClose, base }) => {
   const intl = useIntl()
   const msg = (id, defaultMessage, values) => intl.formatMessage({ id, defaultMessage }, values)
@@ -32,7 +32,7 @@ const StartDialog = ({ open, onClose, base }) => {
       const response = await callApi(
         `${base}/sessions`,
         'post',
-        type === 'reaction'
+        type !== 'dialog'
           ? { type }
           : { type, theme: customTheme.trim() || theme, ...(level !== 'auto' && { level }) },
       )
@@ -75,14 +75,23 @@ const StartDialog = ({ open, onClose, base }) => {
           </div>
         </div>
 
-        {type === 'reaction' ? (
+        {type === 'reaction' && (
           <p className="speaking-clinic-subtitle">
             {msg(
               'speaking-clinic-reaction-intro',
               'React to everyday situations, one at a time. Press Next for a new one.',
             )}
           </p>
-        ) : (
+        )}
+        {type === 'opinion' && (
+          <p className="speaking-clinic-subtitle">
+            {msg(
+              'speaking-clinic-opinion-intro',
+              'Say what you think about a statement, and why. Press Next for a new one.',
+            )}
+          </p>
+        )}
+        {type === 'dialog' && (
           <>
             <div className="speaking-clinic-field">
               <span>{msg('speaking-clinic-theme', 'Theme')}</span>

@@ -2,10 +2,10 @@ import { capitalize, useLearningLanguage } from 'Utilities/common'
 
 export const SUPPORTED = ['Finnish', 'English', 'Russian']
 
-// Exercise types; opinion has no backend yet.
+// Exercise types.
 export const TYPES = [
   { value: 'dialog', label: 'Dialog', ready: true },
-  { value: 'opinion', label: 'Opinion', ready: false },
+  { value: 'opinion', label: 'Opinion', ready: true },
   { value: 'reaction', label: 'Reaction', ready: true },
 ]
 
