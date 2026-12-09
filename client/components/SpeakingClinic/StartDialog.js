@@ -11,7 +11,7 @@ import Spinner from 'Components/Spinner'
 import { callApi } from 'Utilities/apiConnection'
 import { LEVELS, THEMES, TYPES } from './utils'
 
-// "Start new speaking exercise": type, theme (or own description) and level, for all types.
+// "Start new speaking exercise": type, then theme and level (Reaction needs neither).
 const StartDialog = ({ open, onClose, base }) => {
   const intl = useIntl()
   const msg = (id, defaultMessage, values) => intl.formatMessage({ id, defaultMessage }, values)
@@ -29,11 +29,13 @@ const StartDialog = ({ open, onClose, base }) => {
     setBusy(true)
     setError('')
     try {
-      const response = await callApi(`${base}/sessions`, 'post', {
-        type,
-        theme: customTheme.trim() || theme,
-        ...(level !== 'auto' && { level }),
-      })
+      const response = await callApi(
+        `${base}/sessions`,
+        'post',
+        type === 'reaction'
+          ? { type }
+          : { type, theme: customTheme.trim() || theme, ...(level !== 'auto' && { level }) },
+      )
       const { session, audio } = response.data
       navigate(`/speaking-clinic/${session.session_id}`, { state: { session, audio } })
     } catch (requestError) {
@@ -73,43 +75,54 @@ const StartDialog = ({ open, onClose, base }) => {
           </div>
         </div>
 
-        <div className="speaking-clinic-field">
-          <span>{msg('speaking-clinic-theme', 'Theme')}</span>
-          <div className="speaking-clinic-themes">
-            {THEMES.map(t => (
-              <AppButton
-                key={t}
-                size="sm"
-                variant={!customTheme.trim() && theme === t ? 'tan' : 'contrast-outline'}
-                onClick={() => {
-                  setTheme(t)
-                  setCustomTheme('')
-                }}
-              >
-                {t}
-              </AppButton>
-            ))}
-          </div>
-          <AppTextField
-            value={customTheme}
-            onChange={event => setCustomTheme(event.target.value)}
-            placeholder={msg('speaking-clinic-custom-theme', '…or describe your own')}
-            inputProps={{ maxLength: 200 }}
-          />
-        </div>
+        {type === 'reaction' ? (
+          <p className="speaking-clinic-subtitle">
+            {msg(
+              'speaking-clinic-reaction-intro',
+              'React to everyday situations, one at a time. Press Next for a new one.',
+            )}
+          </p>
+        ) : (
+          <>
+            <div className="speaking-clinic-field">
+              <span>{msg('speaking-clinic-theme', 'Theme')}</span>
+              <div className="speaking-clinic-themes">
+                {THEMES.map(t => (
+                  <AppButton
+                    key={t}
+                    size="sm"
+                    variant={!customTheme.trim() && theme === t ? 'tan' : 'contrast-outline'}
+                    onClick={() => {
+                      setTheme(t)
+                      setCustomTheme('')
+                    }}
+                  >
+                    {t}
+                  </AppButton>
+                ))}
+              </div>
+              <AppTextField
+                value={customTheme}
+                onChange={event => setCustomTheme(event.target.value)}
+                placeholder={msg('speaking-clinic-custom-theme', '…or describe your own')}
+                inputProps={{ maxLength: 200 }}
+              />
+            </div>
 
-        <label className="speaking-clinic-field">
-          <span>{msg('speaking-clinic-level', 'Level')}</span>
-          <AppSelect
-            value={level}
-            onChange={setLevel}
-            variant="tan-outline"
-            options={[
-              { value: 'auto', label: msg('speaking-clinic-level-auto', 'My level') },
-              ...LEVELS.map(l => ({ value: l, label: l })),
-            ]}
-          />
-        </label>
+            <label className="speaking-clinic-field">
+              <span>{msg('speaking-clinic-level', 'Level')}</span>
+              <AppSelect
+                value={level}
+                onChange={setLevel}
+                variant="tan-outline"
+                options={[
+                  { value: 'auto', label: msg('speaking-clinic-level-auto', 'My level') },
+                  ...LEVELS.map(l => ({ value: l, label: l })),
+                ]}
+              />
+            </label>
+          </>
+        )}
 
         {!ready && (
           <p className="speaking-clinic-subtitle">
