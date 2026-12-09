@@ -8,13 +8,13 @@ import { colors } from 'Assets/mui_theme/designTokens'
  * checkmark. Pass the usual Checkbox props (checked, onChange, disabled, sx, …).
  *
  * `indeterminate` (for parent rows whose children are only partly selected, e.g. the concept tree)
- * draws an ink dash in the same box rather than MUI's filled square.
+ * draws an ink dash in the same box rather than MUI's filled square. Disabled draws in muted.
  */
 const CheckBox = styled('span')({
   width: 14,
   height: 14,
   borderRadius: 3,
-  border: `2px solid ${colors.ink}`,
+  border: '2px solid currentColor',
   backgroundColor: 'transparent',
   display: 'inline-flex',
   alignItems: 'center',
@@ -26,15 +26,15 @@ const Dash = styled('span')({
   width: 6,
   height: 2,
   borderRadius: 1,
-  backgroundColor: colors.ink,
+  backgroundColor: 'currentColor',
 })
 
-// 2px-stroke ink checkmark in a 6px area, leaving 2px of space inside the border.
+// 2px-stroke checkmark (current colour) in a 6px area, leaving 2px of space inside the border.
 const Tick = () => (
   <svg width="6" height="6" viewBox="0 0 6 6" fill="none" aria-hidden="true">
     <polyline
       points="1,3.1 2.4,4.5 5,1.5"
-      stroke={colors.ink}
+      stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -54,13 +54,22 @@ const indeterminateIcon = (
   </CheckBox>
 )
 
-const AppCheckbox = props => (
+// Icons follow the root colour: ink, muted while disabled (checked or not).
+const colorSx = {
+  color: colors.ink,
+  '&.Mui-checked, &.MuiCheckbox-indeterminate': { color: colors.ink },
+  '&.Mui-disabled': { color: colors.muted },
+}
+
+// MUI Checkbox with the design-system icons; a caller's sx is applied after the colours.
+const AppCheckbox = ({ sx, ...props }) => (
   <Checkbox
     icon={uncheckedIcon}
     checkedIcon={checkedIcon}
     indeterminateIcon={indeterminateIcon}
     disableRipple
     {...props}
+    sx={[colorSx, ...(Array.isArray(sx) ? sx : sx ? [sx] : [])]}
   />
 )
 

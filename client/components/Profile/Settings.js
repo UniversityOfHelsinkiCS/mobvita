@@ -138,23 +138,24 @@ const Settings = ({teacherView}) => {
             </h2>
           </AccordionSummary>
           <AccordionDetails className="add-story-accordion-item-content">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <label>
-                <FormattedMessage id="interface-language" />
-              </label>
-              <div data-cy="ui-lang-dropdown" style={{ flex: 1 }}>
-                <AppSelect
-                  placeholder={intl.formatMessage({ id: 'choose-interface-language' })}
-                  value={actualLocale}
-                  options={localeDropdownOptions}
-                  onChange={value => handleLocaleChange(value)}
-                  variant="contrast-outline"
-                  matchTriggerWidth
-                  minWidth={200}
-                />
+            {/* Left-aligned like the other sections (practice-settings-list drops MUI's -11px). */}
+            <div className="flex-col gap-row-nm practice-settings-list">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <label>
+                  <FormattedMessage id="interface-language" />
+                </label>
+                <div data-cy="ui-lang-dropdown">
+                  <AppSelect
+                    placeholder={intl.formatMessage({ id: 'choose-interface-language' })}
+                    value={actualLocale}
+                    options={localeDropdownOptions}
+                    onChange={value => handleLocaleChange(value)}
+                    variant="contrast-outline"
+                    matchTriggerWidth
+                    minWidth={200}
+                  />
+                </div>
               </div>
-            </div>
-            <div style={{ marginTop: '.5em' }}>
               <SettingToggle
                 translationId="enable-tooltips"
                 checked={user.show_tooltips ?? Boolean(user.is_new_user)}
@@ -242,6 +243,42 @@ const Settings = ({teacherView}) => {
                 onChange={() => dispatch(updateBlankFilling(!user.blank_filling))}
                 disabled={pending}
               />
+              {/* Staging only: sub-option of grammar cloze, inactive while that switch is off. */}
+              {hiddenFeatures && (
+                <div style={{ paddingLeft: '56px' }}>
+                  <span
+                    className="pb-sm bold"
+                    style={{ color: user.blank_filling ? colors.ink : colors.muted }}
+                  >
+                    <FormattedMessage id="participle-exercise" /> (staging only):
+                  </span>
+                  <RadioGroup
+                    className="profile-page-radio-button-group"
+                    sx={{
+                      '& .MuiRadio-root': { py: '0' },
+                      '& .MuiFormControlLabel-label': {
+                        color: user.blank_filling ? colors.ink : colors.muted,
+                      },
+                    }}
+                    name="part_exer"
+                    value={user.part_exer}
+                    onChange={e => dispatch(updateParticipleExer(e.target.value))}
+                  >
+                    <FormControlLabel
+                      value="participle"
+                      control={<AppRadio />}
+                      label={intl.formatMessage({ id: 'participle-base-exer' })}
+                      disabled={!user.blank_filling || pending}
+                    />
+                    <FormControlLabel
+                      value="verb"
+                      control={<AppRadio />}
+                      label={intl.formatMessage({ id: 'verb-base-exer' })}
+                      disabled={!user.blank_filling || pending}
+                    />
+                  </RadioGroup>
+                </div>
+              )}
               <SettingToggle
                 translationId="practice-grammar-MC-exercises"
                 checked={user.multi_choice}
@@ -270,32 +307,6 @@ const Settings = ({teacherView}) => {
                 onChange={() => dispatch(updateSecondTry(!user.second_try))}
                 disabled={pending}
               />
-
-              {hiddenFeatures && (
-                <div>
-                  <span className="pb-sm bold">
-                    <FormattedMessage id="participle-exercise" /> (staging only):
-                  </span>
-                  <RadioGroup
-                    className="profile-page-radio-button-group"
-                    sx={{ '& .MuiRadio-root': { py: '0' } }}
-                    name="part_exer"
-                    value={user.part_exer}
-                    onChange={e => dispatch(updateParticipleExer(e.target.value))}
-                  >
-                    <FormControlLabel
-                      value="participle"
-                      control={<AppRadio />}
-                      label={intl.formatMessage({ id: 'participle-base-exer' })}
-                    />
-                    <FormControlLabel
-                      value="verb"
-                      control={<AppRadio />}
-                      label={intl.formatMessage({ id: 'verb-base-exer' })}
-                    />
-                  </RadioGroup>
-                </div>
-              )}
             </div>
           </AccordionDetails>
         </Accordion>
