@@ -2070,5 +2070,5 @@
     "unfollow-confirmation-question": "Haluatko varmasti lakata seuraamasta tätä henkilöä?",
     "unblock": "Poista esto",
     "unblock-confirmation-question": "Haluatko varmasti poistaa eston?",
-    "context-translation-server-unreachable": "The translation server is not reachable. Please try again later."
+    "context-translation-server-unreachable": "Käännöspalvelu ei ole tällä hetkellä tavoitettavissa. Yritä hetken kuluttua uudelleen."
 }

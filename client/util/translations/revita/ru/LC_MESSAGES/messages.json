@@ -2073,5 +2073,5 @@
     "unfollow-confirmation-question": "Are you sure you want to unfollow?",
     "unblock": "Unblock",
     "unblock-confirmation-question": "Are you sure you want to unblock?",
-    "context-translation-server-unreachable": "The translation server is not reachable. Please try again later."
+    "context-translation-server-unreachable": "В данный момент служба перевода недоступна. Попробуй снова немного позже."
 }

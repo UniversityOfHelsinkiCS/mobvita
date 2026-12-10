@@ -638,7 +638,7 @@
     "select-cefr-reminder": "请选择您的CEFR等级",
     "update-settings": "更新设定",
     "show-difficulty-level": "高亮练习难度",
-    "pronounce-context-after-check": "When I complete an exercise or click on an unfamiliar word, I want to hear how it sounds.",
+    "pronounce-context-after-check": "When I finish a snippet, I want to hear it read aloud, and when I click on a word, I want to hear how it sounds.",
     "story-completed-to-blue-flashcards": "在这个故事中你遇见了{nWords}个新单词，这些单词您并没有查过词典。您可以从这{nWords}个新单词获得奖励！让我们来联系一下 →",
     "enable-recommendations": "允许推荐",
     "notification-settings": "通知",
@@ -1451,5 +1451,5 @@
     "unfollow-confirmation-question": "Are you sure you want to unfollow?",
     "unblock": "Unblock",
     "unblock-confirmation-question": "Are you sure you want to unblock?",
-    "context-translation-server-unreachable": "The translation server is not reachable. Please try again later."
+    "context-translation-server-unreachable": "The translation service is not reachable at this moment. Please try again a bit later."
 }

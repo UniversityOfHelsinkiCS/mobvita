@@ -5,8 +5,7 @@
  *   pattern: { <PATTERN_ID>: 'pattern_start' | 'pattern_end' } — the underlined government /
  *            construction context; a word can sit inside several patterns at once
  *
- * Shared by the text rendering (circles and underlines) and by the practice pronunciation, which
- * needs the same spans to decide what to read aloud.
+ * Used by the text rendering (circles and underlines).
  */
 
 // Word id -> the ids of its whole chunk, and word id -> the pattern ids open at that word.
@@ -51,45 +50,4 @@ export const getIdxToStyleRange = snippet => {
   }
 
   return { idx2chunk, idx2pattern }
-}
-
-// The words of a span, whitespace tokens included — they are words of their own in a snippet.
-export const spanWords = (snippet, ids) => {
-  const wanted = new Set(ids.map(String))
-  return snippet.filter(word => wanted.has(String(word.ID)))
-}
-
-// Every pattern in the snippet, in the order the patterns open.
-export const getPatternSpans = snippet => {
-  const { idx2pattern } = getIdxToStyleRange(snippet)
-  const wordsByPattern = new Map()
-
-  snippet.forEach(word => {
-    const openHere = idx2pattern[word.ID]
-    if (!openHere) return
-    openHere.forEach(patternId => {
-      if (!wordsByPattern.has(patternId)) wordsByPattern.set(patternId, [])
-      wordsByPattern.get(patternId).push(word)
-    })
-  })
-
-  return [...wordsByPattern.entries()].map(([id, words]) => ({ id, words }))
-}
-
-// Every chunk in the snippet, in reading order. One id range is one chunk, however many of its
-// words point at it.
-export const getChunkSpans = snippet => {
-  const { idx2chunk } = getIdxToStyleRange(snippet)
-  const seen = new Set()
-
-  return snippet.reduce((spans, word) => {
-    const ids = idx2chunk[word.ID]
-    if (!ids) return spans
-
-    const key = ids.join(',')
-    if (seen.has(key)) return spans
-    seen.add(key)
-
-    return [...spans, { ids, words: spanWords(snippet, ids) }]
-  }, [])
 }

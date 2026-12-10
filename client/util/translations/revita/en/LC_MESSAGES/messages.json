@@ -1315,7 +1315,7 @@
     "select-cefr-reminder": "Select your current level of skill for exercises, on the CEFR scale",
     "update-settings": "Update settings",
     "show-difficulty-level": "Highlight exercise difficulty",
-    "pronounce-context-after-check": "When I complete an exercise or click on an unfamiliar word, I want to hear how it sounds.",
+    "pronounce-context-after-check": "When I finish a snippet, I want to hear it read aloud, and when I click on a word, I want to hear how it sounds.",
     "story-completed-to-blue-flashcards": "In this story you saw {nWords} new words!\n<br/>\nLet's confirm that you know them.\n<br/>\nLet's check only 5 of them, so Revita can update your <a href=\"/profile/progress/flashcards\">Vocabulary Scores</a> →",
     "enable-recommendations": "Enable recommendations",
     "notification-settings": "Notifications",
@@ -2071,5 +2071,5 @@
     "unfollow-confirmation-question": "Are you sure you want to unfollow?",
     "unblock": "Unblock",
     "unblock-confirmation-question": "Are you sure you want to unblock?",
-    "context-translation-server-unreachable": "The translation server is not reachable. Please try again later."
+    "context-translation-server-unreachable": "The translation service is not reachable at this moment. Please try again a bit later."
 }

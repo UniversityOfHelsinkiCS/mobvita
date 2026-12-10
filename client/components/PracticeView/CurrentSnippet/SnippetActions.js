@@ -17,7 +17,7 @@ import {
   autoSpeakOn,
   logMissingVoice,
   logSpeechSwitchedOff,
-  pickContextToSpeak,
+  pickSnippetToSpeak,
   withLocalAnswers,
 } from 'Utilities/practiceSpeech'
 import {
@@ -140,6 +140,7 @@ const SnippetActions = ({
     audio,
     audio_wids,
     voice,
+    isNewSnippet,
   } = useSelector(({ practice }) => practice)
   const { irt_dummy_score } = useSelector(({ user }) => user)
   const learningLanguage = useSelector(learningLanguageSelector)
@@ -147,9 +148,13 @@ const SnippetActions = ({
   // The account setting behind every pronunciation switch; read from the store so flipping one
   // takes effect on the next check without a reload.
   const autoSpeak = useSelector(({ user }) => user.data?.user?.auto_speak)
-  // What has already been read out of this snippet, so every correct unit is heard once and
-  // none twice. Reset when the snippet changes.
-  const spokenUnits = useRef({ snippetKey: null, keys: new Set() })
+  // Whether this snippet was already read aloud, so it is never read twice (all right, then Next).
+  const snippetSpoken = useRef(false)
+
+  // Every new snippet, Start Over included, may be read again.
+  useEffect(() => {
+    if (isNewSnippet) snippetSpoken.current = false
+  }, [isNewSnippet])
 
   const rightAnswerAmount = useMemo(
     () =>
@@ -183,28 +188,22 @@ const SnippetActions = ({
 
   const formattedTimerValue = timerValue < 0 ? 0 : timerValue
 
-  // Reads a short context aloud — see pickContextToSpeak for which unit wins. Spoken from the
-  // answers as typed, before the check is posted, so the audio starts a request earlier.
-  const speakCheckedContext = lastCheck => {
+  // Reads the whole snippet once it is all correct or on its last check; from the typed answers,
+  // before the check is posted, so the audio starts a request earlier.
+  const speakCheckedSnippet = lastCheck => {
     if (!autoSpeakOn(autoSpeak)) {
       logSpeechSwitchedOff()
       return
     }
 
-    const snippetKey = String(snippets.focused?.snippetid)
-    if (spokenUnits.current.snippetKey !== snippetKey) {
-      spokenUnits.current = { snippetKey, keys: new Set() }
-    }
+    if (snippetSpoken.current) return
 
     const answered = withLocalAnswers(snippets.focused?.practice_snippet ?? [], {
       currentAnswers,
       correctAnswerIDs,
     })
-    const choice = pickContextToSpeak(answered, {
-      lastCheck,
-      spoken: spokenUnits.current.keys,
-    })
-    if (!choice) return
+    const text = pickSnippetToSpeak(answered, { lastCheck })
+    if (!text) return
 
     const voice = voiceLanguages[learningLanguage]
     if (!voice) {
@@ -212,18 +211,17 @@ const SnippetActions = ({
       return
     }
 
-    // Only what was actually read out counts as spoken.
-    choice.keys.forEach(key => spokenUnits.current.keys.add(key))
-    // A phrase or a whole sentence, so it is read slower; moving to another blank must not cut it.
-    speak(choice.text, voice, 'exercise', resourceUsage, 0, { slow: true, protect: true })
+    snippetSpoken.current = true
+    // Read slower, and protected so moving on to the next snippet does not cut it off.
+    speak(text, voice, 'exercise', resourceUsage, 0, { slow: true, protect: true })
   }
 
   const checkAnswers = async lastAttempt => {
-    const { starttime, snippetid, practice_snippet } = snippets.focused
+    const { starttime, snippetid } = snippets.focused
     const { sessionId } = snippets
 
     // Same three ways a check can be the last one as in CurrentSnippet's own bookkeeping.
-    speakCheckedContext(
+    speakCheckedSnippet(
       lastAttempt || snippets.focused.skip_second || attempt + 1 >= snippets.focused.max_attempt,
     )
 
