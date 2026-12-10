@@ -71,6 +71,9 @@ export const setCurrentFlashcard = card => ({ type: 'SET_CURRENT_FLASHCARD', car
 
 export const setFlashcardAnswered = value => ({ type: 'SET_FLASHCARD_ANSWERED', value })
 
+// The word typed on Add flashcard once its translations are shown, for the assistant's word block.
+export const setNewFlashcardWord = word => ({ type: 'SET_NEW_FLASHCARD_WORD', word })
+
 // Which of the current card's hints the learner has revealed. It lives here rather than in the
 // card because the assistant reveals them too, and the answer payload reports the count as
 // `hints_shown` — so both surfaces have to agree on one list. Selecting a new card clears it.
@@ -96,6 +99,7 @@ const initialState = {
   // Whether the learner has answered (or revealed) the card in front of them — the assistant's
   // word nest stays shut until then, so it can't give the answer away.
   currentCardAnswered: false,
+  newCardWord: null,
   revealedHints: [],
   deckCompleted: false,
   newDeckRequestId: 0,
@@ -121,6 +125,9 @@ export default (state = initialState, action) => {
 
     case 'SET_FLASHCARD_ANSWERED':
       return { ...state, currentCardAnswered: action.value }
+
+    case 'SET_NEW_FLASHCARD_WORD':
+      return { ...state, newCardWord: action.word || null }
 
     case 'SET_DECK_COMPLETED':
       return { ...state, deckCompleted: action.value }

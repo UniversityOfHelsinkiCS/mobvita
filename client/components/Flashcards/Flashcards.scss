@@ -568,6 +568,17 @@ $flashcard-text-inset: 28px;
   padding-bottom: 2rem;
 }
 
+// Placeholders on the card's inputs (word, hints, translations) are set a little smaller.
+.flashcard-template-card input::placeholder {
+  font-size: 0.85em;
+}
+
+// The card centres its children; stretch the word block and sections so all fields share one width.
+.flashcard-template-card .flashcard-word-field,
+.flashcard-template-card .flashcard-template-section {
+  align-self: stretch;
+}
+
 // Shared section title ("New word", "New translations", "Hints").
 .flashcard-form-title,
 .flashcard-word {
@@ -592,6 +603,13 @@ $flashcard-text-inset: 28px;
 .flashcard-form-list {
   overflow: auto;
   margin-bottom: 1rem;
+}
+
+// Shown in place of an empty list.
+.flashcard-form-list-empty {
+  margin: 0;
+  color: grey;
+  font-style: italic;
 }
 
 // The input row keeps its height while the list above scrolls.

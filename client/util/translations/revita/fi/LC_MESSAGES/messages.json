@@ -444,6 +444,8 @@
     "type-word-and-hit-enter": "Korjoita sana ja paina Enter",
     "hints-for-this-flashcard": "Vihjeitä tälle sanakortille",
     "type-new-hint": "Kirjoita uusi vihje...",
+    "no-hints-at-present": "No hints yet. Add one below to help you remember this word.",
+    "new-word-help": "Type a word and press Enter",
     "save-the-hint": "Lisää vihje",
     "hmm-one-more-hint": "Hmm... Vielä yksi vihje?",
     "new-translations": "Uusia käännöksiä",

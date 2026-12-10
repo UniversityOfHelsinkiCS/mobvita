@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useSelector, useDispatch, shallowEqual } from 'react-redux'
 import { learningLanguageSelector, dictionaryLanguageSelector } from 'Utilities/common'
-import { createFlashcard } from 'Utilities/redux/flashcardReducer'
+import { createFlashcard, setNewFlashcardWord } from 'Utilities/redux/flashcardReducer'
 import { getTranslationAction, clearTranslationAction } from 'Utilities/redux/translationReducer'
 import Template from './Template'
 
+// Add flashcard page: word, looked-up translations and hints for a new card.
 const FlashcardCreation = () => {
   const [word, setWord] = useState('')
   const [hints, setHints] = useState([])
@@ -34,8 +35,17 @@ const FlashcardCreation = () => {
 
   useEffect(() => {
     dispatch(clearTranslationAction())
-    return () => dispatch(clearTranslationAction())
+    return () => {
+      dispatch(clearTranslationAction())
+      dispatch(setNewFlashcardWord(null))
+    }
   }, [])
+
+  // Shows the word in the assistant only while its own looked-up translations are on the card.
+  useEffect(() => {
+    const shown = word && requestedWordRef.current === word && translations.length > 0
+    dispatch(setNewFlashcardWord(shown ? word.trim() : null))
+  }, [word, translations])
 
   const getTranslations = () => {
     dispatch(clearTranslationAction())

@@ -1,8 +1,11 @@
 import React from 'react'
-import { FormattedMessage } from 'react-intl'
+import { FormattedMessage, useIntl } from 'react-intl'
 import AppTextField from 'Components/ui/AppTextField'
 
+// The card's word: an input with a how-to placeholder on Add flashcard, plain text when editing.
 const TemplateWord = ({ word, setWord, getTranslations, hintRef, wordRef, editing = false }) => {
+  const intl = useIntl()
+
   const handleWordChange = e => {
     setWord(e.target.value)
   }
@@ -26,6 +29,7 @@ const TemplateWord = ({ word, setWord, getTranslations, hintRef, wordRef, editin
           <AppTextField
             id="newWord"
             inputRef={wordRef}
+            placeholder={intl.formatMessage({ id: 'new-word-help' })}
             value={word}
             onChange={handleWordChange}
             onBlur={getTranslations}

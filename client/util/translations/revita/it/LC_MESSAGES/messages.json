@@ -443,6 +443,8 @@
     "type-word-and-hit-enter": "Inserire la parola e premere Enter",
     "hints-for-this-flashcard": "Suggerimenti",
     "type-new-hint": "Inserisci un nuovo suggerimento",
+    "no-hints-at-present": "No hints yet. Add one below to help you remember this word.",
+    "new-word-help": "Type a word and press Enter",
     "save-the-hint": "Aggiungi l'indizio",
     "hmm-one-more-hint": "Mmmmm… vuoi un indizio?",
     "new-translations": "Nuove traduzioni",

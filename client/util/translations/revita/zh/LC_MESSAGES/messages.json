@@ -119,6 +119,8 @@
     "translation-target-language": "翻译成⇒",
     "new-translations": "新翻译",
     "type-new-hint": "请输入新的提示",
+    "no-hints-at-present": "No hints yet. Add one below to help you remember this word.",
+    "new-word-help": "Type a word and press Enter",
     "type-new-translation": "请输入正确的翻译",
     "well-done-click-next-card-to-play-another-set-of-cards": "优秀！请尝试下一套牌",
     "Translations": "翻译",

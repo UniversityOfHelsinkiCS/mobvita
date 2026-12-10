@@ -445,6 +445,8 @@
     "type-word-and-hit-enter": "Введи слово и нажми Enter",
     "hints-for-this-flashcard": "Подсказки",
     "type-new-hint": "Введи новую подсказку...",
+    "no-hints-at-present": "No hints yet. Add one below to help you remember this word.",
+    "new-word-help": "Type a word and press Enter",
     "save-the-hint": "Добавить подсказку",
     "hmm-one-more-hint": "Хм... Показать подсказку?",
     "new-translations": "Переводы",

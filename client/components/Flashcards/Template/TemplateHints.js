@@ -4,6 +4,7 @@ import AppTextField from 'Components/ui/AppTextField'
 import AppButton from 'Components/AppButton'
 import TemplateListItems from './TemplateListItems'
 
+// Card's hint list with an input to add more; says so when the card has no hints yet.
 const TemplateHints = ({ hints, setHints, hint, setHint, hintRef }) => {
   const intl = useIntl()
 
@@ -40,9 +41,15 @@ const TemplateHints = ({ hints, setHints, hint, setHint, hintRef }) => {
         <FormattedMessage id="Hints" />
       </label>
       <div className="flashcard-form-list">
-        <ul>
-          <TemplateListItems values={hints} handleDelete={handleHintDelete} />
-        </ul>
+        {hints.length ? (
+          <ul>
+            <TemplateListItems values={hints} handleDelete={handleHintDelete} />
+          </ul>
+        ) : (
+          <p className="flashcard-form-list-empty">
+            <FormattedMessage id="no-hints-at-present" />
+          </p>
+        )}
       </div>
       <div className="flashcard-template-input">
         <AppTextField

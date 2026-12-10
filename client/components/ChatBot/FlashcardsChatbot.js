@@ -71,6 +71,10 @@ const FlashcardsChatbot = ({ showBlueCardsPrompt = false, onDismissBlueCardsProm
   const currentCardAnswered = useSelector(({ flashcards }) => flashcards.currentCardAnswered)
   const sessionId = useSelector(({ flashcards }) => flashcards.sessionId)
   const currentLemma = currentCard?.lemma
+  // Add flashcard's looked-up word gets the same word block, with the word nest open at once.
+  const newCardWord = useSelector(({ flashcards }) => flashcards.newCardWord)
+  const blockWord = currentLemma || newCardWord
+  const wordNestEnabled = currentLemma ? currentCardAnswered : Boolean(newCardWord)
   const askingBlocked = Boolean(currentLemma) && !currentCardAnswered
   const cardGlosses = currentCard?.glosses
   const cardTranslations = Array.isArray(cardGlosses)
@@ -124,22 +128,22 @@ const FlashcardsChatbot = ({ showBlueCardsPrompt = false, onDismissBlueCardsProm
         <h3 className="ai-header-title">Vita - AI Assistant</h3>
       </div>
 
-      {currentLemma && (
+      {blockWord && (
         <div className="flashcard-assistant-word">
           <h4 className="current-word">
             <CustomTooltip title={<FormattedMessage id="explain-speaker-surface" />}>
               <span style={{ display: 'inline-flex', flexShrink: 0 }}>
-                <Speaker word={currentLemma} />
+                <Speaker word={blockWord} />
               </span>
             </CustomTooltip>
-            <span className="flashcard-assistant-word-text">{currentLemma}</span>
+            <span className="flashcard-assistant-word-text">{blockWord}</span>
           </h4>
           <WordNestLauncher
-            lemma={currentLemma}
+            lemma={blockWord}
             icon={images.wordnest}
-            disabled={!currentCardAnswered}
+            disabled={!wordNestEnabled}
             buttonStyle={
-              currentCardAnswered
+              wordNestEnabled
                 ? WORDNEST_PILL_STYLE
                 : {
                     ...WORDNEST_PILL_STYLE,
