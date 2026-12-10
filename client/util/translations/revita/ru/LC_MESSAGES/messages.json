@@ -1288,7 +1288,8 @@
     "select-cefr-reminder": "Выбери свой уровень CEFR",
     "update-settings": "Сохранить настройки",
     "show-difficulty-level": "Показать сложность упражнения",
-    "pronounce-context-after-check": "Когда я выполняю упражнение или нажимаю на незнакомое слово, я хочу услышать, как оно звучит.",
+    "pronounce-snippet-after-check": "When I finish a snippet, I want to hear it read aloud.",
+    "pronounce-word-on-click": "When I click on a word, I want to hear how it sounds.",
     "story-completed-to-blue-flashcards": "В этом тексте было {nWords} новых слов!\n<br/>\nПодтвердим, что ты знаешь эти слова — \n<br/>\nПроверим 5 из этих слов, чтобы получить <a href=\"/profile/progress/flashcards\">баллы</a> за все новые слова! →",
     "enable-recommendations": "Включить рекомендации",
     "notification-settings": "Уведомления",
@@ -2075,5 +2076,6 @@
     "unfollow-confirmation-question": "Are you sure you want to unfollow?",
     "unblock": "Unblock",
     "unblock-confirmation-question": "Are you sure you want to unblock?",
-    "context-translation-server-unreachable": "В данный момент служба перевода недоступна. Попробуй снова немного позже."
+    "context-translation-server-unreachable": "В данный момент служба перевода недоступна. Попробуй снова немного позже.",
+    "pronounce-context-after-check": "Когда я выполняю упражнение или нажимаю на незнакомое слово, я хочу услышать, как оно звучит."
 }

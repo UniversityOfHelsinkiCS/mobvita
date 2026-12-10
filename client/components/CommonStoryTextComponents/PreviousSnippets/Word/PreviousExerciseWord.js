@@ -29,6 +29,7 @@ import { setNotes, buildWordNotes } from 'Utilities/redux/notesReducer'
 import { setHelperSidebarTab } from 'Utilities/redux/helperSidebarReducer'
 import { autoSpeakOn } from 'Utilities/practiceSpeech'
 
+// An exercise word in an earlier snippet, coloured by its answer; click pronounces and translates.
 const PreviousExerciseWord = ({ word, answer, tiedAnswer, focusedConcept, snippet, hideDifficulty }) => {
   const {
     surface,
@@ -57,7 +58,7 @@ const PreviousExerciseWord = ({ word, answer, tiedAnswer, focusedConcept, snippe
   const learningLanguage = useSelector(learningLanguageSelector)
   const {
     resource_usage,
-    auto_speak: autoSpeak,
+    auto_click_speak: autoClickSpeak,
     show_review_diff,
     show_preview_exer,
     grade,
@@ -86,10 +87,11 @@ const PreviousExerciseWord = ({ word, answer, tiedAnswer, focusedConcept, snippe
     return spanAnnotations.some(span => word.ID >= span.startId && word.ID <= span.endId)
   }
 
+  // Pronounces the word (if auto_click_speak is on) and looks up its translation.
   const handleClick = () => {
     dispatch(setHelperSidebarTab('translation'))
     dispatch(setNotes(buildWordNotes(word, { answer, tiedAnswer, isPreviewMode, hiddenFeatures })))
-    if (autoSpeakOn(autoSpeak) && voice) speak(surface, voice, 'dictionary', resource_usage)
+    if (autoSpeakOn(autoClickSpeak) && voice) speak(surface, voice, 'dictionary', resource_usage)
     if (lemmas) {
       dispatch(setWords({ surface, lemmas, snippet_id, sentence_id, word_id: wordId, session_id, storyid: storyId }))
       if (allowTranslating) {

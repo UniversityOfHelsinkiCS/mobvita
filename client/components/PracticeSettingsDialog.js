@@ -12,7 +12,8 @@ import { hiddenFeatures } from 'Utilities/common'
 import { autoSpeakOn, autoSpeakValue } from 'Utilities/practiceSpeech'
 import {
   updateAudioTask,
-  updateAutoSpeak,
+  updateAutoExerciseSpeak,
+  updateAutoClickSpeak,
   updateBlankFilling,
   updateMultiChoice,
   updateSpeechTask,
@@ -51,7 +52,8 @@ const PracticeSettingsDialog = ({ open, onClose, children }) => {
   const userPending = useSelector(({ user }) => user.pending)
   // Reading comprehension replaces the exercise types, so they lock while it is on.
   const disabled = userPending || !!user?.reading_comprehension
-  const contextSpeech = autoSpeakOn(user?.auto_speak)
+  const exerciseSpeech = autoSpeakOn(user?.auto_exercise_speak)
+  const clickSpeech = autoSpeakOn(user?.auto_click_speak)
 
   return (
     <AppDialog
@@ -91,13 +93,19 @@ const PracticeSettingsDialog = ({ open, onClose, children }) => {
             />
           )}
         </div>
-        {/* An audio preference rather than an exercise type, so it is not disabled with them;
-            it writes the same account field as the profile's Audio settings radio. */}
+        {/* Audio preferences rather than exercise types, so they are not disabled with them;
+            the same account flags as the profile's Audio settings. */}
         <SettingSwitch
-          translationId="pronounce-context-after-check"
-          checked={contextSpeech}
-          onChange={() => dispatch(updateAutoSpeak(autoSpeakValue(!contextSpeech)))}
-          data-cy="practice-settings-context-speech"
+          translationId="pronounce-snippet-after-check"
+          checked={exerciseSpeech}
+          onChange={() => dispatch(updateAutoExerciseSpeak(autoSpeakValue(!exerciseSpeech)))}
+          data-cy="practice-settings-exercise-speech"
+        />
+        <SettingSwitch
+          translationId="pronounce-word-on-click"
+          checked={clickSpeech}
+          onChange={() => dispatch(updateAutoClickSpeak(autoSpeakValue(!clickSpeech)))}
+          data-cy="practice-settings-click-speech"
         />
       </div>
     </AppDialog>

@@ -67,19 +67,19 @@ export const pickSnippetToSpeak = (snippet, { lastCheck = false } = {}) => {
   return text
 }
 
-// Driven by the account's `auto_speak`, the same field as the radio in the profile's Audio
-// settings, so it follows the learner between devices and every switch for it stays in step.
+// Values of the account's pronunciation flags: `auto_exercise_speak` (snippet read after a check)
+// and `auto_click_speak` (a clicked word is pronounced).
 export const AUTO_SPEAK_ON = 'always'
 export const AUTO_SPEAK_OFF = 'demand'
 
-// On by default: only an explicit 'demand' silences it, so an account that has never touched the
-// setting still hears pronunciation.
-export const autoSpeakOn = autoSpeak => autoSpeak !== AUTO_SPEAK_OFF
+// Either flag is on by default: only an explicit 'demand' silences it.
+export const autoSpeakOn = value => value !== AUTO_SPEAK_OFF
 
 // The value to save for a switch in either position.
 export const autoSpeakValue = enabled => (enabled ? AUTO_SPEAK_ON : AUTO_SPEAK_OFF)
 
-export const logSpeechSwitchedOff = () => log('not spoken · auto_speak is "demand"')
+// Logged so a switched-off flag is not mistaken for the speech code failing.
+export const logSpeechSwitchedOff = () => log('not spoken · auto_exercise_speak is "demand"')
 
 // Logged rather than silent: a missing voice for the language looks exactly like a logic failure.
 export const logMissingVoice = learningLanguage =>

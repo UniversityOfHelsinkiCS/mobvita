@@ -18,6 +18,7 @@ import { getContextTranslation } from 'Utilities/redux/contextTranslationReducer
 import Tooltip from 'Components/PracticeView/Tooltip'
 import { autoSpeakOn } from 'Utilities/practiceSpeech'
 
+// Compete view: an exercise word in an earlier snippet; click pronounces and translates.
 const PreviousExerciseWord = ({ word, answer, tiedAnswer, snippet }) => {
   const {
     surface,
@@ -46,7 +47,9 @@ const PreviousExerciseWord = ({ word, answer, tiedAnswer, snippet }) => {
 
   const learningLanguage = useSelector(learningLanguageSelector)
   const mtLanguages = useMTAvailableLanguage()
-  const { resource_usage, auto_speak: autoSpeak } = useSelector(state => state.user.data.user)
+  const { resource_usage, auto_click_speak: autoClickSpeak } = useSelector(
+    state => state.user.data.user,
+  )
   const dictionaryLanguage = useSelector(dictionaryLanguageSelector)
 
   const intl = useIntl()
@@ -57,9 +60,10 @@ const PreviousExerciseWord = ({ word, answer, tiedAnswer, snippet }) => {
   if (tested || typeof wrong !== 'undefined') color = isWrong ? 'wrong-text' : 'right-text'
   const wordClass = `word-interactive ${color}`
 
+  // Pronounces the word (if auto_click_speak is on) and looks up its translation.
   const handleClick = () => {
     if (word.isWrong || word.mc_correct) setShow(true)
-    if (autoSpeakOn(autoSpeak) && voice) speak(surface, voice, 'dictionary', resource_usage)
+    if (autoSpeakOn(autoClickSpeak) && voice) speak(surface, voice, 'dictionary', resource_usage)
     if (lemmas) {
       const prefLemma = word.pref_lemma
       dispatch(setWords({ surface, lemmas }))

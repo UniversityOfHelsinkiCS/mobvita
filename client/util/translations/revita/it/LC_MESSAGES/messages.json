@@ -1286,7 +1286,8 @@
     "select-cefr-reminder": "Seleziona il tuo livello QCER",
     "update-settings": "Aggiorna impostazioni",
     "show-difficulty-level": "Evidenzia i livelli di difficoltà",
-    "pronounce-context-after-check": "Dopo aver completato l'esercizio o quando clicco su una parola che non conosco, voglio sentirne la pronuncia.",
+    "pronounce-snippet-after-check": "When I finish a snippet, I want to hear it read aloud.",
+    "pronounce-word-on-click": "When I click on a word, I want to hear how it sounds.",
     "story-completed-to-blue-flashcards": "In questa storia hai incontrato {nWords} nuove parole!\n<br/>\nVediamo se le conosci veramente!\n<br/>\nControlliamo solo 5 di queste parole così che Revita può aggiornare il tuo <a href=\"/profile/progress/flashcards\">credito</a>→",
     "enable-recommendations": "Abilita consigli",
     "notification-settings": "Notifiche",
@@ -2072,5 +2073,6 @@
     "unfollow-confirmation-question": "Are you sure you want to unfollow?",
     "unblock": "Unblock",
     "unblock-confirmation-question": "Are you sure you want to unblock?",
-    "context-translation-server-unreachable": "Il servizio di traduzione non è raggiungibile in questo momento. Riprova tra poco."
+    "context-translation-server-unreachable": "Il servizio di traduzione non è raggiungibile in questo momento. Riprova tra poco.",
+    "pronounce-context-after-check": "Dopo aver completato l'esercizio o quando clicco su una parola che non conosco, voglio sentirne la pronuncia."
 }

@@ -16,6 +16,7 @@ import { getContextTranslation } from 'Utilities/redux/contextTranslationReducer
 import Tooltip from 'Components/PracticeView/Tooltip'
 import { autoSpeakOn } from 'Utilities/practiceSpeech'
 
+// A correctly answered exercise word; click pronounces and translates it.
 const RightAnswer = ({ word, snippet }) => {
   const { 
     surface, 
@@ -31,7 +32,9 @@ const RightAnswer = ({ word, snippet }) => {
     wrong,
     choices,
   } = word
-  const { resource_usage, auto_speak: autoSpeak } = useSelector(state => state.user.data.user)
+  const { resource_usage, auto_click_speak: autoClickSpeak } = useSelector(
+    state => state.user.data.user,
+  )
   const dictionaryLanguage = useSelector(dictionaryLanguageSelector)
   const learningLanguage = useSelector(learningLanguageSelector)
   const mtLanguages = useMTAvailableLanguage()
@@ -42,9 +45,10 @@ const RightAnswer = ({ word, snippet }) => {
 
   const voice = voiceLanguages[learningLanguage]
 
+  // Pronounces the word (if auto_click_speak is on) and looks up its translation.
   const handleClick = () => {
     setShow(true)
-    if (autoSpeakOn(autoSpeak) && voice) speak(surface, voice, 'dictionary', resource_usage)
+    if (autoSpeakOn(autoClickSpeak) && voice) speak(surface, voice, 'dictionary', resource_usage)
     if (lemmas) {
       dispatch(setWords({ surface, lemmas }))
       dispatch(

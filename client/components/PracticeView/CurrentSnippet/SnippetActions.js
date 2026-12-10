@@ -145,9 +145,8 @@ const SnippetActions = ({
   const { irt_dummy_score } = useSelector(({ user }) => user)
   const learningLanguage = useSelector(learningLanguageSelector)
   const resourceUsage = useSelector(({ user }) => user.data?.user?.resource_usage)
-  // The account setting behind every pronunciation switch; read from the store so flipping one
-  // takes effect on the next check without a reload.
-  const autoSpeak = useSelector(({ user }) => user.data?.user?.auto_speak)
+  // Read from the store so flipping the switch takes effect on the next check without a reload.
+  const autoExerciseSpeak = useSelector(({ user }) => user.data?.user?.auto_exercise_speak)
   // Whether this snippet was already read aloud, so it is never read twice (all right, then Next).
   const snippetSpoken = useRef(false)
 
@@ -191,7 +190,7 @@ const SnippetActions = ({
   // Reads the whole snippet once it is all correct or on its last check; from the typed answers,
   // before the check is posted, so the audio starts a request earlier.
   const speakCheckedSnippet = lastCheck => {
-    if (!autoSpeakOn(autoSpeak)) {
+    if (!autoSpeakOn(autoExerciseSpeak)) {
       logSpeechSwitchedOff()
       return
     }

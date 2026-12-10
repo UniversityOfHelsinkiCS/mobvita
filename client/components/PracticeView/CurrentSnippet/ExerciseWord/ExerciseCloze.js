@@ -34,6 +34,7 @@ import AppButton from 'Components/AppButton'
 import Tooltip from 'Components/PracticeView/Tooltip'
 import { autoSpeakOn } from 'Utilities/practiceSpeech'
 
+// Cloze exercise input; its tooltip word can be clicked to hear and translate it.
 const ExerciseCloze = ({ word, snippet, handleChange }) => {
   const [value, setValue] = useState('')
   const [className, setClassName] = useState('exercise')
@@ -47,7 +48,7 @@ const ExerciseCloze = ({ word, snippet, handleChange }) => {
   const mode = getMode()
   const {
     resource_usage,
-    auto_speak: autoSpeak,
+    auto_click_speak: autoClickSpeak,
     show_review_diff,
     show_preview_exer,
     grade,
@@ -104,6 +105,7 @@ const ExerciseCloze = ({ word, snippet, handleChange }) => {
   const voice = voiceLanguages[learningLanguage]
   
 
+  // Pronounces the base form (if auto_click_speak is on) and looks up its translation.
   const handleTooltipWordClick = () => {
     const showAsSurface = exerciseMaskedLanguages.includes(learningLanguage)
       ? word.surface
@@ -111,7 +113,7 @@ const ExerciseCloze = ({ word, snippet, handleChange }) => {
     const maskSymbol = exerciseMaskedLanguages.includes(learningLanguage)
       ? word.base || word.bases
       : null
-    if (autoSpeakOn(autoSpeak) && voice) speak(surface, voice, 'dictionary', resource_usage)
+    if (autoSpeakOn(autoClickSpeak) && voice) speak(surface, voice, 'dictionary', resource_usage)
     if (lemmas) {
       const prefLemma = word.pref_lemma
       dispatch(setWords({ surface: showAsSurface, lemmas, maskSymbol }))

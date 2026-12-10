@@ -34,6 +34,7 @@ import ControlExerciseWord from 'Components/ControlledStoryEditView/CurrentSnipp
 import PlainWord from 'Components/CommonStoryTextComponents/PlainWord'
 import { autoSpeakOn } from 'Utilities/practiceSpeech'
 
+// A word in the controlled-story editor; click pronounces, translates and toggles its exercise.
 const ControlledStoryWord = ({ word, snippet, focusedConcept }) => {
   const {
     surface,
@@ -84,7 +85,9 @@ const ControlledStoryWord = ({ word, snippet, focusedConcept }) => {
   const exerciseRemovalForWordId = useSelector(
     ({ controlledPractice }) => controlledPractice.exerciseRemovalForWordId,
   )
-  const { resource_usage, auto_speak: autoSpeak } = useSelector(state => state.user.data.user)
+  const { resource_usage, auto_click_speak: autoClickSpeak } = useSelector(
+    state => state.user.data.user,
+  )
   const dictionaryLanguage = useSelector(dictionaryLanguageSelector)
   const mtLanguages = useMTAvailableLanguage()
   const { spanAnnotations, highlightRange } = useSelector(({ annotations }) => annotations)
@@ -222,10 +225,11 @@ const ControlledStoryWord = ({ word, snippet, focusedConcept }) => {
     choicesMade(tokenizedWord)
   }
 
+  // Pronounces the word (if auto_click_speak is on) and looks up its translation.
   const handleClick = () => {
     // if (word.isWrong) setShow(true)
     // if (isPreviewMode && word.concepts) setShow(true)
-    if (autoSpeakOn(autoSpeak) && voice) speak(surface, voice, 'dictionary', resource_usage)
+    if (autoSpeakOn(autoClickSpeak) && voice) speak(surface, voice, 'dictionary', resource_usage)
     if (lemmas) {
       dispatch(setWords({ surface, lemmas }))
 

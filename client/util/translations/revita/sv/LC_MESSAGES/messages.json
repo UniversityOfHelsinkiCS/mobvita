@@ -1395,7 +1395,8 @@
     "Save-CEFR": "Save CEFR",
     "customize-learning-settings": "Customize learning settings",
     "show-difficulty-level": "Highlight exercise difficulty",
-    "pronounce-context-after-check": "When I finish a snippet, I want to hear it read aloud, and when I click on a word, I want to hear how it sounds.",
+    "pronounce-snippet-after-check": "When I finish a snippet, I want to hear it read aloud.",
+    "pronounce-word-on-click": "When I click on a word, I want to hear how it sounds.",
     "set-questions-to-zero": "Zero all",
     "notes-library": "Notes",
     "notes-header": "Notes",
@@ -1929,5 +1930,6 @@
     "unfollow-confirmation-question": "Are you sure you want to unfollow?",
     "unblock": "Unblock",
     "unblock-confirmation-question": "Are you sure you want to unblock?",
-    "context-translation-server-unreachable": "The translation service is not reachable at this moment. Please try again a bit later."
+    "context-translation-server-unreachable": "The translation service is not reachable at this moment. Please try again a bit later.",
+    "pronounce-context-after-check": "When I finish a snippet, I want to hear it read aloud, and when I click on a word, I want to hear how it sounds."
 }

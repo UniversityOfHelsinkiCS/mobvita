@@ -15,16 +15,18 @@ import NestToggle from './NestToggle'
 import './WordNestModal.scss'
 import { autoSpeakOn } from 'Utilities/practiceSpeech'
 
-// Click handler for a nest word: speaks it and shows it in the nest's own dictionary pane.
+// Nest word click: speaks it (if auto_click_speak is on) and shows it in the nest's dictionary.
 const useNestWordClick = () => {
   const dispatch = useDispatch()
   const learningLanguage = useSelector(learningLanguageSelector)
-  const { resource_usage, auto_speak: autoSpeak } = useSelector(state => state.user.data.user)
+  const { resource_usage, auto_click_speak: autoClickSpeak } = useSelector(
+    state => state.user.data.user,
+  )
   const dictionaryLanguage = useSelector(({ user }) => user.data.user.last_trans_language)
   const voice = voiceLanguages[learningLanguage]
 
   return (surface, lemma) => {
-    if (autoSpeakOn(autoSpeak) && voice) speak(surface, voice, 'dictionary', resource_usage)
+    if (autoSpeakOn(autoClickSpeak) && voice) speak(surface, voice, 'dictionary', resource_usage)
     dispatch(getNestTranslationAction({ learningLanguage, wordLemmas: lemma, dictionaryLanguage }))
   }
 }

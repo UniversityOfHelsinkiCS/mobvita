@@ -24,7 +24,8 @@ import {
   updateSpeechTask,
   updateSecondTry,
   updateNumberOfFlashcards,
-  updateAutoSpeak,
+  updateAutoExerciseSpeak,
+  updateAutoClickSpeak,
   updatePublishProgress,
   updateParticipleExer,
   updateEnableRecmd,
@@ -294,7 +295,7 @@ const Settings = ({teacherView}) => {
                 disabled={pending}
               /> */}
               <ListeningExerciseSettings />
-              {/* Staging only: superseded for learners by the auto_speak pronunciation switch. */}
+              {/* Staging only: superseded for learners by the pronunciation switches. */}
               {hiddenFeatures && (
                 <SettingToggle
                   translationId="practice-pronunciation-exercises"
@@ -353,16 +354,29 @@ const Settings = ({teacherView}) => {
             </h2>
           </AccordionSummary>
           <AccordionDetails className="add-story-accordion-item-content">
-            {/* A switch on the same key as the practice and preview/review modals, so all three
-                places that write `auto_speak` read identically. */}
-            <SettingToggle
-              translationId="pronounce-context-after-check"
-              checked={autoSpeakOn(user.auto_speak)}
-              onChange={() =>
-                dispatch(updateAutoSpeak(autoSpeakValue(!autoSpeakOn(user.auto_speak))))
-              }
-              disabled={pending}
-            />
+            {/* Same flags as the switches in the practice and preview/review settings dialog. */}
+            <div className="flex-col gap-row-nm practice-settings-list">
+              <SettingToggle
+                translationId="pronounce-snippet-after-check"
+                checked={autoSpeakOn(user.auto_exercise_speak)}
+                onChange={() =>
+                  dispatch(
+                    updateAutoExerciseSpeak(autoSpeakValue(!autoSpeakOn(user.auto_exercise_speak))),
+                  )
+                }
+                disabled={pending}
+              />
+              <SettingToggle
+                translationId="pronounce-word-on-click"
+                checked={autoSpeakOn(user.auto_click_speak)}
+                onChange={() =>
+                  dispatch(
+                    updateAutoClickSpeak(autoSpeakValue(!autoSpeakOn(user.auto_click_speak))),
+                  )
+                }
+                disabled={pending}
+              />
+            </div>
           </AccordionDetails>
         </Accordion>)}
         {!teacherView && (<Accordion

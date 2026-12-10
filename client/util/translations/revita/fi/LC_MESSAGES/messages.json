@@ -444,8 +444,8 @@
     "type-word-and-hit-enter": "Korjoita sana ja paina Enter",
     "hints-for-this-flashcard": "Vihjeitä tälle sanakortille",
     "type-new-hint": "Kirjoita uusi vihje...",
-    "no-hints-at-present": "No hints yet. Add one below to help you remember this word.",
-    "new-word-help": "Type a word and press Enter",
+    "no-hints-at-present": "Ei vihjeitä. Lisää uusi vihje helpottaaksesi muistamista.",
+    "new-word-help": "Kirjoita sana ja paina enter",
     "save-the-hint": "Lisää vihje",
     "hmm-one-more-hint": "Hmm... Vielä yksi vihje?",
     "new-translations": "Uusia käännöksiä",
@@ -1285,7 +1285,8 @@
     "select-cefr-reminder": "Valitse CEFR-tasosi",
     "update-settings": "Päivitä asetukset",
     "show-difficulty-level": "Näytä tehtävien vaikeustasot",
-    "pronounce-context-after-check": "Kun suoritan harjoituksen tai klikkaan vierasta sanaa, haluan kuulla, miltä se kuulostaa.",
+    "pronounce-snippet-after-check": "When I finish a snippet, I want to hear it read aloud.",
+    "pronounce-word-on-click": "When I click on a word, I want to hear how it sounds.",
     "story-completed-to-blue-flashcards": "Tässä tekstissä kohtasit {nWords} uutta sanaa!\n<br/>\nVarmistetaanpa, että osaat ne.\n<br/>\nTarkistetaan näistä sanoista viisi, niin Revita voi päivittää <a href=\"/profile/progress/flashcards\">pisteesi</a>→",
     "enable-recommendations": "Salli suositusten näyttäminen",
     "notification-settings": "Ilmoitukset",
@@ -2072,5 +2073,6 @@
     "unfollow-confirmation-question": "Haluatko varmasti lakata seuraamasta tätä henkilöä?",
     "unblock": "Poista esto",
     "unblock-confirmation-question": "Haluatko varmasti poistaa eston?",
-    "context-translation-server-unreachable": "Käännöspalvelu ei ole tällä hetkellä tavoitettavissa. Yritä hetken kuluttua uudelleen."
+    "context-translation-server-unreachable": "Käännöspalvelu ei ole tällä hetkellä tavoitettavissa. Yritä hetken kuluttua uudelleen.",
+    "pronounce-context-after-check": "Kun olen tehnyt harjoituksen tai klikkaan vierasta sanaa, haluan kuulla, miltä se kuulostaa."
 }
