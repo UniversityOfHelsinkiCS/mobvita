@@ -838,19 +838,18 @@ body,
     }
   }
 
+  // The flag's own rounded rectangle (the SVGs are 38x22), not cropped to a circle.
   &-flag {
     display: block;
-    box-sizing: border-box;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    object-fit: cover;
+    box-sizing: content-box;
+    width: auto;
+    height: 22px;
+    border-radius: 6px;
     border: 2px solid transparent;
     transition: border-color 0.15s ease;
 
     @media (max-width: $breakpoint-sheet) {
-      width: 24px;
-      height: 24px;
+      height: 18px;
     }
 
     &:hover {
