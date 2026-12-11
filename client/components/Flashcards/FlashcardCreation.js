@@ -4,6 +4,7 @@ import { learningLanguageSelector, dictionaryLanguageSelector } from 'Utilities/
 import { createFlashcard, setNewFlashcardWord } from 'Utilities/redux/flashcardReducer'
 import { getTranslationAction, clearTranslationAction } from 'Utilities/redux/translationReducer'
 import Template from './Template'
+import { FLASHCARD_ACTIONS_SLOT_ID } from './Template/TemplateActions'
 
 // Add flashcard page: word, looked-up translations and hints for a new card.
 const FlashcardCreation = () => {
@@ -92,6 +93,7 @@ const FlashcardCreation = () => {
       getTranslations={getTranslations}
       pending={pending}
       wordRef={wordRef}
+      actionsSlotId={FLASHCARD_ACTIONS_SLOT_ID}
     />
   )
 }

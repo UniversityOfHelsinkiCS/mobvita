@@ -458,6 +458,7 @@ $flashcard-text-inset: 28px;
 
 
 .flashcard-top-bar {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 1em;
@@ -635,6 +636,27 @@ $flashcard-text-inset: 28px;
   flex: 1 1 0;
 }
 
+// Add flashcard: Clear / Save centred on the whole top bar (not just left of the gear); top / bottom
+// match the bar's padding so they share the gear's centre line.
+.flashcard-top-bar-actions {
+  position: absolute;
+  top: 1.25em;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+}
+
+.flashcard-top-bar-actions .flashcard-template-actions {
+  margin-top: 0;
+}
+
+.flashcard-top-bar-actions .flashcard-template-action {
+  flex: 0 0 auto;
+  min-width: 120px;
+}
+
 // One item in a hints / translations list.
 .flashcard-template-list-item {
   padding-bottom: 0.5rem;
@@ -659,6 +681,11 @@ $flashcard-text-inset: 28px;
 
 .flashcard-template-card--word .flashcard-form-button {
   margin-bottom: 3.6em; // ≈ height of the translations card's Clear / Save row
+}
+
+// With Clear / Save in the top bar, both cards end on their input + button, level with each other.
+.flashcard-template--actions-up .flashcard-template-card--word .flashcard-form-button {
+  margin-bottom: 0;
 }
 
 // End-of-deck card: the "well done" message sits in the middle rather than at the top. The card's

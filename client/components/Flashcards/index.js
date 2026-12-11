@@ -5,6 +5,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import useWindowDimensions from 'Utilities/windowDimensions'
 import FlashcardMenu from './FlashcardMenu'
 import FlashcardCreation from './FlashcardCreation'
+import { FLASHCARD_ACTIONS_SLOT_ID } from './Template/TemplateActions'
 import FloatMenu from './FloatMenu'
 import Practice from './Practice'
 import FlashcardList from './FlashcardList'
@@ -214,6 +215,10 @@ const Flashcards = () => {
               <div className="flashcard-top-bar">
                 <div className="flashcard-top-bar-menu">
                   {mode !== 'new' && !inBlueCardsTest && <FlashcardMenu />}
+                  {/* Add flashcard portals its Clear / Save buttons here, left of the gear. */}
+                  {mode === 'new' && (
+                    <div className="flashcard-top-bar-actions" id={FLASHCARD_ACTIONS_SLOT_ID} />
+                  )}
                 </div>
                 <SettingButton style={{ position: 'static', margin: 0 }} />
               </div>
