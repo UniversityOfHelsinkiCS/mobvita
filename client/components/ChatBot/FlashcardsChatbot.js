@@ -12,7 +12,6 @@ import {
 } from 'Utilities/redux/flashcardReducer'
 import ChatSpinner from 'Components/ui/ChatSpinner'
 import ChatBubble from 'Components/ui/ChatBubble'
-import AppIcon from 'Components/ui/AppIcon'
 import AppButton from 'Components/AppButton'
 import ChatInput from 'Components/ui/ChatInput'
 import { FlashcardStoryInfoText } from 'Components/Flashcards/FlashcardStoryInfo'
@@ -20,6 +19,7 @@ import BlueCardsTestEncouragement from 'Components/Encouragements/BlueCardsTestE
 import PracticeCompletedEncouragement from 'Components/Encouragements/PracticeCompletedEncouragement'
 import { Speaker } from 'Components/DictionaryHelp/dictComponents'
 import WordNestLauncher from 'Components/WordNestModal/WordNestLauncher'
+import HintBulbs from 'Components/Flashcards/Practice/HintBulbs'
 import { DISABLED_BG, DISABLED_TEXT } from 'Components/AppButton'
 import CustomTooltip from 'Components/CustomTooltip'
 import { images, sanitizeHtml } from 'Utilities/common'
@@ -84,6 +84,8 @@ const FlashcardsChatbot = ({ showBlueCardsPrompt = false, onDismissBlueCardsProm
   const shownHints = cardHints.filter((hint, index) => revealedHints.includes(index))
   const nextHintIndex = cardHints.findIndex((hint, index) => !revealedHints.includes(index))
   const hasHintToShow = nextHintIndex !== -1
+  // The fill-in card (default mode) shows the bulbs itself, above its answer field.
+  const bulbsOnCard = !mode || mode === 'fillin'
   const showNextHint = () => dispatch(revealFlashcardHint(nextHintIndex))
   const hintsLeftLabel = (
     <span style={{ whiteSpace: 'nowrap' }}>
@@ -224,45 +226,12 @@ const FlashcardsChatbot = ({ showBlueCardsPrompt = false, onDismissBlueCardsProm
 
       <div className="chatbot-footer">
         {cardHints.length > 0 && (
-          <div className="hint-request-container" style={{ marginBottom: '8px' }}>
-            <CustomTooltip title={hintsLeftLabel} placement="top" permanent>
-              <div
-                className="bulbs-container"
-                onClick={hasHintToShow ? showNextHint : undefined}
-                style={{ cursor: hasHintToShow ? 'pointer' : 'default' }}
-                role="button"
-                tabIndex={0}
-                data-cy="flashcard-hint-bulbs"
-                onKeyDown={e => {
-                  if ((e.key === 'Enter' || e.key === ' ') && hasHintToShow) {
-                    e.preventDefault()
-                    showNextHint()
-                  }
-                }}
-              >
-                {/* The lit bulb is two-colour, so only the spent one can be an AppIcon. */}
-                {cardHints.map((hint, index) =>
-                  revealedHints.includes(index) ? (
-                    <AppIcon
-                      key={hint}
-                      src={images.bulbEmpty}
-                      size={22}
-                      color={colors.emptyState}
-                      style={{ display: 'block' }}
-                    />
-                  ) : (
-                    <img
-                      key={hint}
-                      src={images.bulb}
-                      alt=""
-                      width="22"
-                      height="22"
-                      style={{ display: 'block' }}
-                    />
-                  ),
-                )}
-              </div>
-            </CustomTooltip>
+          <div
+            className="hint-request-container"
+            // Only the button is left when the bulbs are on the card, so it is centred.
+            style={{ marginBottom: '8px', justifyContent: bulbsOnCard ? 'center' : undefined }}
+          >
+            {!bulbsOnCard && <HintBulbs hints={cardHints} />}
             <CustomTooltip title={hintsLeftLabel} placement="top" permanent>
               <span style={{ display: 'inline-flex' }}>
                 <AppButton

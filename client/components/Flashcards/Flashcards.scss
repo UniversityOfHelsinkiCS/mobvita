@@ -93,6 +93,11 @@ $flashcard-text-inset: 28px;
   gap: $flashcard-content-gap;
 }
 
+// Fill-in card: the hint bulbs above the answer field, centred (the column stretches by default).
+.flashcard-hint-bulbs {
+  align-self: center;
+}
+
 .flashcard-list-view {
   display: flex;
   flex-direction: column;

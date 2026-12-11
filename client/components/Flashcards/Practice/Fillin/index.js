@@ -142,6 +142,9 @@ const Fillin = ({
     setTimeout(() => setFlipped(!flipped), 50)
   }
 
+  // The card's unique hint texts: the list (and indices) the assistant reveals from.
+  const hintTexts = [...new Set((card.hint || []).map(h => h.hint).filter(Boolean))]
+
   const cardProps = {
     flipCard,
     cardNumbering,
@@ -177,6 +180,7 @@ const Fillin = ({
       <FlashcardFront
         answerChecked={answerChecked}
         checkAnswer={checkAnswer}
+        hintTexts={hintTexts}
         {...cardProps}
       />
       <FlashcardBack
