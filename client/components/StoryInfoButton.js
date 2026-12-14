@@ -2,16 +2,14 @@
 import React, { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { useIntl } from 'react-intl'
-import AppButton, { roundIconButtonSx } from 'Components/AppButton'
 import AppTooltip from 'Components/ui/AppTooltip'
-import AppIcon from 'Components/ui/AppIcon'
+import AppIconButton from 'Components/ui/AppIconButton'
 import StoryInfoDialog from 'Components/LibraryView/StoryInfoDialog'
 import { images } from 'Utilities/common'
 
 /**
  * StoryInfoButton — the "i" that opens StoryInfoDialog, for the story views (preview, review,
- * practice). A round 36px `tan-outline` AppButton, so it pairs with the settings gear beside it:
- * the 2px green ring and the green hover fill both come from that variant.
+ * practice). An AppIconButton, like the settings gear beside it (36px, menu-hover tint on hover).
  *
  * The library's story card keeps its own copy of this trigger — that one is absolutely positioned
  * in the card's corner and sized to the card, not to a toolbar row.
@@ -24,7 +22,7 @@ import { images } from 'Utilities/common'
  *
  * Renders nothing without a story, so a caller can mount it before the fetch resolves.
  */
-const StoryInfoButton = ({ story, storyId, iconSize = 24, dataCy = 'story-info-button' }) => {
+const StoryInfoButton = ({ story, storyId, dataCy = 'story-info-button' }) => {
   const intl = useIntl()
   const [open, setOpen] = useState(false)
   const id = storyId ?? story?._id
@@ -39,19 +37,12 @@ const StoryInfoButton = ({ story, storyId, iconSize = 24, dataCy = 'story-info-b
   return (
     <>
       <AppTooltip keyId="story-info-button" placement="top">
-        <AppButton
-          type="button"
-          variant="tan-outline"
-          size="sm"
-          // The ripple fills a button this small and round, reading as a grey wash over it.
-          disableRipple
-          aria-label={intl.formatMessage({ id: 'story-info-button' })}
+        <AppIconButton
+          icon={images.infoIcon}
+          label={intl.formatMessage({ id: 'story-info-button' })}
           data-cy={dataCy}
           onClick={() => setOpen(true)}
-          sx={roundIconButtonSx}
-        >
-          <AppIcon src={images.infoIcon} size={iconSize} color="currentColor" />
-        </AppButton>
+        />
       </AppTooltip>
       <StoryInfoDialog story={fullStory} open={open} onClose={() => setOpen(false)} />
     </>

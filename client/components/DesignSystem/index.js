@@ -31,6 +31,7 @@ import AppSlider from 'Components/ui/AppSlider'
 import AppThemeSwitch from 'Components/ui/AppThemeSwitch'
 import AppTabs from 'Components/ui/AppTabs'
 import AppPagination from 'Components/ui/AppPagination'
+import AppIconButton from 'Components/ui/AppIconButton'
 import AppLemma from 'Components/ui/AppLemma'
 import AppStepper from 'Components/ui/AppStepper'
 import AppTooltip from 'Components/ui/AppTooltip'
@@ -793,6 +794,27 @@ const DesignSystem = () => {
             <AppPagination page={pageDemo} count={12} onChange={setPageDemo} />
             {/* Long range: the ellipsis coins halve the distance to each end. */}
             <AppPagination page={pageDemo} count={100} onChange={setPageDemo} />
+          </div>
+        </Section>
+
+        <Section title="Navigation buttons (AppIconButton)">
+          {/* 36x36, 24px ink icon; hover (or Tab to it) shows the menu-hover tint. */}
+          <div style={{ display: 'flex', gap: 28, alignItems: 'center', flexWrap: 'wrap' }}>
+            {[
+              { caption: 'back', props: { label: 'Back' } },
+              { caption: 'forward (flip)', props: { label: 'Forward', flip: 'horizontal' } },
+              { caption: 'info', props: { label: 'Info', icon: images.infoIcon } },
+              { caption: 'settings', props: { label: 'Settings', icon: images.settings02 } },
+              { caption: 'disabled', props: { label: 'Back', disabled: true } },
+            ].map(({ caption, props }) => (
+              <div
+                key={caption}
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}
+              >
+                <AppIconButton {...props} />
+                <span style={{ fontSize: 12, color: colors.muted }}>{caption}</span>
+              </div>
+            ))}
           </div>
         </Section>
 

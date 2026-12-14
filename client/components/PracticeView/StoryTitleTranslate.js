@@ -76,11 +76,12 @@ const StoryTitleTranslate = ({ title, size }) => {
         }}
       >
         <img
-          src={images.translate}
+          src={images.translate01}
           alt=""
+          // Two thirds of the button: 24px in the 36px one, as in AppIconButton.
           style={{
-            width: size ? `${Math.round(size * 0.55)}px` : '0.65em',
-            height: size ? `${Math.round(size * 0.55)}px` : '0.65em',
+            width: size ? `${Math.round((size * 2) / 3)}px` : '0.65em',
+            height: size ? `${Math.round((size * 2) / 3)}px` : '0.65em',
             display: 'block',
           }}
         />

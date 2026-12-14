@@ -12,8 +12,9 @@ import AppSelect from 'Components/ui/AppSelect'
 import TopicsSelect from 'Components/StoryView/TopicsSelect'
 import AppDialog from 'Components/ui/AppDialog'
 import AppTabs from 'Components/ui/AppTabs'
-import AppButton, { roundIconButtonSx } from 'Components/AppButton'
+import AppButton from 'Components/AppButton'
 import AppIcon from 'Components/ui/AppIcon'
+import AppIconButton from 'Components/ui/AppIconButton'
 import { FormattedMessage, useIntl } from 'react-intl'
 import CustomTooltip from 'Components/CustomTooltip'
 import useWindowDimensions from 'Utilities/windowDimensions'
@@ -456,6 +457,8 @@ const ReadViews = ({ match }) => {
               ? `/stories/${id}/reading_practice`
               : `/stories/${id}/practice/`
           }
+          // Lets the practice page's back button return to this preview / review route.
+          state={{ from: location.pathname }}
           className="tour-practice-story-action"
           variant="tan"
           disabled={(routeStory?.topics || []).length === 0 && ownedRouteStory}
@@ -479,16 +482,14 @@ const ReadViews = ({ match }) => {
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.75em' }}>
-          <Link
+          <AppIconButton
+            as={Link}
             to="/library"
             state={{ restoreFolder: true }}
+            icon={images.arrowLeft}
+            label={intl.formatMessage({ id: 'back-to-library' })}
             data-cy="story-preview-back"
-            aria-label={intl.formatMessage({ id: 'back-to-library' })}
-            style={{ display: 'inline-flex' }}
-          >
-            {/* The asset draws its own ring, so this is the circled arrow from the design. */}
-            <AppIcon src={images.arrowLeft} size={24} color={colors.muted} style={{ display: 'block' }} />
-          </Link>
+          />
           {practiceCta}
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.75em' }}>
@@ -496,18 +497,12 @@ const ReadViews = ({ match }) => {
           <StoryInfoButton story={routeStory} storyId={id} />
           {!routeStory?.control_story && (
             <CustomTooltip title={intl.formatMessage({ id: 'customize-story-practice-EXPLAIN' })}>
-              <AppButton
-                type="button"
-                variant="tan-outline"
-                size="sm"
-                disableRipple
-                aria-label={intl.formatMessage({ id: 'practice-settings' })}
+              <AppIconButton
+                icon={images.settings02}
+                label={intl.formatMessage({ id: 'practice-settings' })}
                 onClick={handle_cog_click}
                 data-cy="story-preview-settings"
-                sx={roundIconButtonSx}
-              >
-                <AppIcon src={images.settings02} size={24} color="currentColor" />
-              </AppButton>
+              />
             </CustomTooltip>
           )}
         </Box>

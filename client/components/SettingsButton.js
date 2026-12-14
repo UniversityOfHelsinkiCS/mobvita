@@ -2,9 +2,8 @@
 import React from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { FormattedMessage, useIntl } from 'react-intl'
-import AppButton, { roundIconButtonSx } from './AppButton'
 import AppMenu, { AppMenuItem } from './ui/AppMenu'
-import AppIcon from './ui/AppIcon'
+import AppIconButton from './ui/AppIconButton'
 import {
   images,
   learningLanguageSelector,
@@ -48,23 +47,14 @@ const SettingButton = ({
       }))
     : []
 
-  // A round 36px AppButton: the outline and the hover fill come from the `tan-outline` variant, so
-  // the icon inside is the single-tone DS gear rather than an asset that draws its own ring.
+  // The DS icon button (36px, menu-hover tint), like the story-page and assistant gears.
   const gear = (
-    <AppButton
-      type="button"
-      aria-label="Settings"
-      variant="tan-outline"
-      size="sm"
-      // MUI's touch ripple reads as a grey disc washing over a button this small and round, so the
-      // click leaves the green hover fill as its only feedback.
-      disableRipple
+    <AppIconButton
+      icon={images.settings02}
+      label={intl.formatMessage({ id: 'Settings' })}
       className={className}
-      sx={roundIconButtonSx}
       style={style}
-    >
-      <AppIcon src={images.settings02} size={24} style={{ display: 'block' }} />
-    </AppButton>
+    />
   )
 
   return (

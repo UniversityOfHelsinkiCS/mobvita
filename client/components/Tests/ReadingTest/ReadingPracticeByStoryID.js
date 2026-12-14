@@ -4,8 +4,8 @@ import { useParams } from 'react-router'
 import { FormattedMessage, useIntl } from 'react-intl'
 import Box from '@mui/material/Box'
 import AppMenu from 'Components/ui/AppMenu'
-import AppIcon from 'Components/ui/AppIcon'
-import AppButton, { roundIconButtonSx } from 'Components/AppButton'
+import AppButton from 'Components/AppButton'
+import AppIconButton from 'Components/ui/AppIconButton'
 import {
   quizActionButtonSx,
   quizActionsSx,
@@ -140,17 +140,7 @@ const AnswerLocationSettings = ({ checked, onChange }) => (
     anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
     transformOrigin={{ vertical: 'top', horizontal: 'right' }}
     trigger={
-      <AppButton
-        type="button"
-        aria-label="Settings"
-        data-cy="rp-settings-popup"
-        variant="tan-outline"
-        size="sm"
-        disableRipple
-        sx={roundIconButtonSx}
-      >
-        <AppIcon src={images.settings02} size={24} style={{ display: 'block' }} />
-      </AppButton>
+      <AppIconButton icon={images.settings02} label="Settings" data-cy="rp-settings-popup" />
     }
   >
     <div

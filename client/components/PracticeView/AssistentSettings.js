@@ -1,8 +1,7 @@
 import React, { useContext } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useIntl, FormattedMessage } from 'react-intl'
-import AppButton, { roundIconButtonSx } from 'Components/AppButton'
-import AppIcon from 'Components/ui/AppIcon'
+import AppIconButton from 'Components/ui/AppIconButton'
 import AppMenu, { AppMenuCloseContext } from 'Components/ui/AppMenu'
 import { updateDictionaryLanguage } from 'Utilities/redux/userReducer'
 import { getTranslationAction } from 'Utilities/redux/translationReducer'
@@ -79,22 +78,14 @@ const AssistentSettings = ({ className = '' }) => {
     dispatch(updateDictionaryLanguage(value))
   }
 
-  // The same round icon button as the story-page gears and the story-info "i": transparent with a
-  // 2px green ring, filling green on hover. `settings02` rather than the circled asset, which would
-  // draw a second ring inside this one.
+  // The same AppIconButton as the story-page gears and the story-info "i".
   const gear = (
-    <AppButton
-      type="button"
-      variant="tan-outline"
-      size="sm"
-      disableRipple
-      aria-label={intl.formatMessage({ id: 'Settings' })}
+    <AppIconButton
+      icon={images.settings02}
+      label={intl.formatMessage({ id: 'Settings' })}
       data-cy="ai-assistant-settings-popup"
       className={className}
-      sx={roundIconButtonSx}
-    >
-      <AppIcon src={images.settings02} size={24} color="currentColor" />
-    </AppButton>
+    />
   )
 
   return (

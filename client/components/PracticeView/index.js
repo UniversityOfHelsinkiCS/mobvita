@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { FormattedMessage, useIntl } from 'react-intl'
-import { useNavigate, useLocation, useParams } from 'react-router'
+import { useNavigate, useLocation, useParams, Link } from 'react-router'
 import { Box } from '@mui/material'
 import ThumbUpIcon from '@mui/icons-material/ThumbUp'
 import PracticeSettingsDialog, { SettingSwitch } from 'Components/PracticeSettingsDialog'
@@ -51,8 +51,7 @@ import PracticeTimer from './PracticeTimer'
 import ScrollArrow from '../ScrollArrow'
 import Spinner from 'Components/Spinner'
 import HelperSidebar from './HelperSidebar'
-import AppButton, { roundIconButtonSx } from 'Components/AppButton'
-import AppIcon from 'Components/ui/AppIcon'
+import AppIconButton from 'Components/ui/AppIconButton'
 import StoryInfoButton from 'Components/StoryInfoButton'
 import CombinedChatbot from './CombinedChatbot'
 import StoryTitleTranslate from './StoryTitleTranslate'
@@ -74,6 +73,18 @@ const PracticeView = () => {
   const { width } = useWindowDimensions()
   const snippets = useSelector(({ snippets }) => snippets)
   const { focused: story, pending } = useSelector(({ stories }) => stories)
+  // The library entry carries `percent_cov`; the single-story fetch above does not.
+  const storyListEntry = useSelector(({ stories }) =>
+    stories.data?.find(entry => String(entry._id) === String(id)),
+  )
+  // Back goes to the preview / review page practice was opened from; otherwise the library's rule
+  // (review once the story has progress, preview before).
+  const cameFrom = location.state?.from
+  const hasProgress = (storyListEntry?.percent_cov ?? story?.percent_cov) > 0
+  const backTo =
+    typeof cameFrom === 'string' && cameFrom.startsWith(`/stories/${id}/`)
+      ? cameFrom
+      : `/stories/${id}/${hasProgress ? 'review' : 'preview'}`
   const { isPaused, willPause, practiceFinished, currentAnswers } = useSelector(
     ({ practice }) => practice,
   )
@@ -266,6 +277,15 @@ const PracticeView = () => {
                 gap: '1em',
               }}
             >
+              {/* Same 60px (row gap 1em + margin) on both sides of the count + progress bar. */}
+              <AppIconButton
+                as={Link}
+                to={backTo}
+                icon={images.arrowLeft}
+                label={intl.formatMessage({ id: 'go-back' })}
+                data-cy="practice-back"
+                style={{ marginRight: 'calc(60px - 1em)' }}
+              />
               {snippetsTotalNum ? (
                 <span
                   data-cy="snippet-progress"
@@ -280,30 +300,29 @@ const PracticeView = () => {
                   {currentSnippetNum} / {snippetsTotalNum}
                 </span>
               ) : null}
-              <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ flex: 1, minWidth: 0, marginRight: 'calc(60px - 1em)' }}>
                 <ProgressBar
                   hideLabel
+                  height="10px"
                   snippetProgress={currentSnippetNum}
                   snippetsTotal={snippetsTotalNum}
                   progress={(currentSnippetNum / snippetsTotalNum).toFixed(2)}
                 />
               </div>
-              <StoryInfoButton story={story} storyId={id} />
-              {/* Always shown: it holds the pronunciation switch, which every user has. */}
-              <CustomTooltip title={intl.formatMessage({ id: 'customize-story-practice-EXPLAIN' })}>
-                <AppButton
-                  type="button"
-                  variant="tan-outline"
-                  size="sm"
-                  disableRipple
-                  aria-label={intl.formatMessage({ id: 'practice-settings' })}
-                  onClick={() => setSettingsOpen(true)}
-                  data-cy="practice-settings"
-                  sx={roundIconButtonSx}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                <StoryInfoButton story={story} storyId={id} />
+                {/* Always shown: it holds the pronunciation switch, which every user has. */}
+                <CustomTooltip
+                  title={intl.formatMessage({ id: 'customize-story-practice-EXPLAIN' })}
                 >
-                  <AppIcon src={images.settings02} size={24} color="currentColor" />
-                </AppButton>
-              </CustomTooltip>
+                  <AppIconButton
+                    icon={images.settings02}
+                    label={intl.formatMessage({ id: 'practice-settings' })}
+                    onClick={() => setSettingsOpen(true)}
+                    data-cy="practice-settings"
+                  />
+                </CustomTooltip>
+              </div>
             </div>
             {timedExercise && (
               <PracticeTimer
