@@ -29,6 +29,7 @@ import NoGroupsView from './NoGroupsView'
 import Row from './Row'
 import GroupLearningSettingsModal from './GroupLearningSettingsModal'
 import GroupFunctions from './GroupFunctions'
+import EditGroupModal from './EditGroupModal'
 import GroupKey from './GroupKey'
 import EnableTestMenu from './EnableTestMenu'
 import { images } from 'Utilities/common'
@@ -172,6 +173,7 @@ const GroupCard = ({
   } = group
 
   const [currTestDeadline, setCurrTestDeadline] = useState(testDeadline)
+  const [editOpen, setEditOpen] = useState(false)
   const showTestEnableMenu = showTestEnableMenuGroupId === id
   const showToken = showTokenGroupId === id
   const intl = useIntl()
@@ -288,6 +290,15 @@ const GroupCard = ({
                 </AppMenuItem>
                 {isTeaching && (
                   <AppMenuItem
+                    data-cy="edit-group"
+                    onClick={() => setEditOpen(true)}
+                    icon={<AppIcon src={images.edit03} size={22} />}
+                  >
+                    <FormattedMessage id="edit-group" defaultMessage="Edit group" />
+                  </AppMenuItem>
+                )}
+                {isTeaching && (
+                  <AppMenuItem
                     data-cy="delete-group"
                     onClick={() => setDeleteGroupId(id)}
                     icon={<AppIcon src={images.trash03} size={22} />}
@@ -296,6 +307,15 @@ const GroupCard = ({
                   </AppMenuItem>
                 )}
           </AppMenu>
+          {isTeaching && (
+            <EditGroupModal
+              open={editOpen}
+              setOpen={setEditOpen}
+              groupId={id}
+              groupName={groupName}
+              description={description}
+            />
+          )}
         </div>
       </Box>
 

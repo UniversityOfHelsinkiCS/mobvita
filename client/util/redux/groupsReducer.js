@@ -31,6 +31,14 @@ export const createGroup = (groupName, description, students, teachers) => {
   return callBuilder(route, prefix, 'post', payload)
 }
 
+// Renames a group and/or changes its description (POST /groups/{id} updates only the fields sent).
+export const updateGroupDetails = (groupId, groupName, description) => {
+  const route = `/groups/${groupId}`
+  const prefix = 'UPDATE_GROUP_DETAILS'
+  const payload = { group_name: groupName, description }
+  return callBuilder(route, prefix, 'post', payload)
+}
+
 export const removeFromGroup = (groupId, userId, role) => {
   const route = `/groups/${groupId}/remove/${userId}`
   const prefix = 'REMOVE_FROM_GROUP'
@@ -370,6 +378,30 @@ export default (state = { groups: [], joinPending: false, deleteSuccessful: fals
           .sort((a, b) => a.groupName.localeCompare(b.groupName)),
         pending: false,
       }
+
+    case 'UPDATE_GROUP_DETAILS_ATTEMPT':
+      return {
+        ...state,
+        pending: true,
+      }
+    case 'UPDATE_GROUP_DETAILS_FAILURE':
+      return {
+        ...state,
+        pending: false,
+      }
+    case 'UPDATE_GROUP_DETAILS_SUCCESS': {
+      // Swap in the group the server returns; without one, keep the list as it is.
+      const updated = action.response?.group
+      if (!updated) return { ...state, pending: false }
+      return {
+        ...state,
+        groups: state.groups
+          .filter(group => group.group_id !== updated.group_id)
+          .concat(updated)
+          .sort((a, b) => a.groupName.localeCompare(b.groupName)),
+        pending: false,
+      }
+    }
 
     case 'SET_GROUP_MAX_PRACTICE_PRCT_ATTEMPT':
       return {
