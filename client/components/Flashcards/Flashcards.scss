@@ -662,6 +662,21 @@ $flashcard-text-inset: 28px;
   min-width: 120px;
 }
 
+// Flashcard list card editor: own top bar (the page one is hidden in list mode). The negative margin
+// undoes .flashcard-main's side padding so the bar spans the cream card like on Add flashcard.
+.flashcard-list-edit {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 -20px;
+
+  > .flashcard-top-bar {
+    align-self: stretch;
+  }
+}
+
 // One item in a hints / translations list.
 .flashcard-template-list-item {
   padding-bottom: 0.5rem;

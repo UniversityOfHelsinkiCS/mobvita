@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import { updateFlashcard } from 'Utilities/redux/flashcardReducer'
 import Template from 'Components/Flashcards/Template'
+import { FLASHCARD_ACTIONS_SLOT_ID } from 'Components/Flashcards/Template/TemplateActions'
 
 const FlashcardListEdit = ({
   id,
@@ -49,6 +50,7 @@ const FlashcardListEdit = ({
       setHints={setHints}
       saveAction={saveAction}
       clearAction={clearAction}
+      actionsSlotId={FLASHCARD_ACTIONS_SLOT_ID}
       editing
     />
   )

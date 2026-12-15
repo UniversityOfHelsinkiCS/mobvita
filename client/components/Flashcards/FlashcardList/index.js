@@ -12,6 +12,7 @@ import Spinner from 'Components/Spinner'
 import WordNestModal from 'Components/WordNestModal'
 import FlashcardListEdit from './FlashcardListEdit'
 import FlashcardListItem from './FlashcardListItem'
+import { FLASHCARD_ACTIONS_SLOT_ID } from 'Components/Flashcards/Template/TemplateActions'
 import { colors } from 'Assets/mui_theme/designTokens'
 
 const FlashcardList = () => {
@@ -70,15 +71,26 @@ const FlashcardList = () => {
 
   if (!isSomePageLoaded && pending) return <Spinner fullHeight size={60} spinnerColor={colors.ink} />
 
+  // Card editor laid out like Add flashcard: top bar with Cancel / Save centred and the gear right.
   if (editableCard) {
     return (
-      <FlashcardListEdit
-        id={editableCard._id}
-        originalWord={editableCard.lemma}
-        originalHints={editableCard.hint}
-        originalTranslations={editableCard.glosses}
-        setEditableCard={setEditableCard}
-      />
+      <div className="flashcard-list-edit">
+        {width >= 840 && (
+          <div className="flashcard-top-bar">
+            <div className="flashcard-top-bar-menu">
+              <div className="flashcard-top-bar-actions" id={FLASHCARD_ACTIONS_SLOT_ID} />
+            </div>
+            <SettingButton style={{ position: 'static', margin: 0 }} />
+          </div>
+        )}
+        <FlashcardListEdit
+          id={editableCard._id}
+          originalWord={editableCard.lemma}
+          originalHints={editableCard.hint}
+          originalTranslations={editableCard.glosses}
+          setEditableCard={setEditableCard}
+        />
+      </div>
     )
   }
 
