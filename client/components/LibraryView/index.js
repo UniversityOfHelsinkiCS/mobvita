@@ -549,27 +549,23 @@ const StoryList = () => {
     </AppButton>
   )
 
-  // Two 50/50 rows: [action button], then [sort | search]. Add folder is a tile in the folder grid.
+  // One row above the breadcrumbs: search 1/4, sort 1/4, action button 1/2.
   const renderLibraryControls = ({ sortValue, options, search, actionButton }) => (
-    <>
-      <div className="library-sort-add-row">
-        <div className="library-sort-action">{actionButton}</div>
+    <div className="library-sort-add-row">
+      <div className="library-sort-search">{search}</div>
+      <div className="library-sort-select">
+        <AppSelect
+          className="library-menu"
+          borderRadius="30px"
+          variant="contrast-outline"
+          value={sortValue}
+          onChange={handleSortChange}
+          options={buildSortOptions(options)}
+          minWidth={0}
+        />
       </div>
-      <div className="library-sort-add-row">
-        <div className="library-sort-select">
-          <AppSelect
-            className="library-menu"
-            borderRadius="30px"
-            variant="contrast-outline"
-            value={sortValue}
-            onChange={handleSortChange}
-            options={buildSortOptions(options)}
-            minWidth={0}
-          />
-        </div>
-        <div className="library-sort-search">{search}</div>
-      </div>
-    </>
+      <div className="library-sort-action">{actionButton}</div>
+    </div>
   )
 
   // Controls for "My Essays", styled like the story controls (Write essay instead of Add story).
@@ -1095,11 +1091,8 @@ const StoryList = () => {
     </Box>
   )
 
-  // The folder section (breadcrumbs + the folder pills) sits at the TOP of the library card, above the
-  // search/sort row. The stories that live in the current folder render separately, BELOW that row (see
-  // renderStoriesGrid), per the 2026 library layout.
-  // `renderControls()` fills the slot under the header; the Add folder tile closes the folder grid,
-  // so on the Group tab the selector shares the header 50/50 with the breadcrumbs.
+  // Top of the library card: search/sort/add row, breadcrumbs + group selector, folder tiles.
+  // Stories in the current folder render separately below (renderStoriesGrid).
   const renderFolderSection = renderControls => {
     const foldersInCurrentPath = getFoldersForPath(
       libraryFilteredStories,
@@ -1133,11 +1126,11 @@ const StoryList = () => {
 
     return (
       <>
+        {renderControls()}
         <Box className={`library-folder-header${groupTab ? ' library-folder-header--group' : ''}`}>
           {renderLibraryPathBreadcrumbs()}
           {renderGroupDropdown()}
         </Box>
-        {renderControls()}
         {(libraryPathParts.length > 0 || foldersInCurrentPath.length > 0 || addFolderButton) && (
           <Box data-cy="library-folders" className="library-folder-grid">
             {libraryPathParts.length > 0 && (
@@ -1310,7 +1303,7 @@ const StoryList = () => {
     })
   }
 
-  // Breadcrumbs + essay folder pills at the top of the essay card; the Add folder tile comes last.
+  // Top of the essay card: search/sort/write row, breadcrumbs, then folder tiles (Add folder last).
   const renderEssayFolderSection = renderControls => {
     const sortedEssays = getSortedEssaysInView()
     const foldersInCurrentPath = getFoldersForPath(
@@ -1329,8 +1322,8 @@ const StoryList = () => {
 
     return (
       <>
-        <Box className="library-folder-header">{renderEssayPathBreadcrumbs()}</Box>
         {renderControls()}
+        <Box className="library-folder-header">{renderEssayPathBreadcrumbs()}</Box>
         <Box data-cy="essay-folders" className="library-folder-grid">
           {libraryPathParts.length > 0 && (
             <FolderCard

@@ -188,7 +188,7 @@ const AppSelect = ({
 
   const triggerEl = trigger || (
     <Trigger type="button" variant={variant} disabled={disabled} style={{ minWidth }}>
-      <span>{selected ? selected.label : placeholder}</span>
+      <span className="app-select-label">{selected ? selected.label : placeholder}</span>
       <KeyboardArrowDownIcon className="app-select-chevron" />
     </Trigger>
   )

@@ -299,12 +299,24 @@ $menu-hover: $color-menu-hover;
   gap: 20px;  
 }
 
-// Every cell in the control rows is a 50% column; a lone action stays half-width, left-aligned.
+// Search 1/4, sort 1/4, action 1/2: grow ratios split the width left after the gaps.
 .library-sort-select,
-.library-sort-search,
-.library-sort-action {
-  flex: 0 0 calc(50% - 10px);
+.library-sort-search {
+  flex: 1 1 0;
   min-width: 0;
+}
+
+.library-sort-action {
+  flex: 2 1 0;
+  min-width: 0;
+}
+
+// The 1/4-width sort pill keeps its label on one line, cut with an ellipsis when it doesn't fit.
+.library-sort-select .app-select-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 // Library mobile mode: the label is dropped (kept as aria-label), so centre the lone icon.
