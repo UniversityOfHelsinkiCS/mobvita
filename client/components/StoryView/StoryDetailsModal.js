@@ -38,9 +38,12 @@ const EditFieldButton = ({ labelId, dataCy, onClick }) => {
   )
 }
 
-// A full-width green "pill" action row: left-aligned icon + label, optionally wrapped in a router
-// Link and/or a permanent tooltip (shown when the action is disabled to explain why).
+// Full-width green action pill (icon + label) in a Link and/or explaining tooltip; disabled
+// ones drop the fill and grey both label and icon.
 const ActionPill = ({ to, onClick, icon, labelId, disabled, variant = 'tan', className, dataCy, tooltipId }) => {
+  // AppIcon paints ink by default; currentColor lets it grey out with the label.
+  const pillIcon =
+    icon?.type === AppIcon ? React.cloneElement(icon, { color: 'currentColor' }) : icon
   const button = (
     <AppButton
       variant={variant}
@@ -56,9 +59,10 @@ const ActionPill = ({ to, onClick, icon, labelId, disabled, variant = 'tan', cla
         py: '0.55em',
         whiteSpace: 'nowrap',
         '& > svg': { flexShrink: 0 },
+        '&.Mui-disabled': { backgroundColor: 'transparent' },
       }}
     >
-      {icon}
+      {pillIcon}
       <FormattedMessage id={labelId} />
     </AppButton>
   )
@@ -187,7 +191,8 @@ const StoryDetailsModal = ({
         '&:hover': { backgroundColor: colors.alertHover },
       }}
     >
-      <AppIcon src={images.trash03} size={24} color={colors.surface} />
+      {/* currentColor: white on the alert fill, grey with the label when disabled. */}
+      <AppIcon src={images.trash03} size={24} color="currentColor" />
       <FormattedMessage id={inGroupLibrary ? 'Remove' : 'Delete'} />
     </AppButton>
   )
