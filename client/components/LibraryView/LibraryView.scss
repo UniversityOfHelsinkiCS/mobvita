@@ -209,6 +209,14 @@ $menu-hover: $color-menu-hover;
   }
 }
 
+// Add-folder tile: a real <button> wearing the folder card, so drop the browser's button chrome.
+.library-folder-card-add {
+  width: 100%;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
 // A tapped leaf folder stays green even while hovered (must win over the :hover tan above).
 .library-folder-card-selected,
 .library-folder-card-selected:hover {
