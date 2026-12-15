@@ -605,6 +605,17 @@ $flashcard-text-inset: 28px;
   font-size: 20px;
 }
 
+// Card editor: the word sits on the translations title's line in the next card. Same margins and a
+// fixed line height for both, since the word's font (--font-language) has a different natural one.
+.flashcard-template-card .flashcard-form-title,
+.flashcard-template-card .flashcard-word {
+  line-height: 32px;
+}
+
+.flashcard-template-card .flashcard-word {
+  margin: 1rem 0 0.5rem 0;
+}
+
 // Scrollable list of already-added hints / translations, above the input.
 .flashcard-form-list {
   overflow: auto;
