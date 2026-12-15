@@ -328,10 +328,20 @@ const walkthroughs = (role, isTeacher) =>
       expectFullTour(libraryOrder[key], libraryTargets)
     })
 
-    it('progress tour shows every step on its target', function () {
-      startTour('/profile/progress', ready.progress)
-      expectFullTour(progressOrder[key], progressTargets)
-    })
+    // Progress is student-only: a high-access teacher in teacher view is sent to Account instead.
+    if (isTeacher) {
+      it('progress page redirects to account in teacher view', function () {
+        cy.loginExisting()
+        cy.visit('http://localhost:8000/profile/progress')
+        cy.location('pathname', { timeout: 30000 }).should('equal', '/profile/account')
+        cy.get(progressTargets.welcomeDesktop).should('not.exist')
+      })
+    } else {
+      it('progress tour shows every step on its target', function () {
+        startTour('/profile/progress', ready.progress)
+        expectFullTour(progressOrder[key], progressTargets)
+      })
+    }
 
     it('practice tour shows every step on its target', function () {
       startTour(`/stories/${stories[0].id}/preview`, ready.practice)
