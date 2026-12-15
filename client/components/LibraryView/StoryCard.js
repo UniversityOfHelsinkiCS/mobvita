@@ -244,9 +244,12 @@ const StoryCard = ({
     <Card
       key={story._id}
       data-cy={`library-story-card-${story._id}`}
+      // `--touched`: practised (it shows a progress bar), so it gets the thick green border.
       className={`library-item-card ${
-        isControlledStory ? 'card-controlled-story' : ''
-      } ${isDragging ? 'library-story-card-dragging' : ''} tour-library-story`}
+        story?.percent_cov > 0 ? 'library-item-card--touched' : ''
+      } ${isControlledStory ? 'card-controlled-story' : ''} ${
+        isDragging ? 'library-story-card-dragging' : ''
+      } tour-library-story`}
       elevation={0}
       draggable={draggable}
       onDragEnd={onDragEnd}
