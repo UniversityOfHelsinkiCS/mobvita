@@ -171,6 +171,12 @@ const multilineSx = (sizeKey, shape) => ({
 const resolveVariant = variant =>
   VARIANT_STYLES[variant] ? variant : ALIASES[variant] || 'tan'
 
+// Hover keeps the variant's text colour, so `as={Link}` buttons don't take the global link blue.
+const withHoverColor = variantSx => ({
+  ...variantSx,
+  '&:hover': { color: variantSx.color, ...variantSx['&:hover'] },
+})
+
 const StyledButton = styled(Button)({
   textTransform: 'none',
   borderRadius: shape.buttonRadius,
@@ -191,7 +197,7 @@ const AppButton = forwardRef(
     { variant = 'primary', size, block = false, multiline = false, as, sx, children, ...rest },
     ref,
   ) => {
-    const variantSx = VARIANT_STYLES[resolveVariant(variant)]
+    const variantSx = withHoverColor(VARIANT_STYLES[resolveVariant(variant)])
     const sizeKey = SIZE_KEYS[size] || 'medium'
     const sizeSx = multiline
       ? { ...SIZE_STYLES[sizeKey], ...multilineSx(sizeKey, multiline) }
