@@ -44,6 +44,7 @@ const GroupLearningSettingsModal = ({ open, setOpen, groupId }) => {
       title={dialogTitle}
       data-cy="group-learning-settings-modal"
       closeDataCy="group-learning-settings-modal-close"
+      titleSx={{ pr: 8}}
     >
       <div style={{ marginTop: '0.5em' }} data-cy="group-learning-settings-cefr-slider">
         <CERFLevelSlider
