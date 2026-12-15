@@ -2904,19 +2904,9 @@ label.file-upload-btn {
   &.single-line {
     align-items: center;
 
-    .group-analytics-back {
-      margin-top: 0;
-    }
-
     .group-analytics-heading {
       flex: 0 1 auto;
     }
-  }
-
-  .group-analytics-back {
-    display: inline-flex;
-    flex: 0 0 auto;
-    margin-top: 4px;
   }
 
   .group-analytics-heading {
@@ -2940,7 +2930,8 @@ label.file-upload-btn {
     flex-wrap: wrap;
 
     .group-analytics-heading {
-      flex-basis: calc(100% - 34px);
+      // Room for the 36px back button plus the 12px gap.
+      flex-basis: calc(100% - 48px);
     }
 
   }

@@ -19,17 +19,21 @@ import GeneralChatbot from 'Components/ChatBot/GeneralChatbot'
 import HelperSidebar from 'Components/PracticeView/HelperSidebar'
 import { ACCESS, useHasAccess } from 'Utilities/common'
 
+// Profile page: tab bar plus the active tab; teacher view hides the student-only tabs.
 export default function Profile({ location }) {
   const dispatch = useDispatch()
-  const canUseAssistant = useHasAccess(ACCESS.HIGH)
+  const hasHighAccess = useHasAccess(ACCESS.HIGH)
+  const canUseAssistant = hasHighAccess
   const navigate = useNavigate()
   const { teacherView } = useSelector(({ user }) => user.data)
+  // Teachers who can't switch to student view keep the student-only tabs.
+  const hideStudentTabs = Boolean(teacherView && hasHighAccess)
   const isSidebarOpen = useSelector(state => state.helperSidebar?.isOpen ?? false)
 
   const path = location.pathname
 
-  // All profile tabs; teachers see the same tabs as students.
-  const tabDefs = [
+  // Profile tabs; Main and Progress are student-only, so teacher view drops them.
+  const allTabDefs = [
     {
       value: 'main',
       label: <FormattedMessage id="Profile" />,
@@ -66,6 +70,10 @@ export default function Profile({ location }) {
       render: () => <Settings teacherView={teacherView} />,
     },
   ]
+  const studentOnlyTabs = ['main', 'progress']
+  const tabDefs = hideStudentTabs
+    ? allTabDefs.filter(tab => !studentOnlyTabs.includes(tab.value))
+    : allTabDefs
   // Which tab the current route maps to.
   let activeValue = 'progress'
   if (path.includes('/profile/main')) activeValue = 'main'
@@ -79,6 +87,15 @@ export default function Profile({ location }) {
     if (path.includes('/profile/progress/flashcards')) dispatch({ type: 'SET_VOCABULARY_CHART' })
     else if (path.includes('/profile/progress/grammar')) dispatch({ type: 'SET_GRAMMAR_CHART' })
   }, [path, dispatch])
+
+  const tabHiddenInTeacherView = hideStudentTabs && studentOnlyTabs.includes(activeValue)
+
+  // A student-only tab opened in teacher view (link, or switching mode) goes to Account.
+  useEffect(() => {
+    if (tabHiddenInTeacherView) navigate('/profile/account', { replace: true })
+  }, [tabHiddenInTeacherView, navigate])
+
+  if (tabHiddenInTeacherView) return null
 
   const activeTab = tabDefs.find(tab => tab.value === activeValue) || tabDefs[0]
 

@@ -12,7 +12,7 @@ import AddIcon from '@mui/icons-material/Add'
 import CloseIcon from '@mui/icons-material/Close'
 import AppButton from 'Components/AppButton'
 import AppTable from 'Components/ui/AppTable'
-import AppIcon from 'Components/ui/AppIcon'
+import AppIconButton from 'Components/ui/AppIconButton'
 import { colors } from 'Assets/mui_theme/designTokens'
 import Spinner from 'Components/Spinner'
 import NoGroupsView from './NoGroupsView'
@@ -23,7 +23,6 @@ import GroupKey from './GroupKey'
 import EnableTestMenu from './EnableTestMenu'
 import { Link } from 'react-router'
 import { FormattedMessage, useIntl } from 'react-intl'
-import { images } from 'Utilities/common'
 
 const ADD_GREEN = '#2E9E6E'
 
@@ -93,13 +92,14 @@ const GroupPeople = ({ role }) => {
         <PeopleAddResultModal lastAddInfo={lastAddInfo} />
 
         <div style={{ marginBottom: '.75em', display: 'flex', flexDirection: 'row', gap: '.5em' }}>
-          <Link
-            className="group-analytics-back"
+          {/* Shared 36px back button; the negative margin centres it on the 22px title line. */}
+          <AppIconButton
+            as={Link}
             to={`/groups/${groupRole}`}
-            aria-label={intl.formatMessage({ id: 'groups', defaultMessage: 'Back to groups' })}
-          >
-            <AppIcon src={images.arrowLeft} size={22} color={colors.muted} />
-          </Link>
+            label={intl.formatMessage({ id: 'go-back' })}
+            data-cy="group-people-back"
+            style={{ marginTop: -2 }}
+          />
           <div className="header-2">{currentGroup.groupName}</div>
           <p style={{ paddingLeft: '0.2rem', fontStyle: 'italic' }}>{currentGroup?.description}</p>
         </div>

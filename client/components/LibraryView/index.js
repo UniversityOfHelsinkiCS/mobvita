@@ -594,6 +594,7 @@ const StoryList = () => {
     return <Spinner fullHeight size={60} spinnerColor={colors.ink} textColor={colors.ink} text={intl.formatMessage({ id: 'loading' })} />
   }
 
+  // Whether the story belongs to a selected library; hidden group stories only in teacher view.
   const storyIsInActiveLibrary = story => {
     if (story.public) {
       return librariesToShow.includes('Public')
@@ -611,7 +612,7 @@ const StoryList = () => {
 
     if (story.groups) {
       const group = story.groups.find(g => g.group_id == savedGroupSelection)
-      if (group && (group.hidden === undefined || !group.hidden || currentGroup?.is_teaching)) {
+      if (group && (!group.hidden || (currentGroup?.is_teaching && user.teacherView))) {
         showLibraries.push('Group')
       }
     }

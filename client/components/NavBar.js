@@ -177,7 +177,8 @@ export default function NavBar() {
 
   const showStoryElo = location.pathname.includes('practice')
   const showFlashcardElo = hiddenFeatures && location.pathname.includes('flashcards')
-  const showTeacherViewSwitch = !location.pathname.includes('groups/teacher') // && !location.pathname.includes('profile')
+  // Teacher-only group sub-pages have no student counterpart, so the switch stays hidden there.
+  const showTeacherViewSwitch = !/^\/groups\/teacher\/.+/.test(location.pathname)
   const hasChosenLearningLanguage = user?.user?.last_used_language !== null
 
   const practiceHistory = useSelector(state => state.practiceHistory)
@@ -304,8 +305,12 @@ export default function NavBar() {
     dispatch(getPracticeHistory(start_query_date, date_now))
   }, [])
 
+  // Flips teacher/student view; on a Groups page also moves to the other role's groups list.
   const handleStudentViewSwitch = () => {
     dispatch(teacherSwitchView())
+    if (location.pathname.startsWith('/groups/')) {
+      navigate(teacherView ? '/groups/student' : '/groups/teacher')
+    }
     if (teacherView) {
       dispatch({ type: 'SET_STUDENT_HOME_TOUR_STEPS' })
     } else {
@@ -550,7 +555,7 @@ export default function NavBar() {
           </NavGroup>
           {/******************************* USER OPTIONS *******************************/}
           <NavGroup>
-            {canSwitchTeacherView && (
+            {canSwitchTeacherView && showTeacherViewSwitch && (
               <Box
                 sx={{
                   display: 'inline-flex',
@@ -641,7 +646,11 @@ export default function NavBar() {
             >
               <AppMenuItem
                 icon={<AppIcon src={images.user01} size={22} />}
-                onClick={() => goFromMenu('/profile/main')}
+                onClick={() =>
+                  goFromMenu(
+                    teacherView && canSwitchTeacherView ? '/profile/account' : '/profile/main',
+                  )
+                }
               >
                 <FormattedMessage id="your-profile" defaultMessage="Your Profile" />
               </AppMenuItem>

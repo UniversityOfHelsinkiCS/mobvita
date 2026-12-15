@@ -51,6 +51,8 @@ export default function Sidebar() {
   })
   // A teacher can toggle into the student view, so the menu follows the view, not the role.
   const inTeacherView = isTeacher && user?.teacherView
+  // Profile/Progress are hidden only for teachers who can switch to student view to see them.
+  const hidesStudentProfile = inTeacherView && canAccessLessons
 
   const [practiceModalOpen, setPracticeModalOpen] = useState(false)
   const [contactUsOpen, setContactUsOpen] = useState(false)
@@ -75,8 +77,9 @@ export default function Sidebar() {
     reloadIfNewDeploy()
   }
 
+  // Starts the tour for the current page; teacher view on profile gets the general tour.
   const handleTourStart = () => {
-    if (location.pathname.includes('profile')) {
+    if (location.pathname.includes('profile') && !hidesStudentProfile) {
       if (!location.pathname.includes('progress')) navigate('/profile/progress')
       if (user.user.email === 'anonymous_email') dispatch(startAnonymousProgressTour())
       else dispatch(startProgressTour())
@@ -171,7 +174,7 @@ export default function Sidebar() {
 
           {inTeacherView ? (
             <>
-              {/* Teacher view: Groups - Add new stories - Library - Lessons - Progress */}
+              {/* Teacher view: Groups - Add new stories - Library - Lessons */}
               <MenuRow
                 icon={<AppIcon src={images.users01} size={22} />}
                 selected={isActive('/groups')}
@@ -278,7 +281,7 @@ export default function Sidebar() {
             </>
           )}
 
-          {/* Quick test is student-only; Progress closes both menus. */}
+          {/* Quick test is student-only; Progress too, for teachers who can switch views. */}
           {!inTeacherView && hasAdaptiveTests && (
             <MenuRow
               icon={<AppIcon src={images.trophy01} size={22} />}
@@ -288,13 +291,15 @@ export default function Sidebar() {
               <FormattedMessage id="adaptive-test" />
             </MenuRow>
           )}
-          <MenuRow
-            icon={<AppIcon src={images.rocket} size={22} />}
-            selected={isActive('/profile/progress')}
-            onClick={() => go('/profile/progress')}
-          >
-            <FormattedMessage id="Progress" defaultMessage="Progress" />
-          </MenuRow>
+          {!hidesStudentProfile && (
+            <MenuRow
+              icon={<AppIcon src={images.rocket} size={22} />}
+              selected={isActive('/profile/progress')}
+              onClick={() => go('/profile/progress')}
+            >
+              <FormattedMessage id="Progress" defaultMessage="Progress" />
+            </MenuRow>
+          )}
           {hiddenFeatures && (
             <>
               <MenuRow

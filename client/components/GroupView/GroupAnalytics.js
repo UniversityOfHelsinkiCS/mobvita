@@ -4,6 +4,7 @@ import { Box } from '@mui/material'
 import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined'
 import AppButton from 'Components/AppButton'
 import AppIcon from 'Components/ui/AppIcon'
+import AppIconButton from 'Components/ui/AppIconButton'
 import AppSelect from 'Components/ui/AppSelect'
 import AppTabs from 'Components/ui/AppTabs'
 import FormattedHTMLMessage from 'Components/FormattedHTMLMessage'
@@ -263,18 +264,14 @@ const GroupAnalytics = ({ role }) => {
         }}
       >
         <div className="group-analytics-top">
-          <Link
-            className="group-analytics-back"
+          {/* Shared 36px back button; the negative margin centres it on the 22px title line. */}
+          <AppIconButton
+            as={Link}
             to={`/groups/${groupRole}`}
-            aria-label={intl.formatMessage({ id: 'groups', defaultMessage: 'Back to groups' })}
-          >
-            <AppIcon
-              src={images.arrowLeft}
-              size={20}
-              color={colors.muted}
-              style={{ display: 'block' }}
-            />
-          </Link>
+            label={intl.formatMessage({ id: 'go-back' })}
+            data-cy="group-analytics-back"
+            style={{ marginTop: -2 }}
+          />
           <div className="group-analytics-heading">
             <div className="header-2">{currentGroup.groupName}</div>
             {currentGroup?.description && <div>{currentGroup.description}</div>}

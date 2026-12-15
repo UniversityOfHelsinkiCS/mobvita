@@ -13,12 +13,12 @@ import {
   updateTempExerciseTopics,
 } from 'Utilities/redux/groupsReducer'
 
-import { images, learningLanguageSelector } from 'Utilities/common'
+import { learningLanguageSelector } from 'Utilities/common'
 import Spinner from 'Components/Spinner'
 import AppSelect from 'Components/ui/AppSelect'
 import AppSwitch from 'Components/ui/AppSwitch'
 import AppRadio from 'Components/ui/AppRadio'
-import AppIcon from 'Components/ui/AppIcon'
+import AppIconButton from 'Components/ui/AppIconButton'
 import { colors } from 'Assets/mui_theme/designTokens'
 
 import TotalTestQuestions from 'Components/Concepts/TotalTestQuestions'
@@ -98,18 +98,12 @@ const GroupSetting = () => {
       >
         {/* Same header as the group analytics page: back arrow, title, action on the right. */}
         <div className="group-analytics-top single-line">
-          <Link
-            className="group-analytics-back"
+          <AppIconButton
+            as={Link}
             to="/groups/teacher"
-            aria-label={intl.formatMessage({ id: 'groups', defaultMessage: 'Back to groups' })}
-          >
-            <AppIcon
-              src={images.arrowLeft}
-              size={20}
-              color={colors.muted}
-              style={{ display: 'block' }}
-            />
-          </Link>
+            label={intl.formatMessage({ id: 'go-back' })}
+            data-cy="group-setting-back"
+          />
           <div className="group-analytics-heading">
             <div className="header-2">
               <FormattedMessage id="group-learning-settings-for" />
