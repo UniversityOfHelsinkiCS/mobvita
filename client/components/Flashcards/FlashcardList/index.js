@@ -99,6 +99,7 @@ const FlashcardList = () => {
       page={activePage}
       count={numberOfPages || 1}
       onChange={page => handlePageChange(null, page)}
+      showSteps={false}
     />
   )
 
