@@ -10,7 +10,6 @@ import AppSwitch from 'Components/ui/AppSwitch'
 import { styled } from '@mui/material/styles'
 import CustomTooltip from 'Components/CustomTooltip'
 import AppTooltip from 'Components/ui/AppTooltip'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
 import CircleIcon from '@mui/icons-material/Circle'
 import { Link, useNavigate, useLocation } from 'react-router'
 import {
@@ -461,7 +460,7 @@ export default function NavBar() {
                 </Box>
               </Link>
               {user?.user?.last_used_language && (
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center' }}>
                   <CustomTooltip
                     placement="bottom-end"
                     title={intl.formatMessage({
@@ -474,34 +473,18 @@ export default function NavBar() {
                       data-cy="navbar-learning-language"
                       className="tour-home-learning-language"
                       onClick={() => setLangDialogOpen(true)}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '8px',
-                        color: colors.ink,
-                        fontWeight: 600,
-                        fontSize: '18px',
-                        cursor: 'pointer',
-                        whiteSpace: 'nowrap',
-                      }}
+                      style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
                     >
+                      {/* Flag only; the language name stays as its alt text for screen readers. */}
                       <img
                         src={getLearningLanguageFlag()}
-                        alt=""
+                        alt={intl.formatMessage({
+                          id: localizedLanguageId(user?.user?.last_used_language),
+                        })}
                         className="navbar-flag"
                       />
-                      <span className="navbar-language-name">
-                        <FormattedMessage id={localizedLanguageId(user?.user?.last_used_language)} />
-                      </span>
                     </span>
                   </CustomTooltip>
-                  {!tinyWindow && (
-                    <MoreVertIcon
-                      data-cy="language-options"
-                      onClick={() => setLangDialogOpen(true)}
-                      style={{ color: colors.ink, cursor: 'pointer', fontSize: 22 }}
-                    />
-                  )}
                 </div>
               )}
             </div>

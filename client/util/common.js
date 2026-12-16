@@ -93,6 +93,7 @@ import dotpoints01 from 'Assets/images/dotpoints-01.svg'
 import playCircle from 'Assets/images/play-circle.svg'
 import arrowLeft from 'Assets/images/arrow-left.svg'
 import arrowRight from 'Assets/images/arrow-right.svg'
+import arrowNarrowRight from 'Assets/images/arrow-narrow-right.svg'
 import checkCircle from 'Assets/images/check-circle.svg'
 import screwdriverAndWrench from 'Assets/images/screwdriver-and-wrench.svg'
 import note from 'Assets/images/note.svg'
@@ -287,6 +288,7 @@ export const images = {
   playCircle,
   arrowLeft,
   arrowRight,
+  arrowNarrowRight,
   checkCircle,
   checkIcon,
   screwdriverAndWrench,
