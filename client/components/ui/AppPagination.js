@@ -75,7 +75,7 @@ const GAP_AFTER = 'gap-after'
 // A window of five consecutive pages, pinned between the first and the last: 1 2 3 4 5 … 20 at the
 // start, 1 … 6 7 8 9 10 … 20 in the middle, 1 … 16 17 18 19 20 at the end. A gap is tagged with the
 // side of the current page it sits on, so its coin knows which way to jump.
-const WINDOW = 5
+const WINDOW = 3
 
 const buildRange = (page, count) => {
   if (count <= 7) return Array.from({ length: count }, (_, i) => i + 1)
