@@ -630,3 +630,13 @@ $menu-hover: $color-menu-hover;
   overflow: hidden;
   overflow-wrap: anywhere;
 }
+
+// Story actions dialog: one line with an ellipsis (AppTruncatedText adds the full-title tooltip).
+.library-dialog-title--one-line {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}

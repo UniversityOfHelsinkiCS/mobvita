@@ -11,7 +11,7 @@ import AppDialog from 'Components/ui/AppDialog'
 import AppIcon from 'Components/ui/AppIcon'
 import AppTruncatedText from 'Components/ui/AppTruncatedText'
 import CustomTooltip from 'Components/CustomTooltip'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { FormattedMessage, useIntl } from 'react-intl'
 import { ACCESS, images, useHasAccess, useIsAnonymous, useIsDeveloper } from 'Utilities/common'
 import { getStoryLoadingProgress } from 'Utilities/redux/storiesReducer'
@@ -21,7 +21,7 @@ import EditStoryFieldDialog from './EditStoryFieldDialog'
 
 const EMPTY_LOADING_PROGRESS = {}
 
-// Small edit03 icon button shown right of the dialog's title and description.
+// Small edit03 icon button shown right of the dialog's title.
 const EditFieldButton = ({ labelId, dataCy, onClick }) => {
   const intl = useIntl()
   return (
@@ -105,15 +105,9 @@ const StoryDetailsModal = ({
 }) => {
   const dispatch = useDispatch()
   const [isModalOpen, setIsModalOpen] = useState(false)
-  // Inline edit dialog: which field ('title' | 'description') and whether it's open. Kept apart so
-  // the field doesn't flip back mid close-animation.
-  const [editField, setEditField] = useState('title')
-  const [editOpen, setEditOpen] = useState(false)
-  // Opens the inline edit dialog for one story field.
-  const openEdit = field => {
-    setEditField(field)
-    setEditOpen(true)
-  }
+  const navigate = useNavigate()
+  // Rename dialog, only for flashcards-only stories (they have no full story editor).
+  const [renameOpen, setRenameOpen] = useState(false)
   const isAnonymous = useIsAnonymous()
   const { copyStories, copying } = useCopyStories()
   const isOwner = story.user === user?.oid
@@ -125,6 +119,13 @@ const StoryDetailsModal = ({
   const mayEdit = (isOwner || (inGroupLibrary && Boolean(currentGroup?.is_teaching))) && !repoLocked
   const canEdit = mayEdit && !isFlashcardOnly
   const canRename = mayEdit && (isDeveloper || !story.in_repo)
+  // The title's edit icon: the full story editor, or the rename dialog for a flashcards pack.
+  const showTitleEdit = canEdit || (isFlashcardOnly && canRename)
+  // Opens the full editor (title, description, text); packs only get the rename dialog.
+  const handleTitleEdit = () => {
+    if (canEdit) navigate(`/stories/${story._id}/edit`)
+    else setRenameOpen(true)
+  }
   const canToggleVisibility = inGroupLibrary && isTeacher && !repoLocked
   const canCopy = !isOwner && !isAnonymous && !isFlashcardOnly
   const storyLoadingProgress = useSelector(
@@ -202,8 +203,7 @@ const StoryDetailsModal = ({
     isTeacher && savedLibrarySelection === 'private' && canAuthorExercises && !isFlashcardOnly
   const showManagementPills =
     showCreateControlStory || showReadingComprehension || showCancelControlStoryButton
-  const showManageRow =
-    showShareButton || canEdit || canCopy || canToggleVisibility || showDeleteButton
+  const showManageRow = showShareButton || canCopy || canToggleVisibility || showDeleteButton
 
   return (
     <>
@@ -214,50 +214,42 @@ const StoryDetailsModal = ({
         maxWidth="xs"
         title={
           <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <span className="library-dialog-title" style={{ minWidth: 0 }}>
+            {/* One line with "…"; the full title shows on hover only when it is cut. */}
+            <AppTruncatedText
+              className="library-dialog-title library-dialog-title--one-line"
+              placement="bottom-start"
+              maxWidth={480}
+              data-cy="story-actions-title"
+            >
               {title}
-            </span>
-            {canRename && (
+            </AppTruncatedText>
+            {showTitleEdit && (
               <EditFieldButton
-                labelId="rename-story"
+                labelId={canEdit ? 'edit-story' : 'rename-story'}
                 dataCy="story-edit-title"
-                onClick={() => openEdit('title')}
+                onClick={handleTitleEdit}
               />
             )}
           </Box>
         }
         // Same muted one-line description as StoryInfoDialog; hover shows it in full when cut.
         subtitle={
-          (description || canRename) && (
+          description && (
             <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              {description ? (
-                <AppTruncatedText
-                  data-cy="story-actions-description"
-                  placement="bottom-start"
-                  maxWidth={480}
-                  style={{
-                    flex: '0 1 auto',
-                    minWidth: 0,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {description}
-                </AppTruncatedText>
-              ) : (
-                // No description yet: a faded placeholder so the edit button has a label.
-                <span style={{ fontStyle: 'italic', opacity: 0.7 }}>
-                  <FormattedMessage id="generate-story-description" />
-                </span>
-              )}
-              {canRename && (
-                <EditFieldButton
-                  labelId="Description"
-                  dataCy="story-edit-description"
-                  onClick={() => openEdit('description')}
-                />
-              )}
+              <AppTruncatedText
+                data-cy="story-actions-description"
+                placement="bottom-start"
+                maxWidth={480}
+                style={{
+                  flex: '0 1 auto',
+                  minWidth: 0,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {description}
+              </AppTruncatedText>
             </Box>
           )
         }
@@ -386,7 +378,7 @@ const StoryDetailsModal = ({
             </Box>
           )}
 
-          {/* Group 3 — Manage row: Share / Edit / Delete */}
+          {/* Group 3 — Manage row: Share / Copy / Hide / Delete (edit is the title's icon) */}
           {showManageRow && (
             <Box
               sx={{
@@ -428,14 +420,6 @@ const StoryDetailsModal = ({
                   <FormattedMessage id={copying ? 'copying-stories' : 'copy-to-my-library'} />
                 </AppButton>
               )}
-              {canEdit && (
-                <Link to={`/stories/${story._id}/edit`}>
-                  <AppButton variant="contrast-outline" sx={{ gap: '0.5em', whiteSpace: 'nowrap' }}>
-                    <AppIcon src={images.iconEdit} size={24} />
-                    <FormattedMessage id="edit-story" />
-                  </AppButton>
-                </Link>
-              )}
               {canToggleVisibility && (
                 <AppButton
                   variant="contrast-outline"
@@ -458,13 +442,12 @@ const StoryDetailsModal = ({
           )}
         </Box>
       </AppDialog>
-      {canRename && (
+      {isFlashcardOnly && canRename && (
         <EditStoryFieldDialog
           story={story}
-          field={editField}
-          initialValue={editField === 'description' ? description || '' : undefined}
-          open={editOpen}
-          onClose={() => setEditOpen(false)}
+          field="title"
+          open={renameOpen}
+          onClose={() => setRenameOpen(false)}
         />
       )}
     </>

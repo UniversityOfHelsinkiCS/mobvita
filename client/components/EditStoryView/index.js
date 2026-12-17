@@ -3,7 +3,11 @@ import React, { useState, useEffect } from 'react'
 import { FormattedMessage, useIntl } from 'react-intl'
 import { useDispatch, useSelector, shallowEqual } from 'react-redux'
 import { useNavigate } from 'react-router'
-import { getStoryAction } from 'Utilities/redux/storiesReducer'
+import {
+  getStoryAction,
+  renameStory,
+  updateStoryDescription,
+} from 'Utilities/redux/storiesReducer'
 import { editStory, setCustomUpload } from 'Utilities/redux/uploadProgressReducer'
 import { setNotification } from 'Utilities/redux/notificationReducer'
 import useWindowDimensions from 'Utilities/windowDimensions'
@@ -40,6 +44,7 @@ const EditStoryView = ({ match }) => {
   const [initTitle, setInitTitle] = useState('')
   const [initContent, setInitContent] = useState('')
   const [modified, setModified] = useState(false)
+  const [detailsSaving, setDetailsSaving] = useState(false)
   const bigScreen = width > 700
   const isDeveloper = useIsDeveloper()
   // The library list carries `in_repo`; the focused story may not, so check both.
@@ -80,6 +85,31 @@ const EditStoryView = ({ match }) => {
     }
   }
 
+  // Title / description only: POST /stories/{id}, no re-processing; then the story preview.
+  const saveDetails = async () => {
+    const requests = []
+    if (title.trim() !== initTitle) requests.push(dispatch(renameStory(id, title.trim())))
+    if (description.trim() !== initDescription.trim()) {
+      requests.push(dispatch(updateStoryDescription(id, description.trim())))
+    }
+    if (!requests.length) {
+      initialSettings()
+      return
+    }
+    setDetailsSaving(true)
+    const results = await Promise.all(requests)
+    setDetailsSaving(false)
+    if (!results.every(Boolean)) return
+    dispatch(setNotification('saved', 'success'))
+    navigate(`/stories/${id}/preview/`)
+  }
+
+  // Unchanged text skips re-processing; non-developers' repo stories still re-upload (as a copy).
+  const handleSave = () => {
+    if (content === initContent && !showRepoEditNotice) saveDetails()
+    else updateStory()
+  }
+
   // Re-uploads the story; title and text go as separate fields, description only when changed.
   const updateStory = () => {
     const newStory = {
@@ -115,7 +145,7 @@ const EditStoryView = ({ match }) => {
 
   const textTooLong = content.length > STORY_MAX_CHARACTERS
   const textTooShort = content.trim().length < STORY_MIN_CHARACTERS
-  const submitDisabled = textTooLong || textTooShort || titleMissing || !modified
+  const submitDisabled = textTooLong || textTooShort || titleMissing || !modified || detailsSaving
 
   if (!story || pending) {
     return <Spinner fullHeight spinnerColor={colors.ink} size={60} />
@@ -138,23 +168,13 @@ const EditStoryView = ({ match }) => {
           }}
         >
           <div className="flex space-between">
+            {/* Cancel leaves without saving (back to the library). */}
             <AppButton variant="card" onClick={() => navigate('/library')}>
-              <FormattedMessage id="return-to-library" />
+              <FormattedMessage id="Cancel" />
             </AppButton>
-
-            <div>
-              <AppButton variant="primary" onClick={updateStory} disabled={submitDisabled}>
-                <FormattedMessage id="save-story" />
-              </AppButton>
-              <AppButton
-                variant="secondary"
-                style={{ marginLeft: '.5rem' }}
-                onClick={initialSettings}
-                disabled={!modified}
-              >
-                <FormattedMessage id="undo-changes" />
-              </AppButton>
-            </div>
+            <AppButton variant="primary" onClick={handleSave} disabled={submitDisabled}>
+              <FormattedMessage id="save-story" />
+            </AppButton>
           </div>
           <Divider sx={{ my: '1em', borderColor: colors.border }} />
           {showRepoEditNotice && (
