@@ -10,6 +10,7 @@ import AppSwitch from 'Components/ui/AppSwitch'
 import { styled } from '@mui/material/styles'
 import CustomTooltip from 'Components/CustomTooltip'
 import AppTooltip from 'Components/ui/AppTooltip'
+import MoreVertIcon from '@mui/icons-material/MoreVert'
 import CircleIcon from '@mui/icons-material/Circle'
 import { Link, useNavigate, useLocation } from 'react-router'
 import {
@@ -81,7 +82,7 @@ const NavGroup = styled('div')({
   alignItems: 'center',
 })
 
-// Fixed top bar plus an in-flow spacer of its height.
+// Fixed top bar plus an in-flow spacer of its exact (fractional) height.
 // With hideOnScroll it slides away while scrolling down.
 const FixedTopBar = ({ hideOnScroll, children }) => {
   const barRef = useRef(null)
@@ -90,8 +91,10 @@ const FixedTopBar = ({ hideOnScroll, children }) => {
 
   useLayoutEffect(() => {
     const bar = barRef.current
-    setHeight(bar.offsetHeight)
-    const observer = new ResizeObserver(() => setHeight(bar.offsetHeight))
+    // Not offsetHeight: it rounds 57.75 up to 58, and that extra 0.25px always shows a scrollbar.
+    const measure = () => setHeight(bar.getBoundingClientRect().height)
+    measure()
+    const observer = new ResizeObserver(measure)
     observer.observe(bar)
     return () => observer.disconnect()
   }, [])
@@ -361,8 +364,7 @@ export default function NavBar() {
             alignItems: 'center',
             gap: 6,
             marginRight: tinyWindow ? 16 : 40,
-            // Same size as the switch labels, so both rows share a centre line.
-            fontSize: 14,
+            fontSize: 16,
             lineHeight: 1,
             color: colors.ink,
           }}
@@ -387,10 +389,14 @@ export default function NavBar() {
     <FixedTopBar hideOnScroll={smallWindow}>
       <Box
         component="nav"
-        className="navbar"
+        // mui-fixed: while a menu hides the scrollbar, MUI adds its width to this padding, so the
+        // items stay put and the background still runs to the edge.
+        className="navbar mui-fixed"
         style={{
-          padding: '8px 14px 8px 8px',
+          // 40px at both ends on desktop; the compact bar keeps its tight padding.
+          padding: tinyWindow ? '8px 14px 8px 8px' : '8px 40px',
           flexWrap: 'nowrap',
+          borderBottom: `1px solid ${colors.cardBorder}`,
           background: isStaging
             ? `linear-gradient(to bottom, #FF0900 0 7px, ${colors.card} 7px)`
             : colors.card,
@@ -460,7 +466,8 @@ export default function NavBar() {
                 </Box>
               </Link>
               {user?.user?.last_used_language && (
-                <div style={{ display: 'inline-flex', alignItems: 'center' }}>
+                // 12px between flag, name and the three dots.
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
                   <CustomTooltip
                     placement="bottom-end"
                     title={intl.formatMessage({
@@ -473,18 +480,31 @@ export default function NavBar() {
                       data-cy="navbar-learning-language"
                       className="tour-home-learning-language"
                       onClick={() => setLangDialogOpen(true)}
-                      style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '12px',
+                        color: colors.ink,
+                        fontWeight: 600,
+                        fontSize: '18px',
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap',
+                      }}
                     >
-                      {/* Flag only; the language name stays as its alt text for screen readers. */}
-                      <img
-                        src={getLearningLanguageFlag()}
-                        alt={intl.formatMessage({
-                          id: localizedLanguageId(user?.user?.last_used_language),
-                        })}
-                        className="navbar-flag"
-                      />
+                      <img src={getLearningLanguageFlag()} alt="" className="navbar-flag" />
+                      {/* Hidden ≤breakpoints.sheet by .navbar-language-name; the flag stays. */}
+                      <span className="navbar-language-name">
+                        <FormattedMessage id={localizedLanguageId(user?.user?.last_used_language)} />
+                      </span>
                     </span>
                   </CustomTooltip>
+                  {!tinyWindow && (
+                    <MoreVertIcon
+                      data-cy="language-options"
+                      onClick={() => setLangDialogOpen(true)}
+                      style={{ color: colors.muted, cursor: 'pointer', fontSize: 22 }}
+                    />
+                  )}
                 </div>
               )}
             </div>
@@ -517,7 +537,7 @@ export default function NavBar() {
                         alignItems: 'center',
                         gap: 6,                        
                         marginRight: tinyWindow ? 8 : 40,
-                        fontSize: 14,
+                        fontSize: 16,
                         lineHeight: 1,
                         color: colors.ink,
                       }}
@@ -551,7 +571,7 @@ export default function NavBar() {
                 {!tinyWindow && (
                   <span
                     style={{
-                      fontSize: 14,
+                      fontSize: 16,
                       color: colors.ink,
                       whiteSpace: 'nowrap',
                     }}
@@ -575,7 +595,7 @@ export default function NavBar() {
                 {!tinyWindow && (
                   <span
                     style={{
-                      fontSize: 14,
+                      fontSize: 16,
                       color: colors.ink,
                       whiteSpace: 'nowrap',
                     }}
@@ -595,8 +615,8 @@ export default function NavBar() {
                   data-cy="user-options"
                   sx={{
                     position: 'relative',
-                    width: 32,
-                    height: 32,
+                    width: 36,
+                    height: 36,
                     borderRadius: '50%',
                     backgroundColor: colors.ink,
                     color: '#fff',

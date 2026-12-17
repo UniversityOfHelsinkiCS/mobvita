@@ -478,6 +478,7 @@ const DesignSystem = () => {
               'danger',
               'alert',
               'link',
+              'transparent',
             ].map(v => (
               <div key={v} style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                 <span style={{ width: 160, color: '#666', fontSize: 13 }}>{v}</span>
@@ -515,9 +516,9 @@ const DesignSystem = () => {
               maxWidth: 320,
             }}
           >
-            {/* Default: a fixed height, so a long label spills out of the button. */}
+            {/* Default: one line at a fixed height; a label too long ends in "…". */}
             <AppButton variant="tan" block>
-              Default — this long answer text does not fit on one row and spills out
+              Default — this long answer text does not fit on one row, so it ends in dots
             </AppButton>
             {/* `multiline`: the height is a minimum and the label wraps, one row stays as tall. */}
             <AppButton variant="tan" block multiline>
@@ -612,6 +613,19 @@ const DesignSystem = () => {
               In use: the test answer buttons (<code>Tests/MultipleChoice.js</code>). Leave it off for
               icon-only and short fixed labels — those rely on the exact height.
             </p>
+          </div>
+        </Section>
+
+        <Section title="AppButton — hover prop (transparent, tan on hover)">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <AppButton variant="transparent">
+              <MicNoneIcon />
+              No hover
+            </AppButton>
+            <AppButton variant="transparent" hover="tan">
+              <MicNoneIcon />
+              hover=&quot;tan&quot;
+            </AppButton>
           </div>
         </Section>
 

@@ -50,10 +50,11 @@ const StyledTextField = styled(TextField, {
     // top of this, so every field rendered ~3px of ring and any state that recoloured one and not
     // the other showed two colours at once. The outline inherits the root's radius, so the pill
     // shape is unaffected.
-    '& fieldset': { borderColor: colors.border, borderWidth: 2 },
-    '&:hover fieldset': { borderColor: colors.focus },
+    // Same green as the tan-outline button's border in every state, so fields and buttons match.
+    '& fieldset': { borderColor: colors.green, borderWidth: 2 },
+    '&:hover fieldset': { borderColor: colors.green },
     // Same width as at rest, so focusing does not make the ring jump.
-    '&.Mui-focused fieldset': { borderColor: colors.focus, borderWidth: 2 },
+    '&.Mui-focused fieldset': { borderColor: colors.green, borderWidth: 2 },
     '&.Mui-error fieldset': { borderColor: colors.error },
   },
   '& .MuiOutlinedInput-input': {

@@ -35,12 +35,6 @@ $menu-hover: $color-menu-hover;
 // ≤768px the assistant is a bottom sheet (HelperSidebar.scss): the card goes full width and
 // reserves the sheet + its 30px tab at the bottom: 40vh open, the 64px header collapsed.
 @media (max-width: $breakpoint-sheet) {
-  // Tabs and the main card run edge to edge: no side padding, on the library page only.
-  .application-content:has(.library-dashboard) {
-    padding-left: 0px;
-    padding-right: 0px;
-  }
-
   .library-dashboard,
   .library-dashboard.sidebar-pushed {
     margin-right: 0;
@@ -60,7 +54,7 @@ $menu-hover: $color-menu-hover;
 .library-story-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 20px;
+  column-gap: 12px;
   row-gap: 4px;
 
   @media (max-width: 699px) {
@@ -113,7 +107,7 @@ $menu-hover: $color-menu-hover;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  column-gap: 20px;
+  column-gap: 12px;
   row-gap: 6px;
   width: 100%;
 
@@ -175,11 +169,9 @@ $menu-hover: $color-menu-hover;
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 68px;
-  padding: 16px 20px;
+  min-height: 52px;
+  padding: 6px 20px;
   background: $color-surface;
-  // 2px at rest, 4px when selected — the extra 2px is absorbed by border-box, so the card does not
-  // change size between states.
   border: 2px solid $color-card-border;
   border-radius: 12px;
   cursor: pointer;
@@ -187,12 +179,14 @@ $menu-hover: $color-menu-hover;
   transition:
     background 0.12s ease,
     border-color 0.12s ease,
+    box-shadow 0.12s ease,
     transform 0.12s ease;
 
-  // The mock defines no hover, and the old pill's tan fill fights the white card. Tint the border
-  // instead — same cue, same palette, and it cannot be confused with the selected state's fill.
+  // Same hover as the dashboard items: Figma "Shadow Mid" (designTokens `shadow.mid`).
   &:hover {
-    border-color: $color-card-border-active;
+    box-shadow: 0 6px 30px 5px rgba(57, 47, 30, 0.20);
+    transition: box-shadow 0.2s ease;
+    z-index: 10000;
   }
 
   // Hidden until hover or selection; hover is the only way to reach it on folders with subfolders.
@@ -209,13 +203,21 @@ $menu-hover: $color-menu-hover;
   }
 }
 
+// Add-folder tile: a real <button> wearing the folder card, so drop the browser's button chrome.
+.library-folder-card-add {
+  width: 100%;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
 // A tapped leaf folder stays green even while hovered (must win over the :hover tan above).
 .library-folder-card-selected,
 .library-folder-card-selected:hover {
   background: $color-card-border-active;
   border-width: 4px;
   border-color: $color-card-border-active;
-  padding: 14px 18px; // 2px less all round, so the thicker border does not grow the card
+  padding: 4px 18px; // 2px less all round, so the thicker border does not grow the card
 }
 
 // A selected folder keeps its three-dots menu visible even when not hovered.
@@ -291,12 +293,24 @@ $menu-hover: $color-menu-hover;
   gap: 20px;  
 }
 
-// Every cell in the control rows is a 50% column; a lone action stays half-width, left-aligned.
+// Search 1/4, sort 1/4, action 1/2: grow ratios split the width left after the gaps.
 .library-sort-select,
-.library-sort-search,
-.library-sort-action {
-  flex: 0 0 calc(50% - 10px);
+.library-sort-search {
+  flex: 1 1 0;
   min-width: 0;
+}
+
+.library-sort-action {
+  flex: 2 1 0;
+  min-width: 0;
+}
+
+// The 1/4-width sort pill keeps its label on one line, cut with an ellipsis when it doesn't fit.
+.library-sort-select .app-select-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 // Library mobile mode: the label is dropped (kept as aria-label), so centre the lone icon.
@@ -344,22 +358,36 @@ $menu-hover: $color-menu-hover;
   }
 }
 
-// Figma "Library Item": a full-width row, used by both story and essay cards.
-// Figma "Library Item" (story): white card, 4px active border, 12px radius.
+// Figma "Library Item" (story/essay): white card, 12px radius, the folders' 2px border at rest.
 .library-item-card {
   // Anchors the story card's absolutely positioned corner info button.
   position: relative;
   box-sizing: border-box;
   width: 100%;
   background: $color-surface !important;
-  border: 4px solid $color-card-border-active !important;
+  border: 2px solid $color-card-border !important;
   border-radius: 12px !important;
   box-shadow: none !important;
-  padding: 16px 20px;
+  // 2px more than the touched card's padding, so the content sits still when the border thickens.
+  padding: 18px 22px;
+  transition: box-shadow 0.12s ease;
   // Fixed, not a floor: the content lands at 103px on its own, so a min-height never bites.
   height: 100px;
   cursor: pointer;
   overflow: hidden;
+
+  // Same hover shadow as the folders and the dashboard items.
+  &:hover {
+    box-shadow: 0 6px 30px 5px rgba(57, 47, 30, 0.20) !important;
+    transition: box-shadow 0.2s ease;
+    z-index: 1500;
+  }
+}
+
+// A story the learner has practised gets the thick green border (padding drops by the extra 2px).
+.library-item-card.library-item-card--touched {
+  border: 4px solid $color-card-border-active !important;
+  padding: 16px 20px;
 }
 
 // Teacher's blurb, or the story's opening line. Two lines, then ellipsis.
@@ -403,10 +431,12 @@ $menu-hover: $color-menu-hover;
 }
 
 // Corner "i" button, centred on the title line: muted at rest, ink on a pale-green disc on hover.
+// Offsets count from inside the border: 14/18 on the 2px card, 12/16 on the 4px touched card,
+// so the button sits at the same spot either way.
 .library-story-card-info-button.MuiIconButton-root {
   position: absolute;
-  top: 12px;
-  right: 16px;
+  top: 14px;
+  right: 18px;
   width: 24px;
   height: 24px;
   padding: 4px;
@@ -420,6 +450,11 @@ $menu-hover: $color-menu-hover;
     color: $color-ink;
     background-color: $color-progress-empty;
   }
+}
+
+.library-item-card--touched .library-story-card-info-button.MuiIconButton-root {
+  top: 12px;
+  right: 16px;
 }
 
 // Figma "Frame 2087326980": progress grows on the left, status icons sit right.
@@ -622,8 +657,10 @@ $menu-hover: $color-menu-hover;
   }
 }
 
-// Story/essay dialog titles: at most two lines, the rest cut with an ellipsis.
+// Story/essay dialog titles: 26px on a 28px line, at most two lines, the rest cut with an ellipsis.
 .library-dialog-title {
+  font-size: 26px;
+  line-height: 28px;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;

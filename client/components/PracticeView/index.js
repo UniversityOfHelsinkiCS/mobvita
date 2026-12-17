@@ -247,12 +247,10 @@ const PracticeView = () => {
             className="practice-card"
             sx={{
               position: 'relative',
-              // Align the card's top with the assistant panel (HelperSidebar top: 4.5em; the
-              // content starts at the 3em navbar, so 1.5em brings them to the same level).
               marginTop: '0',
               backgroundColor: colors.card,
               borderRadius: '30px',
-              padding: '1.5em',
+              padding: { xs: '16px', sm: '24px' },
               boxShadow: '0 2px 12px rgba(0, 0, 0, 0.06)',
             }}
           >

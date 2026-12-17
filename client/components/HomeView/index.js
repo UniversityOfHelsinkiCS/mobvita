@@ -28,6 +28,20 @@ import DDLangIntroductory from 'Components/Tests/ReadingTest/ReadingTestIntroduc
 import GeneralChatbot from 'Components/ChatBot/GeneralChatbot'
 import HelperSidebar from 'Components/PracticeView/HelperSidebar'
 
+// Dashboard tooltip: the bubble starts at the card's middle with its arrow near the left edge
+// (MUI aims the arrow at the card's centre), and the tip dips into the card's upper half.
+const ARROW_INSET = 20
+const tooltipPopperProps = {
+  modifiers: [
+    {
+      name: 'offset',
+      options: {
+        offset: ({ reference }) => [reference.width / 2 - ARROW_INSET, -(reference.height / 2 - 8)],
+      },
+    },
+  ],
+}
+
 // One home action card, optionally with a BETA mark and an explanation tooltip.
 const HomeviewButton = ({
   imgSrc,
@@ -40,7 +54,13 @@ const HomeviewButton = ({
   permanent = false,
 }) => {
   const button = (
-    <AppActionCard onClick={handleClick} data-cy={dataCy} icon={<img src={imgSrc} alt={altText} />}>
+    <AppActionCard
+      onClick={handleClick}
+      data-cy={dataCy}
+      icon={<img src={imgSrc} alt={altText} />}
+      // Corner rounding of the home cards (999px = full pill).
+      sx={{ borderRadius: '30px' }}
+    >
       <FormattedMessage id={translationKey} />
       {beta_feature && (
         <sup>
@@ -54,7 +74,13 @@ const HomeviewButton = ({
   }
 
   return (
-    <CustomTooltip keyId={content} permanent={permanent}>
+    <CustomTooltip
+      keyId={content}
+      permanent={permanent}
+      variant="inverse"
+      placement="top-start"
+      slotProps={{ popper: tooltipPopperProps }}
+    >
       {button}
     </CustomTooltip>
   )

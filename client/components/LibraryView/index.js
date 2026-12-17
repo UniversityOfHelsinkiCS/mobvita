@@ -549,37 +549,31 @@ const StoryList = () => {
     </AppButton>
   )
 
-  // Two 50/50 rows: [Add folder | action button], then [sort | search].
-  const renderLibraryControls = ({ sortValue, options, search, actionButton, addFolderButton }) => (
-    <>
-      <div className="library-sort-add-row">
-        {addFolderButton && <div className="library-sort-action">{addFolderButton}</div>}
-        <div className="library-sort-action">{actionButton}</div>
+  // One row above the breadcrumbs: search 1/4, sort 1/4, action button 1/2.
+  const renderLibraryControls = ({ sortValue, options, search, actionButton }) => (
+    <div className="library-sort-add-row">
+      <div className="library-sort-search">{search}</div>
+      <div className="library-sort-select">
+        <AppSelect
+          className="library-menu"
+          borderRadius="30px"
+          variant="contrast-outline"
+          value={sortValue}
+          onChange={handleSortChange}
+          options={buildSortOptions(options)}
+          minWidth={0}
+        />
       </div>
-      <div className="library-sort-add-row">
-        <div className="library-sort-select">
-          <AppSelect
-            className="library-menu"
-            borderRadius="30px"
-            variant="contrast-outline"
-            value={sortValue}
-            onChange={handleSortChange}
-            options={buildSortOptions(options)}
-            minWidth={0}
-          />
-        </div>
-        <div className="library-sort-search">{search}</div>
-      </div>
-    </>
+      <div className="library-sort-action">{actionButton}</div>
+    </div>
   )
 
   // Controls for "My Essays", styled like the story controls (Write essay instead of Add story).
-  const renderEssaySearchAndSortControls = addFolderButton =>
+  const renderEssaySearchAndSortControls = () =>
     renderLibraryControls({
       sortValue: essaySorter,
       options: essaySortDropdownOptions,
       actionButton: writeEssayButton,
-      addFolderButton,
       search: (
         <AppSearchField
           className="library-search-field"
@@ -1101,11 +1095,8 @@ const StoryList = () => {
     </Box>
   )
 
-  // The folder section (breadcrumbs + the folder pills) sits at the TOP of the library card, above the
-  // search/sort row. The stories that live in the current folder render separately, BELOW that row (see
-  // renderStoriesGrid), per the 2026 library layout.
-  // `renderControls(addFolderButton)` fills the slot under the header; Add folder lives in the sort
-  // row, so on the Group tab the selector shares the header 50/50 with the breadcrumbs.
+  // Top of the library card: search/sort/add row, breadcrumbs + group selector, folder tiles.
+  // Stories in the current folder render separately below (renderStoriesGrid).
   const renderFolderSection = renderControls => {
     const foldersInCurrentPath = getFoldersForPath(
       libraryFilteredStories,
@@ -1134,18 +1125,17 @@ const StoryList = () => {
             : allFolderNamesInCurrentPath
         }
         onAddFolder={handleAddFolder}
-        iconOnly={mobileLayout}
       />
     )
 
     return (
       <>
+        {renderControls()}
         <Box className={`library-folder-header${groupTab ? ' library-folder-header--group' : ''}`}>
           {renderLibraryPathBreadcrumbs()}
           {renderGroupDropdown()}
         </Box>
-        {renderControls(addFolderButton)}
-        {(libraryPathParts.length > 0 || foldersInCurrentPath.length > 0) && (
+        {(libraryPathParts.length > 0 || foldersInCurrentPath.length > 0 || addFolderButton) && (
           <Box data-cy="library-folders" className="library-folder-grid">
             {libraryPathParts.length > 0 && (
               <FolderCard
@@ -1223,6 +1213,8 @@ const StoryList = () => {
                 />,
               )
             })}
+            {/* Always the last tile, after every folder. */}
+            {addFolderButton}
           </Box>
         )}
       </>
@@ -1315,7 +1307,7 @@ const StoryList = () => {
     })
   }
 
-  // Breadcrumbs + essay folder pills at the top of the essay card; Add folder goes to renderControls.
+  // Top of the essay card: search/sort/write row, breadcrumbs, then folder tiles (Add folder last).
   const renderEssayFolderSection = renderControls => {
     const sortedEssays = getSortedEssaysInView()
     const foldersInCurrentPath = getFoldersForPath(
@@ -1334,8 +1326,53 @@ const StoryList = () => {
 
     return (
       <>
+        {renderControls()}
         <Box className="library-folder-header">{renderEssayPathBreadcrumbs()}</Box>
-        {renderControls(
+        <Box data-cy="essay-folders" className="library-folder-grid">
+          {libraryPathParts.length > 0 && (
+            <FolderCard
+              isBack
+              isDropTarget={essayDragOverFolderPath === parentLibraryPath}
+              onClick={() => handleEssayLibraryPathChange(parentLibraryPath)}
+              onDragLeave={e => handleEssayFolderDragLeave(parentLibraryPath, e)}
+              onDragOver={e => handleEssayFolderDragOver(parentLibraryPath, e)}
+              onDrop={e => handleEssayFolderDrop(parentLibraryPath, e)}
+            />
+          )}
+          {foldersInCurrentPath.map(folderName => {
+            const folderPath = currentLibraryPath
+              ? `${currentLibraryPath}/${folderName}`
+              : folderName
+            const normalizedFolderPath = normalizeLibraryPath(folderPath)
+            const essaysInFolder = getStoriesInFolder(uploadedEssays, normalizedFolderPath)
+            const folderIsEmptyLocal =
+              folderIsLocalOnly(normalizedFolderPath) && essaysInFolder.length === 0
+
+            return (
+              <FolderCard
+                key={normalizedFolderPath}
+                draggable={essaysLibraryActive}
+                isDragging={draggedEssayFolderPath === normalizedFolderPath}
+                isDropTarget={essayDragOverFolderPath === normalizedFolderPath}
+                isEmpty={folderIsEmptyLocal}
+                isSelected={selectedFolderPath === normalizedFolderPath}
+                name={folderName}
+                onClick={() => handleFolderTap(normalizedFolderPath, handleEssayLibraryPathChange)}
+                onDragStart={e => handleEssayFolderDragStart(normalizedFolderPath, e)}
+                onDragLeave={e => handleEssayFolderDragLeave(normalizedFolderPath, e)}
+                onDragOver={e => handleEssayFolderDragOver(normalizedFolderPath, e)}
+                onDrop={e => handleEssayFolderDrop(normalizedFolderPath, e)}
+                onDelete={
+                  essaysInFolder.length > 0 || folderIsEmptyLocal
+                    ? () => handleDeleteEssayFolderRequest(normalizedFolderPath)
+                    : undefined
+                }
+                onRename={newName => handleRenameEssayFolder(normalizedFolderPath, newName)}
+                existingFolderNames={allFolderNamesInCurrentPath}
+              />
+            )
+          })}
+          {/* Always the last tile, after every folder. */}
           <AddFolder
             existingFolderNames={
               selectedFolderPath
@@ -1343,58 +1380,8 @@ const StoryList = () => {
                 : allFolderNamesInCurrentPath
             }
             onAddFolder={handleAddFolder}
-            iconOnly={mobileLayout}
-          />,
-        )}
-        {(libraryPathParts.length > 0 || foldersInCurrentPath.length > 0) && (
-          <Box data-cy="essay-folders" className="library-folder-grid">
-            {libraryPathParts.length > 0 && (
-              <FolderCard
-                isBack
-                isDropTarget={essayDragOverFolderPath === parentLibraryPath}
-                onClick={() => handleEssayLibraryPathChange(parentLibraryPath)}
-                onDragLeave={e => handleEssayFolderDragLeave(parentLibraryPath, e)}
-                onDragOver={e => handleEssayFolderDragOver(parentLibraryPath, e)}
-                onDrop={e => handleEssayFolderDrop(parentLibraryPath, e)}
-              />
-            )}
-            {foldersInCurrentPath.map(folderName => {
-              const folderPath = currentLibraryPath
-                ? `${currentLibraryPath}/${folderName}`
-                : folderName
-              const normalizedFolderPath = normalizeLibraryPath(folderPath)
-              const essaysInFolder = getStoriesInFolder(uploadedEssays, normalizedFolderPath)
-              const folderIsEmptyLocal =
-                folderIsLocalOnly(normalizedFolderPath) && essaysInFolder.length === 0
-
-              return (
-                <FolderCard
-                  key={normalizedFolderPath}
-                  draggable={essaysLibraryActive}
-                  isDragging={draggedEssayFolderPath === normalizedFolderPath}
-                  isDropTarget={essayDragOverFolderPath === normalizedFolderPath}
-                  isEmpty={folderIsEmptyLocal}
-                  isSelected={selectedFolderPath === normalizedFolderPath}
-                  name={folderName}
-                  onClick={() =>
-                    handleFolderTap(normalizedFolderPath, handleEssayLibraryPathChange)
-                  }
-                  onDragStart={e => handleEssayFolderDragStart(normalizedFolderPath, e)}
-                  onDragLeave={e => handleEssayFolderDragLeave(normalizedFolderPath, e)}
-                  onDragOver={e => handleEssayFolderDragOver(normalizedFolderPath, e)}
-                  onDrop={e => handleEssayFolderDrop(normalizedFolderPath, e)}
-                  onDelete={
-                    essaysInFolder.length > 0 || folderIsEmptyLocal
-                      ? () => handleDeleteEssayFolderRequest(normalizedFolderPath)
-                      : undefined
-                  }
-                  onRename={newName => handleRenameEssayFolder(normalizedFolderPath, newName)}
-                  existingFolderNames={allFolderNamesInCurrentPath}
-                />
-              )
-            })}
-          </Box>
-        )}
+          />
+        </Box>
       </>
     )
   }
@@ -1501,12 +1488,11 @@ const StoryList = () => {
               </>
             ) : (
               <>
-                {renderFolderSection(addFolderButton =>
+                {renderFolderSection(() =>
                   renderLibraryControls({
                     sortValue: storySorter,
                     options: sortDropdownOptions,
                     actionButton: addStoryButton,
-                    addFolderButton,
                     search: (
                       <LibrarySearch
                         setDisplayedStories={setDisplayedStories}

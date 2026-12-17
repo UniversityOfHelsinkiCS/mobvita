@@ -53,12 +53,7 @@ $app-bg-color: #c1dce6; // 2026 redesign panel blue (colors.panel); matches the 
 
 // button-related colors
 $btn-color-primary: rgb(50, 170, 248);
-$btn-color-primary-disabled: rgb(142, 187, 249);
 $btn-highlight-color-primary: rgb(255, 209, 80);
-$btn-border-primary: 1px solid rgb(112, 114, 120);
-$btn-border-color-primary: rgb(112, 114, 120);
-$btn-border-radius-primary: 10px;
-$button-border-color: #76c8d4; // Currently only 'Check answers' button
 
 $sidebar-swipeable-width: 1em;
 $navbar-height: 4.125em;
@@ -86,66 +81,47 @@ body,
   background-color: var(--app-bg-color);
 }
 
-// HELPERS
-@each $size, $value in $spacing {
+// HELPERS (legacy). Each loop lists only the sizes still in use; add one back if you need it.
+@each $size in ('sm', 'nm', 'lg', 'xl') {
   .pt-#{$size} {
-    padding-top: $value;
+    padding-top: map.get($spacing, $size);
   }
 }
 
-@each $size, $value in $spacing {
+@each $size in ('sm', 'nm', 'lg', 'xl') {
   .pb-#{$size} {
-    padding-bottom: $value;
+    padding-bottom: map.get($spacing, $size);
   }
 }
 
-@each $size, $value in $spacing {
+@each $size in ('sm') {
   .pr-#{$size} {
-    padding-right: $value;
+    padding-right: map.get($spacing, $size);
   }
 }
 
-@each $size, $value in $spacing {
+@each $size in ('sm', 'nm') {
   .pl-#{$size} {
-    padding-left: $value;
+    padding-left: map.get($spacing, $size);
   }
 }
 
-@each $size, $value in $spacing {
+@each $size in ('sm', 'nm', 'lg') {
   .ps-#{$size} {
-    padding-left: $value;
-    padding-right: $value;
+    padding-left: map.get($spacing, $size);
+    padding-right: map.get($spacing, $size);
   }
 }
 
-@each $size, $value in $spacing {
+@each $size in ('nm', 'lg') {
   .mt-#{$size} {
-    margin-top: $value;
+    margin-top: map.get($spacing, $size);
   }
 }
 
-@each $size, $value in $spacing {
+@each $size in ('nm', 'lg') {
   .mb-#{$size} {
-    margin-bottom: $value;
-  }
-}
-
-@each $size, $value in $spacing {
-  .mr-#{$size} {
-    margin-right: $value;
-  }
-}
-
-@each $size, $value in $spacing {
-  .ml-#{$size} {
-    margin-left: $value;
-  }
-}
-
-@each $size, $value in $spacing {
-  .my-#{$size} {
-    margin-top: $value;
-    margin-bottom: $value;
+    margin-bottom: map.get($spacing, $size);
   }
 }
 
@@ -155,32 +131,20 @@ body,
 
 .auto {
   margin: auto;
-
-  &-right {
-    margin-right: auto;
-  }
-
-  &-left {
-    margin-left: auto;
-  }
-
-  &-top {
-    margin-top: auto;
-  }
 }
 
-@each $size, $value in $spacing {
+@each $size in ('sm', 'nm') {
   .gap-row-#{$size} {
     & > :not(:last-child) {
-      margin-bottom: $value;
+      margin-bottom: map.get($spacing, $size);
     }
   }
 }
 
-@each $size, $value in $spacing {
+@each $size in ('sm', 'nm') {
   .gap-col-#{$size} {
     & > :not(:last-child) {
-      margin-right: $value;
+      margin-right: map.get($spacing, $size);
     }
   }
 }
@@ -198,10 +162,6 @@ body,
   align-items: flex-end;
 }
 
-.align-self-end {
-  align-self: flex-end;
-}
-
 .flex-reverse {
   display: flex;
   flex-direction: row-reverse;
@@ -210,10 +170,6 @@ body,
 .flex-column-reverse {
   display: flex;
   flex-direction: column-reverse;
-}
-
-.align-right {
-  text-align: right;
 }
 
 .space-between {
@@ -231,28 +187,8 @@ body,
   justify-content: center;
 }
 
-.justify-end {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.wrap {
-  flex-wrap: wrap;
-}
-
 .grow {
   flex-grow: 1;
-}
-
-.grow-children {
-  & > * {
-    flex-basis: 0;
-    flex-grow: 1;
-  }
-}
-
-.flex-static-size {
-  flex: 0 0 auto;
 }
 
 .align-start {
@@ -282,12 +218,6 @@ body,
   font-family: var(--font-content);
 }
 
-.bold-italics {
-  font-size: 14px;
-  font-weight: 600;
-  font-style: italic;
-}
-
 // Reads `--font-language` first on purpose: this class sits on a descendant of the getTextStyle()
 // container, so a bare `--font-content` would outrank the inherited per-language face.
 .practice-text {
@@ -313,13 +243,6 @@ body,
   font-style: italic;
 }
 
-.auto-overflow {
-  overflow: auto;
-}
-
-.full-width {
-  width: 100%;
-}
 
 // 2026 design-system toasts: every toast is a cream card with ink text. Overriding toastify's own
 // variables makes the card win regardless of stylesheet load order.
@@ -429,10 +352,16 @@ body,
 .application-content {
   min-height: calc(100vh - #{$navbar-height} - #{$footer-height});
   width: 100%;
-  padding-right: map.get($spacing, 'xs');
-  padding-left: 1.7em;
-  padding-top: 1.7em;
+  padding-left: 24px;
+  padding-right: 24px;
+  padding-top: 24px;
   background-color: var(--app-bg-color);
+
+  // Phones and tablets: a narrow 8px on both sides, on every page.
+  @media (max-width: $breakpoint-sheet) {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
 }
 
 .blue-bg {
@@ -815,19 +744,15 @@ body,
     }
   }
 
+  // 40px from the hamburger, and 20px + the container's 20px gap = 40px to the flag.
   &-revita-logo {
     color: black !important;
-    margin-left: 1.5em;
-    margin-right: 3em;
+    margin-left: 40px;
+    margin-right: 20px;
     font-size: 42px;
 
-    @media (max-width: 850px) {
-      margin-left: 0.5em;
-      margin-right: 1em;
-    }
-
+    // Narrower desktops tighten only the gap to the flag; the 40px from the hamburger stays.
     @media (max-width: 1050px) {
-      margin-left: 0.3em;
       margin-right: 0.5em;
     }
 
@@ -838,22 +763,14 @@ body,
     }
   }
 
-  // The flag's own rounded rectangle (the SVGs are 38x22), not cropped to a circle.
+  // Plain rectangle (the SVGs are 38x22): no rounding and no border of our own.
   &-flag {
     display: block;
-    box-sizing: content-box;
     width: auto;
     height: 22px;
-    border-radius: 6px;
-    border: 2px solid transparent;
-    transition: border-color 0.15s ease;
 
     @media (max-width: $breakpoint-sheet) {
       height: 18px;
-    }
-
-    &:hover {
-      border-color: $btn-highlight-color-primary;
     }
   }
 
@@ -863,8 +780,9 @@ body,
     }
   }
 
+  // The nav's own 40px padding is the left margin on desktop.
   .sidebar-hamburger {
-    margin-left: 16px;
+    margin-left: 0;
     @media (max-width: $breakpoint-sheet) {  
       margin-left: 4px;
       margin-right: 4px;
@@ -1543,9 +1461,12 @@ label.file-upload-btn {
 .group-container {
   max-width: 1024px;
   margin: auto;
-  padding-left: 1em;
-  padding-right: 1em;
-  padding-bottom: 1em;
+  padding: 0 24px 14px;
+
+  // Phones and tablets: 8px sides and bottom.
+  @media (max-width: $breakpoint-sheet) {
+    padding: 0 0 8px;
+  }
 
   &.nogroups {
     margin-top: 0;
@@ -2631,12 +2552,8 @@ label.file-upload-btn {
   }
 
   &-flag {
-    width: 34px;
-    height: 24px;
-    flex-shrink: 0;
-    border-radius: 4px;
-    object-fit: cover;
-    border: 1px solid rgba(45, 44, 42, 0.12);
+    width: 38px;
+    height: 22px;
   }
 
   &-name {
@@ -2862,7 +2779,9 @@ label.file-upload-btn {
     height: 20px;
   }
 
-  span:last-child {
+  // The muted "(n)" count after Stories / People; a class, not :last-child, which MUI's
+  // ripple span (mounted on first hover) and the label wrapper both shift.
+  .group-function-count {
     color: #9d9b92;
   }
 }

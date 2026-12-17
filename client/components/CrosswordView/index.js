@@ -281,7 +281,7 @@ const CrosswordView = () => {
             marginTop: '0',
             backgroundColor: colors.card,
             borderRadius: '30px',
-            padding: '1.5em',
+            padding: '22px',
             boxShadow: '0 2px 12px rgba(0, 0, 0, 0.06)',
             color: colors.ink,
           }}
