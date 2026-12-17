@@ -1,9 +1,10 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { useParams } from 'react-router'
-import { FormattedMessage } from 'react-intl'
+import { FormattedMessage, useIntl } from 'react-intl'
 import AppButton from 'Components/AppButton'
 import AppIcon from 'Components/ui/AppIcon'
+import CustomTooltip from 'Components/CustomTooltip'
 import { colors } from 'Assets/mui_theme/designTokens'
 import {
   confettiRain,
@@ -40,7 +41,7 @@ import { setIrtDummyScore } from 'Utilities/redux/userReducer'
 import Spinner from 'Components/Spinner'
 import '../PracticeView.scss'
 
-// Check Answers button with the pending spinner on top; its fill bar shows the attempts used.
+// Check Answers button with the pending spinner on top; fills the row, its bar shows attempts used.
 const CheckAnswersButton = ({ handleClick, checkAnswersButtonTempDisable }) => {
   const { attempt, isNewSnippet } = useSelector(({ practice }) => practice)
   const {
@@ -77,7 +78,15 @@ const CheckAnswersButton = ({ handleClick, checkAnswersButtonTempDisable }) => {
   }, [attempt, isNewSnippet])
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        flex: 1,
+        minWidth: 0,
+      }}
+    >
       {answersPending && (
         <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'center' }}>
           <Spinner inline size={60} />
@@ -88,7 +97,7 @@ const CheckAnswersButton = ({ handleClick, checkAnswersButtonTempDisable }) => {
         className="check-answers-button tour-practice-check-answers"
         type="button"
         onClick={() => handleClick()}
-        style={{ marginBottom: 0, height: 36 }}
+        style={{ marginBottom: 0, height: 36, width: '100%', maxWidth: 'none' }}
         data-cy="check-answer"
         disabled={
           answersPending || snippetPending || !focusedSnippet || checkAnswersButtonTempDisable
@@ -113,7 +122,10 @@ const CheckAnswersButton = ({ handleClick, checkAnswersButtonTempDisable }) => {
   )
 }
 
-// Snippet controls under the story: Check Answers, then Next Snippet / Start Over.
+// Round 36px icon-only buttons either side of Check Answers.
+const ICON_BUTTON_SX = { height: 36, width: 36, minWidth: 0, p: 0, flexShrink: 0 }
+
+// Snippet controls under the story: Start Over icon, Check Answers (full width), Next Snippet icon.
 const SnippetActions = ({
   storyId,
   exerciseCount,
@@ -126,6 +138,7 @@ const SnippetActions = ({
   lessonStartOver,
 }) => {
   const [checkAnswersButtonTempDisable, setcheckAnswersButtonTempDisable] = useState(false)
+  const intl = useIntl()
 
   const dispatch = useDispatch()
   const { id } = useParams()
@@ -324,15 +337,19 @@ const SnippetActions = ({
         className="snippet-actions"
       >
         {!isControlledStory && (
-          <AppButton
-            variant="contrast-outline-green"
-            onClick={handleRestart}
-            disabled={snippets.answersPending || snippets.pending}
-            sx={{ height: 36, width: 170, pl: '12px' }}
-          >
-            <AppIcon src={images.flipBackward} size={18} color={colors.ink} />
-            <FormattedMessage id="start-over" />
-          </AppButton>
+          <CustomTooltip title={intl.formatMessage({ id: 'start-over' })}>
+            <span style={{ display: 'inline-flex' }}>
+              <AppButton
+                variant="contrast-outline-green"
+                onClick={handleRestart}
+                disabled={snippets.answersPending || snippets.pending}
+                aria-label={intl.formatMessage({ id: 'start-over' })}
+                sx={ICON_BUTTON_SX}
+              >
+                <AppIcon src={images.flipBackward} size={18} color={colors.ink} />
+              </AppButton>
+            </span>
+          </CustomTooltip>
         )}
 
         <CheckAnswersButton
@@ -340,19 +357,25 @@ const SnippetActions = ({
           checkAnswersButtonTempDisable={checkAnswersButtonTempDisable}
         />
 
-        <AppButton
-          variant="contrast-outline"
-          disabled={
-            snippets.answersPending ||
-            snippets.pending ||
-            !snippets.focused ||
-            snippets.cacheSize === 0
-          }
-          onClick={submitAnswers}
-          sx={{ height: 36, width: 170 }}
-        >
-          <FormattedMessage id="go-to-next-snippet" />
-        </AppButton>
+        <CustomTooltip title={intl.formatMessage({ id: 'go-to-next-snippet' })}>
+          <span style={{ display: 'inline-flex' }}>
+            <AppButton
+              variant="contrast-outline-green"
+              disabled={
+                snippets.answersPending ||
+                snippets.pending ||
+                !snippets.focused ||
+                snippets.cacheSize === 0
+              }
+              onClick={submitAnswers}
+              aria-label={intl.formatMessage({ id: 'go-to-next-snippet' })}
+              data-cy="next-snippet"
+              sx={ICON_BUTTON_SX}
+            >
+              <AppIcon src={images.arrowNarrowRight} size={20} color={colors.ink} />
+            </AppButton>
+          </span>
+        </CustomTooltip>
       </div>
     </div>
   )

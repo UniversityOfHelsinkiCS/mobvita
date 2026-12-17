@@ -18,7 +18,8 @@ import AppIcon from './AppIcon'
  * The step buttons draw no ring of their own: each is one tinted icon that carries its circle, the
  * forward pair being the same artwork turned around.
  *
- * Controlled: `page` (1-indexed) + `count` (total pages) + `onChange(page)`.
+ * Controlled: `page` (1-indexed) + `count` (total pages) + `onChange(page)`. `showSteps={false}` drops
+ * the first / previous / next / last buttons and leaves only the coins.
  */
 const SIZE = 36
 
@@ -74,7 +75,7 @@ const GAP_AFTER = 'gap-after'
 // A window of five consecutive pages, pinned between the first and the last: 1 2 3 4 5 … 20 at the
 // start, 1 … 6 7 8 9 10 … 20 in the middle, 1 … 16 17 18 19 20 at the end. A gap is tagged with the
 // side of the current page it sits on, so its coin knows which way to jump.
-const WINDOW = 5
+const WINDOW = 3
 
 const buildRange = (page, count) => {
   if (count <= 7) return Array.from({ length: count }, (_, i) => i + 1)
@@ -104,8 +105,8 @@ const gapTarget = (gap, page, count) => {
   return Math.min(count, Math.max(1, half))
 }
 
-// Numbered pagination row: step buttons around a windowed run of page coins.
-const AppPagination = ({ page, count, onChange }) => {
+// Numbered pagination row: optional step buttons around a windowed run of page coins.
+const AppPagination = ({ page, count, onChange, showSteps = true }) => {
   if (!count || count <= 1) return null
 
   // One step of the row. A step that leads nowhere keeps the same icon but stops responding.
@@ -139,8 +140,8 @@ const AppPagination = ({ page, count, onChange }) => {
       role="navigation"
       aria-label="pagination"
     >
-      {renderStep('first', 1, 'First page')}
-      {renderStep('prev', Math.max(1, page - 1), 'Previous page')}
+      {showSteps && renderStep('first', 1, 'First page')}
+      {showSteps && renderStep('prev', Math.max(1, page - 1), 'Previous page')}
       {buildRange(page, count).map((item, index) =>
         item === GAP_BEFORE || item === GAP_AFTER ? (
           <Coin
@@ -165,8 +166,8 @@ const AppPagination = ({ page, count, onChange }) => {
           </Coin>
         ),
       )}
-      {renderStep('next', Math.min(count, page + 1), 'Next page')}
-      {renderStep('last', count, 'Last page')}
+      {showSteps && renderStep('next', Math.min(count, page + 1), 'Next page')}
+      {showSteps && renderStep('last', count, 'Last page')}
     </div>
   )
 }

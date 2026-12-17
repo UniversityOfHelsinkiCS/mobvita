@@ -605,6 +605,17 @@ $flashcard-text-inset: 28px;
   font-size: 20px;
 }
 
+// Card editor: the word sits on the translations title's line in the next card. Same margins and a
+// fixed line height for both, since the word's font (--font-language) has a different natural one.
+.flashcard-template-card .flashcard-form-title,
+.flashcard-template-card .flashcard-word {
+  line-height: 32px;
+}
+
+.flashcard-template-card .flashcard-word {
+  margin: 1rem 0 0.5rem 0;
+}
+
 // Scrollable list of already-added hints / translations, above the input.
 .flashcard-form-list {
   overflow: auto;
@@ -660,6 +671,21 @@ $flashcard-text-inset: 28px;
 .flashcard-top-bar-actions .flashcard-template-action {
   flex: 0 0 auto;
   min-width: 120px;
+}
+
+// Flashcard list card editor: own top bar (the page one is hidden in list mode). The negative margin
+// undoes .flashcard-main's side padding so the bar spans the cream card like on Add flashcard.
+.flashcard-list-edit {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 -20px;
+
+  > .flashcard-top-bar {
+    align-self: stretch;
+  }
 }
 
 // One item in a hints / translations list.
