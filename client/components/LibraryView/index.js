@@ -675,6 +675,10 @@ const StoryList = () => {
     libraryIsMutable,
     localFolderLibrary,
   )
+  // While searching, folders come only from matching items: locally saved folder paths would show
+  // folders whose stories don't match, which then open empty.
+  const shownLocalFolderPaths = displaySearchResults ? [] : localFolderPathsForLibrary
+  const shownLocalEssayFolderPaths = essaySearchQuery.trim() ? [] : localFolderPathsForLibrary
 
   libraryFilteredStories.sort((a, b) => {
     let dir = 0
@@ -1106,7 +1110,7 @@ const StoryList = () => {
     const foldersInCurrentPath = getFoldersForPath(
       libraryFilteredStories,
       currentLibraryPath,
-      localFolderPathsForLibrary,
+      shownLocalFolderPaths,
       foldersDescending,
     )
     // Add/rename name-collision checks must see every sibling folder, not just the ones matching the
@@ -1230,7 +1234,7 @@ const StoryList = () => {
     const foldersInCurrentPath = getFoldersForPath(
       libraryFilteredStories,
       currentLibraryPath,
-      localFolderPathsForLibrary,
+      shownLocalFolderPaths,
     )
 
     const storiesInCurrentPath = getStoriesForPath(
@@ -1317,7 +1321,7 @@ const StoryList = () => {
     const foldersInCurrentPath = getFoldersForPath(
       sortedEssays,
       currentLibraryPath,
-      localFolderPathsForLibrary,
+      shownLocalEssayFolderPaths,
       foldersDescending,
     )
     // Collision checks use the full essay set (not the search-filtered one) so a rename can't silently
@@ -1402,7 +1406,7 @@ const StoryList = () => {
     const foldersInCurrentPath = getFoldersForPath(
       sortedEssays,
       currentLibraryPath,
-      localFolderPathsForLibrary,
+      shownLocalEssayFolderPaths,
     )
     const essaysInCurrentPath = getStoriesForPath(
       sortedEssays,
