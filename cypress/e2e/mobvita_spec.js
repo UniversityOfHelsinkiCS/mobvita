@@ -235,7 +235,7 @@ function closeSidebarIfOpen() {
   })
 
   cy.get('[data-cy=sidebar-panel]', { timeout: 30000 }).should('have.attr', 'inert')
-  cy.get('[data-cy=sidebar-overlay]', { timeout: 30000 }).should('not.exist')
+  cy.get('[data-cy=sidebar-overlay]', { timeout: 30000 }).should('not.be.visible')
 }
 
 function createRandomUser() {

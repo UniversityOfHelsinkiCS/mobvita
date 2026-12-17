@@ -1,5 +1,5 @@
 /* global __VERSION__, __COMMIT__ */
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useLayoutEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
 import { FormattedMessage } from 'react-intl'
@@ -24,6 +24,41 @@ import AppIcon from 'Components/ui/AppIcon'
 import { colors, shape } from 'Assets/mui_theme/designTokens'
 
 const DRAWER_WIDTH = 320
+const FADE = '0.35s ease-in-out'
+const MENU_GROUP = { display: 'flex', flexDirection: 'column' }
+
+// Text box of a text node, which the wordmark copy has to cover exactly.
+const textRect = node => {
+  const range = document.createRange()
+  range.selectNodeContents(node)
+  return range.getBoundingClientRect()
+}
+
+// Where the navbar's hamburger and "Revita" text sit, so the drawer header can cover them exactly.
+const measureNavbarAnchors = () => {
+  const burger = document.querySelector('[data-cy=hamburger]')
+  const logo = document.querySelector('[data-cy=revita-logo]')
+  const nav = document.querySelector('nav.navbar')
+  if (!burger || !logo?.firstChild || !nav) return null
+  const b = burger.getBoundingClientRect()
+  const t = textRect(logo.firstChild)
+  const { fontSize, fontFamily, fontWeight, letterSpacing, color } = getComputedStyle(logo)
+  return {
+    close: { left: b.left, top: b.top, size: b.width },
+    // A line-height equal to the text box puts the glyphs at the box's top edge.
+    word: {
+      left: t.left,
+      top: t.top,
+      lineHeight: `${t.height}px`,
+      fontSize,
+      fontFamily,
+      fontWeight,
+      letterSpacing,
+      color,
+    },
+    navBottom: nav.getBoundingClientRect().bottom,
+  }
+}
 
 /**
  * Sidebar — the left "system" menu (Revita features + info), overlay drawer styled like AppMenu.
@@ -56,16 +91,15 @@ export default function Sidebar() {
 
   const [practiceModalOpen, setPracticeModalOpen] = useState(false)
   const [contactUsOpen, setContactUsOpen] = useState(false)
-  const panelRef = useRef(null)
+  const [anchors, setAnchors] = useState(null)
 
-  // When closed the drawer stays in the DOM (translated off-screen), so mark it `inert` to keep it
-  // non-interactive/non-focusable. Set imperatively (not via a prop) because MUI Box / React 18.3
-  // don't reliably forward an `inert` prop to the DOM node.
-  useEffect(() => {
-    const el = panelRef.current
-    if (!el) return
-    if (open) el.removeAttribute('inert')
-    else el.setAttribute('inert', '')
+  // Re-measure the navbar on open and on resize; kept while closing so the fade-out stays put.
+  useLayoutEffect(() => {
+    if (!open) return undefined
+    const measure = () => setAnchors(measureNavbarAnchors())
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
   }, [open])
 
   const closeSidebar = () => dispatch(sidebarSetOpen(false))
@@ -107,18 +141,19 @@ export default function Sidebar() {
 
   return (
     <>
-      {open && (
-        <Box
-          data-cy="sidebar-overlay"
-          onClick={closeSidebar}
-          sx={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1000,
-            backgroundColor: 'rgba(45, 44, 42, 0.35)',
-          }}
-        />
-      )}
+      <Box
+        data-cy="sidebar-overlay"
+        onClick={closeSidebar}
+        sx={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 1000,
+          backgroundColor: 'rgba(45, 44, 42, 0.35)',
+          opacity: open ? 1 : 0,
+          visibility: open ? 'visible' : 'hidden',
+          transition: `opacity ${FADE}, visibility ${FADE}`,
+        }}
+      />
 
       <ContactUs open={contactUsOpen} setOpen={setContactUsOpen} />
       <PracticeModal open={practiceModalOpen} setOpen={setPracticeModalOpen} />
@@ -126,7 +161,8 @@ export default function Sidebar() {
       <Box
         component="aside"
         data-cy="sidebar-panel"
-        ref={panelRef}
+        // Stays in the DOM when closed (faded out); inert makes it unclickable and unfocusable.
+        inert={!open}
         sx={{
           position: 'fixed',
           top: 0,
@@ -143,165 +179,193 @@ export default function Sidebar() {
           flexDirection: 'column',
           padding: '16px 12px',
           color: colors.ink,
-          transform: open ? 'translateX(0)' : `translateX(-${DRAWER_WIDTH + 40}px)`,
-          transition: 'transform 0.25s ease-in-out',
+          opacity: open ? 1 : 0,
+          visibility: open ? 'visible' : 'hidden',
+          transition: `opacity ${FADE}, visibility ${FADE}`,
         }}
       >
-        {/* Header: close + Revita wordmark */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '4px 12px 16px' }}>
+        {/* Header: X and wordmark over the navbar hamburger and logo; else a plain row. */}
+        <Box
+          sx={
+            anchors
+              ? { height: anchors.navBottom - 8, flexShrink: 0 }
+              : { display: 'flex', alignItems: 'center', gap: '14px', padding: '4px 12px 16px' }
+          }
+        >
           <AppIcon
             src={images.xClose}
-            size={22}
+            size={anchors?.close.size ?? 24}
             role="img"
             aria-label="close"
             aria-hidden={false}
             onClick={closeSidebar}
             data-cy="sidebar-close-hamburger"
-            style={{ cursor: 'pointer' }}
+            style={{
+              cursor: 'pointer',
+              display: 'block',
+              ...(anchors && {
+                position: 'absolute',
+                left: anchors.close.left,
+                top: anchors.close.top,
+              }),
+            }}
           />
-          <span style={{ fontSize: 24, fontWeight: 500, color: colors.ink }}>Revita</span>
+          <span
+            style={
+              anchors
+                ? { position: 'absolute', whiteSpace: 'nowrap', ...anchors.word }
+                : { fontSize: 24, fontWeight: 500, color: colors.ink }
+            }
+          >
+            Revita
+          </span>
         </Box>
 
-        {/* System navigation */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', overflowY: 'auto', flexGrow: 1 }}>
-          <MenuRow
-            icon={<AppIcon src={images.iconHome} size={22} />}
-            selected={isActive('/home') || isActive('/welcome')}
-            onClick={() => go('/home')}
-          >
-            <FormattedMessage id="Home" defaultMessage="Home" />
-          </MenuRow>
-
-          {inTeacherView ? (
-            <>
-              {/* Teacher view: Groups - Add new stories - Library - Lessons */}
-              <MenuRow
-                icon={<AppIcon src={images.users01} size={22} />}
-                selected={isActive('/groups')}
-                onClick={() => go('/groups/teacher')}
-              >
-                <FormattedMessage id="Groups" />
-              </MenuRow>
-              <MenuRow
-                icon={<AppIcon src={images.starBlack} size={22} />}
-                onClick={() => {
-                  dispatch(openAddStoryOptions())
-                  closeSidebar()
-                }}
-              >
-                <FormattedMessage id="add-your-stories" />
-              </MenuRow>
-              <MenuRow
-                data-cy="sidebar-library"
-                icon={<AppIcon src={images.libraryBig} size={22} />}
-                selected={isActive('/library')}
-                onClick={() => go('/library')}
-              >
-                <FormattedMessage id="Library" />
-              </MenuRow>
-              {canAccessLessons && (
-                <MenuRow
-                  icon={<AppIcon src={images.bookOpen} size={22} />}
-                  selected={isActive('/lessons')}
-                  onClick={() => go('/lessons/library')}
-                >
-                  <FormattedMessage id="Lessons" />
-                </MenuRow>
-              )}
-            </>
-          ) : (
-            <>
-              {/* Student view: Continue - Dive In! - Library - Flashcards - Lessons - Essay */}
-              {activityLink && (
-                <MenuRow
-                  icon={<AppIcon src={images.playCircle} size={22} />}
-                  onClick={() => go(activityLink)}
-                >
-                  <FormattedMessage id="continue-activity" />
-                </MenuRow>
-              )}
-              <MenuRow
-                icon={<AppIcon src={images.waves} size={22} />}
-                onClick={() => {
-                  setPracticeModalOpen(true)
-                  closeSidebar()
-                }}
-              >
-                <FormattedMessage id="practice-now" />
-              </MenuRow>
-              <MenuRow
-                data-cy="sidebar-library"
-                icon={<AppIcon src={images.libraryBig} size={22} />}
-                selected={isActive('/library')}
-                onClick={() => go('/library')}
-              >
-                <FormattedMessage id="Library" />
-              </MenuRow>
-              <MenuRow
-                icon={<AppIcon src={images.cardsIcon} size={22} />}
-                selected={isActive('/flashcards')}
-                onClick={() => go('/flashcards/fillin')}
-              >
-                <FormattedMessage id="Flashcards" />
-              </MenuRow>
-              {canAccessLessons && (
-                <MenuRow
-                  icon={<AppIcon src={images.bookOpen} size={22} />}
-                  selected={isActive('/lessons')}
-                  onClick={() => go('/lessons/library')}
-                >
-                  <FormattedMessage id="Lessons" />
-                </MenuRow>
-              )}
-              {hiddenFeatures && (
-                <>
-                  <MenuRow
-                    icon={<AppIcon src={images.edit03} size={22} />}
-                    selected={isActive('/essay-writing')}
-                    onClick={() => go('/essay-writing')}
-                  >
-                    <FormattedMessage id="essay-writing" />
-                  </MenuRow>
-                  <MenuRow
-                    icon={<AppIcon src={images.edit03} size={22} />}
-                    selected={isActive('/writing-clinic')}
-                    onClick={() => go('/writing-clinic')}
-                  >
-                    <FormattedMessage id="writing-clinic-title" defaultMessage="Writing Clinic" />
-                  </MenuRow>
-                  <MenuRow
-                    icon={<MicNoneOutlinedIcon sx={{ fontSize: 22 }} />}
-                    selected={isActive('/speaking-clinic')}
-                    onClick={() => go('/speaking-clinic')}
-                  >
-                    <FormattedMessage id="speaking-clinic-title" defaultMessage="Speaking Clinic" />
-                  </MenuRow>
-                </>
-              )}
-            </>
-          )}
-
-          {/* Quick test is student-only; Progress too, for teachers who can switch views. */}
-          {!inTeacherView && hasAdaptiveTests && (
+        {/* System navigation: groups 20px apart; an absent group leaves no extra gap. */}
+        <Box sx={{ ...MENU_GROUP, gap: '20px', overflowY: 'auto', flexGrow: 1 }}>
+          <Box sx={MENU_GROUP}>
             <MenuRow
-              icon={<AppIcon src={images.trophy01} size={22} />}
-              selected={isActive('/adaptive-test')}
-              onClick={() => go('/adaptive-test')}
+              icon={<AppIcon src={images.iconHome} size={22} />}
+              selected={isActive('/home') || isActive('/welcome')}
+              onClick={() => go('/home')}
             >
-              <FormattedMessage id="adaptive-test" />
+              <FormattedMessage id="Home" defaultMessage="Home" />
             </MenuRow>
-          )}
-          {!hidesStudentProfile && (
-            <MenuRow
-              icon={<AppIcon src={images.rocket} size={22} />}
-              selected={isActive('/profile/progress')}
-              onClick={() => go('/profile/progress')}
-            >
-              <FormattedMessage id="Progress" defaultMessage="Progress" />
-            </MenuRow>
-          )}
+
+            {inTeacherView ? (
+              <>
+                {/* Teacher view: Groups - Add new stories - Library - Lessons */}
+                <MenuRow
+                  icon={<AppIcon src={images.users01} size={22} />}
+                  selected={isActive('/groups')}
+                  onClick={() => go('/groups/teacher')}
+                >
+                  <FormattedMessage id="Groups" />
+                </MenuRow>
+                <MenuRow
+                  icon={<AppIcon src={images.starBlack} size={22} />}
+                  onClick={() => {
+                    dispatch(openAddStoryOptions())
+                    closeSidebar()
+                  }}
+                >
+                  <FormattedMessage id="add-your-stories" />
+                </MenuRow>
+                <MenuRow
+                  data-cy="sidebar-library"
+                  icon={<AppIcon src={images.libraryBig} size={22} />}
+                  selected={isActive('/library')}
+                  onClick={() => go('/library')}
+                >
+                  <FormattedMessage id="Library" />
+                </MenuRow>
+                {canAccessLessons && (
+                  <MenuRow
+                    icon={<AppIcon src={images.bookOpen} size={22} />}
+                    selected={isActive('/lessons')}
+                    onClick={() => go('/lessons/library')}
+                  >
+                    <FormattedMessage id="Lessons" />
+                  </MenuRow>
+                )}
+              </>
+            ) : (
+              <>
+                {/* Student view: Continue - Dive In! - Library - Flashcards - Lessons - Essay */}
+                {activityLink && (
+                  <MenuRow
+                    icon={<AppIcon src={images.playCircle} size={22} />}
+                    onClick={() => go(activityLink)}
+                  >
+                    <FormattedMessage id="continue-activity" />
+                  </MenuRow>
+                )}
+                <MenuRow
+                  icon={<AppIcon src={images.waves} size={22} />}
+                  onClick={() => {
+                    setPracticeModalOpen(true)
+                    closeSidebar()
+                  }}
+                >
+                  <FormattedMessage id="practice-now" />
+                </MenuRow>
+                <MenuRow
+                  data-cy="sidebar-library"
+                  icon={<AppIcon src={images.libraryBig} size={22} />}
+                  selected={isActive('/library')}
+                  onClick={() => go('/library')}
+                >
+                  <FormattedMessage id="Library" />
+                </MenuRow>
+                <MenuRow
+                  icon={<AppIcon src={images.cardsIcon} size={22} />}
+                  selected={isActive('/flashcards')}
+                  onClick={() => go('/flashcards/fillin')}
+                >
+                  <FormattedMessage id="Flashcards" />
+                </MenuRow>
+                {canAccessLessons && (
+                  <MenuRow
+                    icon={<AppIcon src={images.bookOpen} size={22} />}
+                    selected={isActive('/lessons')}
+                    onClick={() => go('/lessons/library')}
+                  >
+                    <FormattedMessage id="Lessons" />
+                  </MenuRow>
+                )}
+                {hiddenFeatures && (
+                  <>
+                    <MenuRow
+                      icon={<AppIcon src={images.edit03} size={22} />}
+                      selected={isActive('/essay-writing')}
+                      onClick={() => go('/essay-writing')}
+                    >
+                      <FormattedMessage id="essay-writing" />
+                    </MenuRow>
+                    <MenuRow
+                      icon={<AppIcon src={images.edit03} size={22} />}
+                      selected={isActive('/writing-clinic')}
+                      onClick={() => go('/writing-clinic')}
+                    >
+                      <FormattedMessage id="writing-clinic-title" defaultMessage="Writing Clinic" />
+                    </MenuRow>
+                    <MenuRow
+                      icon={<MicNoneOutlinedIcon sx={{ fontSize: 22 }} />}
+                      selected={isActive('/speaking-clinic')}
+                      onClick={() => go('/speaking-clinic')}
+                    >
+                      <FormattedMessage
+                        id="speaking-clinic-title"
+                        defaultMessage="Speaking Clinic"
+                      />
+                    </MenuRow>
+                  </>
+                )}
+              </>
+            )}
+
+            {/* Quick test is student-only; Progress too, for teachers who can switch views. */}
+            {!inTeacherView && hasAdaptiveTests && (
+              <MenuRow
+                icon={<AppIcon src={images.trophy01} size={22} />}
+                selected={isActive('/adaptive-test')}
+                onClick={() => go('/adaptive-test')}
+              >
+                <FormattedMessage id="adaptive-test" />
+              </MenuRow>
+            )}
+            {!hidesStudentProfile && (
+              <MenuRow
+                icon={<AppIcon src={images.rocket} size={22} />}
+                selected={isActive('/profile/progress')}
+                onClick={() => go('/profile/progress')}
+              >
+                <FormattedMessage id="Progress" defaultMessage="Progress" />
+              </MenuRow>
+            )}
+          </Box>
           {hiddenFeatures && (
-            <>
+            <Box sx={MENU_GROUP}>
               <MenuRow
                 icon={<AppIcon src={images.fileCheck03} size={22} />}
                 onClick={() => go('/test-construction')}
@@ -320,49 +384,49 @@ export default function Sidebar() {
               >
                 Correction check
               </MenuRow>
-            </>
+            </Box>
           )}
 
-          <Box sx={{ borderTop: '1px solid rgba(45, 44, 42, 0.12)', my: '10px', mx: '12px' }} />
-
-          <MenuRow
-            className="tour-home-help"
-            icon={<AppIcon src={images.helpCircle} size={22} />}
-            href={helpLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={closeSidebar}
-          >
-            <FormattedMessage id="help" />
-          </MenuRow>
-          <MenuRow
-            className="tour-shared-end tour-home-begin-practicing"
-            data-cy="sidebar-start-tour"
-            icon={<AppIcon src={images.route} size={22} />}
-            onClick={handleTourStart}
-          >
-            <FormattedMessage id="start-tour" />
-          </MenuRow>
-          <MenuRow
-            icon={<AppIcon src={images.asterisk02} size={22} />}
-            href="https://revitaai.github.io/"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-cy="about-button"
-            onClick={closeSidebar}
-          >
-            <FormattedMessage id="about" />
-          </MenuRow>
-          <MenuRow
-            icon={<AppIcon src={images.mail05} size={22} />}
-            data-cy="navbar-tc-button"
-            onClick={() => {
-              setContactUsOpen(true)
-              closeSidebar()
-            }}
-          >
-            <FormattedMessage id="contact-us" />
-          </MenuRow>
+          <Box sx={MENU_GROUP}>
+            <MenuRow
+              className="tour-home-help"
+              icon={<AppIcon src={images.helpCircle} size={22} />}
+              href={helpLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={closeSidebar}
+            >
+              <FormattedMessage id="help" />
+            </MenuRow>
+            <MenuRow
+              className="tour-shared-end tour-home-begin-practicing"
+              data-cy="sidebar-start-tour"
+              icon={<AppIcon src={images.route} size={22} />}
+              onClick={handleTourStart}
+            >
+              <FormattedMessage id="start-tour" />
+            </MenuRow>
+            <MenuRow
+              icon={<AppIcon src={images.asterisk02} size={22} />}
+              href="https://revitaai.github.io/"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cy="about-button"
+              onClick={closeSidebar}
+            >
+              <FormattedMessage id="about" />
+            </MenuRow>
+            <MenuRow
+              icon={<AppIcon src={images.mail05} size={22} />}
+              data-cy="navbar-tc-button"
+              onClick={() => {
+                setContactUsOpen(true)
+                closeSidebar()
+              }}
+            >
+              <FormattedMessage id="contact-us" />
+            </MenuRow>
+          </Box>
           <MenuRow
             icon={<AppIcon src={images.activityHeart} size={22} />}
             href="https://revitaai.github.io/SERVER-STATUS.html"
