@@ -1,4 +1,5 @@
-import React, { forwardRef } from 'react'
+import React, { Children, forwardRef } from 'react'
+import { FormattedMessage } from 'react-intl'
 import { Button } from '@mui/material'
 import { styled } from '@mui/material/styles'
 import { colors, font, shape } from 'Assets/mui_theme/designTokens'
@@ -28,9 +29,10 @@ import { colors, font, shape } from 'Assets/mui_theme/designTokens'
  * multiline (long text wraps onto several rows), sx (wins over variant/size styles), plus
  * type/onClick/disabled/className/data-cy/children.
  *
- * Every size has a fixed height, so by default text longer than the button spills out of it. Pass
- * `multiline` where the label can be long (answer options, user content): the size's height becomes
- * a minimum, the text wraps and stays centred, and a single-line label keeps the same height.
+ * Every size has a fixed height, so by default a label too long for the button stays on one line
+ * and ends in "…". Pass `multiline` where the whole label must show (answer options, user content):
+ * the size's height becomes a minimum, the text wraps and stays centred, and a single-line label
+ * keeps the same height.
  *   multiline            - keeps the pill radius (999), so a wrapped button turns into a stadium
  *   multiline="rounded"  - the radius a one-row pill shows (half the size's height: 12/18/24px), so
  *                          a wrapped button is a rounded rectangle with the standard button's corners
@@ -177,6 +179,34 @@ const withHoverColor = variantSx => ({
   '&:hover': { color: variantSx.color, ...variantSx['&:hover'] },
 })
 
+// Text children: strings, numbers and FormattedMessage; anything else (icons, spinners) is left as is.
+const isText = child =>
+  typeof child === 'string' || typeof child === 'number' || child?.type === FormattedMessage
+
+// Wraps each run of text children in a one-line label that ends in "…" when it doesn't fit.
+const withEllipsisLabels = children => {
+  const out = []
+  let run = []
+  const flush = () => {
+    if (!run.length) return
+    out.push(
+      <span key={`label-${out.length}`} className="app-button-label">
+        {run}
+      </span>,
+    )
+    run = []
+  }
+  Children.toArray(children).forEach(child => {
+    if (isText(child)) run.push(child)
+    else {
+      flush()
+      out.push(child)
+    }
+  })
+  flush()
+  return out
+}
+
 const StyledButton = styled(Button)({
   textTransform: 'none',
   borderRadius: shape.buttonRadius,
@@ -184,6 +214,14 @@ const StyledButton = styled(Button)({
   lineHeight: 1.2,
   boxShadow: 'none',
   gap: 8,
+  // Never wider than its container, so a long label shrinks into "…" instead of overflowing.
+  maxWidth: '100%',
+  '& .app-button-label': {
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
   transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
   '&:hover': { boxShadow: 'none' },
   '& img, & > svg': { width: 24, height: 24 },
@@ -215,7 +253,7 @@ const AppButton = forwardRef(
         sx={[sizeSx, variantSx, ...userSx]}
         {...rest}
       >
-        {children}
+        {multiline ? children : withEllipsisLabels(children)}
       </StyledButton>
     )
   },
