@@ -396,6 +396,7 @@ export default function NavBar() {
           // 40px at both ends on desktop; the compact bar keeps its tight padding.
           padding: tinyWindow ? '8px 14px 8px 8px' : '8px 40px',
           flexWrap: 'nowrap',
+          borderBottom: `1px solid ${colors.cardBorder}`,
           background: isStaging
             ? `linear-gradient(to bottom, #FF0900 0 7px, ${colors.card} 7px)`
             : colors.card,

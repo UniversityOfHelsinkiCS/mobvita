@@ -190,7 +190,9 @@ $menu-hover: $color-menu-hover;
 
   // Same hover as the dashboard items: Figma "Shadow Mid" (designTokens `shadow.mid`).
   &:hover {
-    box-shadow: 0 13px 60px 6px rgba(0, 49, 79, 0.35);
+    box-shadow: 0 6px 30px 5px rgba(57, 47, 30, 0.20);
+    transition: box-shadow 0.2s ease;
+    z-index: 10000;
   }
 
   // Hidden until hover or selection; hover is the only way to reach it on folders with subfolders.
@@ -382,7 +384,9 @@ $menu-hover: $color-menu-hover;
 
   // Same hover shadow as the folders and the dashboard items.
   &:hover {
-    box-shadow: 0 13px 60px 6px rgba(0, 49, 79, 0.35) !important;
+    box-shadow: 0 6px 30px 5px rgba(57, 47, 30, 0.20) !important;
+    transition: box-shadow 0.2s ease;
+    z-index: 1500;
   }
 }
 

@@ -54,7 +54,13 @@ const HomeviewButton = ({
   permanent = false,
 }) => {
   const button = (
-    <AppActionCard onClick={handleClick} data-cy={dataCy} icon={<img src={imgSrc} alt={altText} />}>
+    <AppActionCard
+      onClick={handleClick}
+      data-cy={dataCy}
+      icon={<img src={imgSrc} alt={altText} />}
+      // Corner rounding of the home cards (999px = full pill).
+      sx={{ borderRadius: '30px' }}
+    >
       <FormattedMessage id={translationKey} />
       {beta_feature && (
         <sup>
