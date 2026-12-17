@@ -26,6 +26,8 @@ import { colors, shape } from 'Assets/mui_theme/designTokens'
 const DRAWER_WIDTH = 320
 const FADE = '0.35s ease-in-out'
 const MENU_GROUP = { display: 'flex', flexDirection: 'column' }
+const MENU_ICON = 22
+const LIST_PAD = 20
 
 // Text box of a text node, which the wordmark copy has to cover exactly.
 const textRect = node => {
@@ -92,6 +94,9 @@ export default function Sidebar() {
   const [practiceModalOpen, setPracticeModalOpen] = useState(false)
   const [contactUsOpen, setContactUsOpen] = useState(false)
   const [anchors, setAnchors] = useState(null)
+  // Menu icons centred under the X; on narrow bars the list inset shrinks, keeping 8px in the row.
+  const iconLeft = anchors && anchors.close.left + (anchors.close.size - MENU_ICON) / 2
+  const listPadLeft = anchors ? Math.min(LIST_PAD, Math.max(0, iconLeft - 8)) : LIST_PAD
 
   // Re-measure the navbar on open and on resize; kept while closing so the fade-out stays put.
   useLayoutEffect(() => {
@@ -177,7 +182,7 @@ export default function Sidebar() {
           boxShadow: '0 12px 40px rgba(0, 0, 0, 0.18)',
           display: 'flex',
           flexDirection: 'column',
-          padding: '16px 12px',
+          padding: '28px 0',
           color: colors.ink,
           opacity: open ? 1 : 0,
           visibility: open ? 'visible' : 'hidden',
@@ -222,7 +227,16 @@ export default function Sidebar() {
         </Box>
 
         {/* System navigation: groups 20px apart; an absent group leaves no extra gap. */}
-        <Box sx={{ ...MENU_GROUP, gap: '20px', overflowY: 'auto', flexGrow: 1 }}>
+        <Box
+          sx={{
+            ...MENU_GROUP,
+            gap: '20px',
+            overflowY: 'auto',
+            flexGrow: 1,
+            padding: `0 ${LIST_PAD}px 0 ${listPadLeft}px`,
+            ...(anchors && { '& .app-menu-row': { paddingLeft: `${iconLeft - listPadLeft}px` } }),
+          }}
+        >
           <Box sx={MENU_GROUP}>
             <MenuRow
               icon={<AppIcon src={images.iconHome} size={22} />}
