@@ -476,20 +476,11 @@
   }
 }
 
-// User-created word notes: the .message-notes bubble, tinted to set it apart from feedback notes.
-.message-user-note {
-  position: relative;
-  flex-direction: column; // stack header (author / actions) above the body (text)
-  align-items: stretch;
-  gap: 4px;
-  background-color: #fff6da;
-  border: 1px solid #e3c878;
-
-  // Header row: author on the left, edit/delete on the right, kept out of the note text's way.
+// User-created word notes inside a `controlled-note` ChatBubble (UserNotes in CombinedChatbot.js).
+.user-note-bubble {
   .note-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 0.5rem;
   }
 
@@ -499,47 +490,21 @@
     color: #6b6b6b;
   }
 
-  .note-actions {
-    display: flex;
-    gap: 0.25rem;
-    margin-left: auto; // pin to the right even when there's no author on the left
-
-    .note-action-icon {
-      margin: 0 !important;
-      font-size: 0.95em;
-      cursor: pointer;
-      opacity: 0.5;
-      text-shadow: none !important;
-      transition: opacity 0.15s ease, color 0.15s ease;
-
-      &:hover {
-        opacity: 0.95;
-      }
-
-      &.trash:hover {
-        color: #db2828;
-      }
-    }
-  }
-
-  // Body row: text takes the available width and wraps; the public icon stays to its right.
-  .note-body {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.4rem;
-  }
-
   .user-note-text {
-    flex: 1;
-    min-width: 0;
     white-space: pre-wrap;
     word-break: break-word;
   }
 
+  // Sits inline after the last word; text-bottom centres the 16px icon in the 18px line.
+  .note-public-badge {
+    display: inline-flex;
+    vertical-align: text-bottom;
+    margin-left: 0.4em;
+  }
+
   .note-public-icon {
-    flex-shrink: 0;
-    margin-left: 0.4rem;
-    font-size: 1em;
+    display: block;
+    font-size: 16px;
     color: #9b9b9b; // not colored (plain look, no teal fill)
     cursor: default;
   }

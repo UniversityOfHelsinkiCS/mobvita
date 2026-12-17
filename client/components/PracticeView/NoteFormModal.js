@@ -61,7 +61,9 @@ const NoteFormModal = ({ open, onClose, onSubmit, initialText = '', initialPubli
         />
         {canMakePublic && (
           <div style={{ marginTop: '.25rem', marginBottom: '.75rem' }}>
+            {/* MUI offsets the label -11px for checkbox padding; the checkbox has none, so reset it. */}
             <FormControlLabel
+              sx={{ ml: 0 }}
               label={intl.formatMessage({ id: 'public-note-checkbox' })}
               control={
                 <AppCheckbox

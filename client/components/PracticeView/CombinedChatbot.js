@@ -175,6 +175,7 @@ const MweLemma = ({ mwe, onKnow, onDontKnow }) => {
   )
 }
 
+// The focused word's user notes as chat bubbles; own notes are editable, public ones get a badge.
 const UserNotes = ({ notes, onEdit, onDelete, busy }) => {
   if (!notes.length && !busy) return null
   return (
@@ -185,6 +186,7 @@ const UserNotes = ({ notes, onEdit, onDelete, busy }) => {
           <ChatBubble
             key={note.threadId || index}
             variant="controlled-note"
+            className="user-note-bubble"
             onEdit={note.isOwn ? () => onEdit(note) : undefined}
             onRemove={note.isOwn ? () => onDelete(note) : undefined}
             editDataCy="chatbot-user-note-edit-icon"
@@ -201,7 +203,7 @@ const UserNotes = ({ notes, onEdit, onDelete, busy }) => {
               <span className="user-note-text">{note.text}</span>
               {note.isPublic && (
                 <CustomTooltip title={<FormattedMessage id="public-note-checkbox" />}>
-                  <span style={{ display: 'inline-flex' }}>
+                  <span className="note-public-badge">
                     <PeopleIcon className="note-public-icon" fontSize="small" />
                   </span>
                 </CustomTooltip>
@@ -312,7 +314,9 @@ const CombinedChatbot = ({
   const notePathname = useLocation().pathname
   const isGroupContext = notePathname.includes('group')
   const isLessonContext = notePathname.includes('lesson')
-  const canMakePublic = isGroupContext && !!noteUser?.is_teacher
+  // Teachers may publish notes on group stories and on private-library (non-public) stories.
+  const isPrivateLibraryStory = !isGroupContext && !!storyFocused && !storyFocused.public
+  const canMakePublic = !!noteUser?.is_teacher && (isGroupContext || isPrivateLibraryStory)
   const annotationPending = useSelector(({ stories }) => Boolean(stories.annotationPending))
 
   const noteWordId =
