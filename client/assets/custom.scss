@@ -815,10 +815,11 @@ body,
     }
   }
 
+  // 40px from the hamburger, and 20px + the container's 20px gap = 40px to the flag.
   &-revita-logo {
     color: black !important;
-    margin-left: 1.5em;
-    margin-right: 3em;
+    margin-left: 40px;
+    margin-right: 20px;
     font-size: 42px;
 
     @media (max-width: 850px) {
@@ -838,22 +839,14 @@ body,
     }
   }
 
-  // The flag's own rounded rectangle (the SVGs are 38x22), not cropped to a circle.
+  // Plain rectangle (the SVGs are 38x22): no rounding and no border of our own.
   &-flag {
     display: block;
-    box-sizing: content-box;
     width: auto;
     height: 22px;
-    border-radius: 6px;
-    border: 2px solid transparent;
-    transition: border-color 0.15s ease;
 
     @media (max-width: $breakpoint-sheet) {
       height: 18px;
-    }
-
-    &:hover {
-      border-color: $btn-highlight-color-primary;
     }
   }
 
@@ -863,8 +856,9 @@ body,
     }
   }
 
+  // The nav's own 40px padding is the left margin on desktop.
   .sidebar-hamburger {
-    margin-left: 16px;
+    margin-left: 0;
     @media (max-width: $breakpoint-sheet) {  
       margin-left: 4px;
       margin-right: 4px;
