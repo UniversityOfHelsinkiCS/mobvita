@@ -822,13 +822,8 @@ body,
     margin-right: 20px;
     font-size: 42px;
 
-    @media (max-width: 850px) {
-      margin-left: 0.5em;
-      margin-right: 1em;
-    }
-
+    // Narrower desktops tighten only the gap to the flag; the 40px from the hamburger stays.
     @media (max-width: 1050px) {
-      margin-left: 0.3em;
       margin-right: 0.5em;
     }
 

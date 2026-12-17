@@ -82,7 +82,7 @@ const NavGroup = styled('div')({
   alignItems: 'center',
 })
 
-// Fixed top bar plus an in-flow spacer of its height.
+// Fixed top bar plus an in-flow spacer of its exact (fractional) height.
 // With hideOnScroll it slides away while scrolling down.
 const FixedTopBar = ({ hideOnScroll, children }) => {
   const barRef = useRef(null)
@@ -91,8 +91,10 @@ const FixedTopBar = ({ hideOnScroll, children }) => {
 
   useLayoutEffect(() => {
     const bar = barRef.current
-    setHeight(bar.offsetHeight)
-    const observer = new ResizeObserver(() => setHeight(bar.offsetHeight))
+    // Not offsetHeight: it rounds 57.75 up to 58, and that extra 0.25px always shows a scrollbar.
+    const measure = () => setHeight(bar.getBoundingClientRect().height)
+    measure()
+    const observer = new ResizeObserver(measure)
     observer.observe(bar)
     return () => observer.disconnect()
   }, [])
@@ -387,7 +389,9 @@ export default function NavBar() {
     <FixedTopBar hideOnScroll={smallWindow}>
       <Box
         component="nav"
-        className="navbar"
+        // mui-fixed: while a menu hides the scrollbar, MUI adds its width to this padding, so the
+        // items stay put and the background still runs to the edge.
+        className="navbar mui-fixed"
         style={{
           // 40px at both ends on desktop; the compact bar keeps its tight padding.
           padding: tinyWindow ? '8px 14px 8px 8px' : '8px 40px',
