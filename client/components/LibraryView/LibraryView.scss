@@ -35,12 +35,6 @@ $menu-hover: $color-menu-hover;
 // ≤768px the assistant is a bottom sheet (HelperSidebar.scss): the card goes full width and
 // reserves the sheet + its 30px tab at the bottom: 40vh open, the 64px header collapsed.
 @media (max-width: $breakpoint-sheet) {
-  // Tabs and the main card run edge to edge: no side padding, on the library page only.
-  .application-content:has(.library-dashboard) {
-    padding-left: 0px;
-    padding-right: 0px;
-  }
-
   .library-dashboard,
   .library-dashboard.sidebar-pushed {
     margin-right: 0;

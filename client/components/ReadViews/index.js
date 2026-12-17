@@ -539,7 +539,7 @@ const ReadViews = ({ match }) => {
             sx={{
               backgroundColor: colors.card,
               borderRadius: '30px',
-              padding: { xs: '1em', sm: '1.5em' },
+              padding: { xs: '16px', sm: '24px' },
               marginBottom: '1em',
             }}
             style={getTextStyle(learningLanguage)}

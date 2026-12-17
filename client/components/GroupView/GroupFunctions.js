@@ -165,7 +165,8 @@ const GroupFunctions = ({
                 data-cy="group-stories-button"
               >
                 <AppIcon src={images.bookOpen} size={20} />
-                <FormattedMessage id="Stories" /> <span>({group.stories.length})</span>
+                <FormattedMessage id="Stories" />{' '}
+                <span className="group-function-count">({group.stories.length})</span>
               </AppButton>
             )}
             {isTeaching && teacherView && (
@@ -177,7 +178,8 @@ const GroupFunctions = ({
                 onClick={handlePeopleClick}
               >
                 <AppIcon src={images.users01} size={20} />
-                <FormattedMessage id="people" /> <span>({group.students.length})</span>
+                <FormattedMessage id="people" />{' '}
+                <span className="group-function-count">({group.students.length})</span>
               </AppButton>
             )}
             {isTeaching && teacherView && (

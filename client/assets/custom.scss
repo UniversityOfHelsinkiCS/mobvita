@@ -352,10 +352,16 @@ body,
 .application-content {
   min-height: calc(100vh - #{$navbar-height} - #{$footer-height});
   width: 100%;
-  padding-right: map.get($spacing, 'xs');
-  padding-left: 1.7em;
-  padding-top: 1.7em;
+  padding-left: 24px;
+  padding-right: 24px;
+  padding-top: 24px;
   background-color: var(--app-bg-color);
+
+  // Phones and tablets: a narrow 8px on both sides, on every page.
+  @media (max-width: $breakpoint-sheet) {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
 }
 
 .blue-bg {
@@ -1455,9 +1461,12 @@ label.file-upload-btn {
 .group-container {
   max-width: 1024px;
   margin: auto;
-  padding-left: 1em;
-  padding-right: 1em;
-  padding-bottom: 1em;
+  padding: 0 24px 14px;
+
+  // Phones and tablets: 8px sides and bottom.
+  @media (max-width: $breakpoint-sheet) {
+    padding: 0 0 8px;
+  }
 
   &.nogroups {
     margin-top: 0;
@@ -2770,7 +2779,9 @@ label.file-upload-btn {
     height: 20px;
   }
 
-  span:last-child {
+  // The muted "(n)" count after Stories / People; a class, not :last-child, which MUI's
+  // ripple span (mounted on first hover) and the label wrapper both shift.
+  .group-function-count {
     color: #9d9b92;
   }
 }

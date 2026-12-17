@@ -153,7 +153,7 @@ export default function Sidebar() {
           position: 'fixed',
           inset: 0,
           zIndex: 1000,
-          backgroundColor: 'rgba(45, 44, 42, 0.35)',
+
           opacity: open ? 1 : 0,
           visibility: open ? 'visible' : 'hidden',
           transition: `opacity ${FADE}, visibility ${FADE}`,

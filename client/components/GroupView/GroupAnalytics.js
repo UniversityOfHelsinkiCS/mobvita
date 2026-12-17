@@ -260,7 +260,7 @@ const GroupAnalytics = ({ role }) => {
           color: colors.ink,
           border: `none`,
           borderRadius: '20px',
-          p: { xs: '12px', sm: '20px' },          
+          p: { xs: '12px', sm: '20px' },
         }}
       >
         <div className="group-analytics-top">

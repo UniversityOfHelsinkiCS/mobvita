@@ -390,7 +390,7 @@ const GroupView = () => {
           <Spinner fullHeight spinnerColor={colors.ink} size={60} />
         ) : (
           <>
-            <Box data-cy="group-list" sx={{ px: '1rem' }}>
+            <Box data-cy="group-list">
               <AddToGroup groupId={addToGroupId} setGroupId={setAddToGroupId} />
               <ConfirmationWarning
                 open={!!deleteGroupId}
