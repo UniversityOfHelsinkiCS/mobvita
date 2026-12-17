@@ -53,12 +53,7 @@ $app-bg-color: #c1dce6; // 2026 redesign panel blue (colors.panel); matches the 
 
 // button-related colors
 $btn-color-primary: rgb(50, 170, 248);
-$btn-color-primary-disabled: rgb(142, 187, 249);
 $btn-highlight-color-primary: rgb(255, 209, 80);
-$btn-border-primary: 1px solid rgb(112, 114, 120);
-$btn-border-color-primary: rgb(112, 114, 120);
-$btn-border-radius-primary: 10px;
-$button-border-color: #76c8d4; // Currently only 'Check answers' button
 
 $sidebar-swipeable-width: 1em;
 $navbar-height: 4.125em;
@@ -86,66 +81,47 @@ body,
   background-color: var(--app-bg-color);
 }
 
-// HELPERS
-@each $size, $value in $spacing {
+// HELPERS (legacy). Each loop lists only the sizes still in use; add one back if you need it.
+@each $size in ('sm', 'nm', 'lg', 'xl') {
   .pt-#{$size} {
-    padding-top: $value;
+    padding-top: map.get($spacing, $size);
   }
 }
 
-@each $size, $value in $spacing {
+@each $size in ('sm', 'nm', 'lg', 'xl') {
   .pb-#{$size} {
-    padding-bottom: $value;
+    padding-bottom: map.get($spacing, $size);
   }
 }
 
-@each $size, $value in $spacing {
+@each $size in ('sm') {
   .pr-#{$size} {
-    padding-right: $value;
+    padding-right: map.get($spacing, $size);
   }
 }
 
-@each $size, $value in $spacing {
+@each $size in ('sm', 'nm') {
   .pl-#{$size} {
-    padding-left: $value;
+    padding-left: map.get($spacing, $size);
   }
 }
 
-@each $size, $value in $spacing {
+@each $size in ('sm', 'nm', 'lg') {
   .ps-#{$size} {
-    padding-left: $value;
-    padding-right: $value;
+    padding-left: map.get($spacing, $size);
+    padding-right: map.get($spacing, $size);
   }
 }
 
-@each $size, $value in $spacing {
+@each $size in ('nm', 'lg') {
   .mt-#{$size} {
-    margin-top: $value;
+    margin-top: map.get($spacing, $size);
   }
 }
 
-@each $size, $value in $spacing {
+@each $size in ('nm', 'lg') {
   .mb-#{$size} {
-    margin-bottom: $value;
-  }
-}
-
-@each $size, $value in $spacing {
-  .mr-#{$size} {
-    margin-right: $value;
-  }
-}
-
-@each $size, $value in $spacing {
-  .ml-#{$size} {
-    margin-left: $value;
-  }
-}
-
-@each $size, $value in $spacing {
-  .my-#{$size} {
-    margin-top: $value;
-    margin-bottom: $value;
+    margin-bottom: map.get($spacing, $size);
   }
 }
 
@@ -155,32 +131,20 @@ body,
 
 .auto {
   margin: auto;
-
-  &-right {
-    margin-right: auto;
-  }
-
-  &-left {
-    margin-left: auto;
-  }
-
-  &-top {
-    margin-top: auto;
-  }
 }
 
-@each $size, $value in $spacing {
+@each $size in ('sm', 'nm') {
   .gap-row-#{$size} {
     & > :not(:last-child) {
-      margin-bottom: $value;
+      margin-bottom: map.get($spacing, $size);
     }
   }
 }
 
-@each $size, $value in $spacing {
+@each $size in ('sm', 'nm') {
   .gap-col-#{$size} {
     & > :not(:last-child) {
-      margin-right: $value;
+      margin-right: map.get($spacing, $size);
     }
   }
 }
@@ -198,10 +162,6 @@ body,
   align-items: flex-end;
 }
 
-.align-self-end {
-  align-self: flex-end;
-}
-
 .flex-reverse {
   display: flex;
   flex-direction: row-reverse;
@@ -210,10 +170,6 @@ body,
 .flex-column-reverse {
   display: flex;
   flex-direction: column-reverse;
-}
-
-.align-right {
-  text-align: right;
 }
 
 .space-between {
@@ -231,28 +187,8 @@ body,
   justify-content: center;
 }
 
-.justify-end {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.wrap {
-  flex-wrap: wrap;
-}
-
 .grow {
   flex-grow: 1;
-}
-
-.grow-children {
-  & > * {
-    flex-basis: 0;
-    flex-grow: 1;
-  }
-}
-
-.flex-static-size {
-  flex: 0 0 auto;
 }
 
 .align-start {
@@ -282,12 +218,6 @@ body,
   font-family: var(--font-content);
 }
 
-.bold-italics {
-  font-size: 14px;
-  font-weight: 600;
-  font-style: italic;
-}
-
 // Reads `--font-language` first on purpose: this class sits on a descendant of the getTextStyle()
 // container, so a bare `--font-content` would outrank the inherited per-language face.
 .practice-text {
@@ -313,13 +243,6 @@ body,
   font-style: italic;
 }
 
-.auto-overflow {
-  overflow: auto;
-}
-
-.full-width {
-  width: 100%;
-}
 
 // 2026 design-system toasts: every toast is a cream card with ink text. Overriding toastify's own
 // variables makes the card win regardless of stylesheet load order.
