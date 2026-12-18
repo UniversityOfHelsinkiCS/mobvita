@@ -432,8 +432,8 @@ const ReadViews = ({ match }) => {
       </div>
     ) : null
 
-  // Story card toolbar: back + practice CTA left, edit/delete, info and settings right. Group
-  // preview/review have no edit/delete there; those live in the story dialog.
+  // Story toolbar: back left; practice CTA or teacher edit/delete centred; info, settings right.
+  // Group preview/review have no edit/delete there; those live in the story dialog.
   const PreviewToolbar = () => {
     if (!preProcessingReady) return null
     const onGroupRoute = isGroupReview || isGroupPreview
@@ -473,7 +473,8 @@ const ReadViews = ({ match }) => {
     return (
       <Box
         sx={{
-          display: 'flex',
+          display: { xs: 'flex', sm: 'grid' },
+          gridTemplateColumns: '1fr auto 1fr',
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
@@ -481,19 +482,25 @@ const ReadViews = ({ match }) => {
           marginBottom: '1.25em',
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.75em' }}>
-          <AppIconButton
-            as={Link}
-            to="/library"
-            state={{ restoreFolder: true }}
-            icon={images.arrowLeft}
-            label={intl.formatMessage({ id: 'back-to-library' })}
-            data-cy="story-preview-back"
-          />
-          {practiceCta}
-        </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.75em' }}>
-          {!onGroupRoute && <StoryFunctionsDropdown />}
+        <AppIconButton
+          as={Link}
+          to="/library"
+          state={{ restoreFolder: true }}
+          icon={images.arrowLeft}
+          label={intl.formatMessage({ id: 'back-to-library' })}
+          data-cy="story-preview-back"
+          sx={{ justifySelf: 'start' }}
+        />
+        {practiceCta || (!onGroupRoute && <StoryFunctionsDropdown />)}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.75em',
+            gridColumn: 3,
+            justifySelf: 'end',
+          }}
+        >
           <StoryInfoButton story={routeStory} storyId={id} />
           {!routeStory?.control_story && (
             <CustomTooltip title={intl.formatMessage({ id: 'customize-story-practice-EXPLAIN' })}>
@@ -532,7 +539,7 @@ const ReadViews = ({ match }) => {
             sx={{
               backgroundColor: colors.card,
               borderRadius: '30px',
-              padding: { xs: '1em', sm: '1.5em' },
+              padding: { xs: '16px', sm: '24px' },
               marginBottom: '1em',
             }}
             style={getTextStyle(learningLanguage)}

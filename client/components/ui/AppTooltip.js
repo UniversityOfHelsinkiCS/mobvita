@@ -18,6 +18,7 @@ import { colors } from 'Assets/mui_theme/designTokens'
  *   values   : interpolation values for the i18n message.
  *   title    : raw node used when there is no `keyId`.
  *   maxWidth : max width of the bubble (default 260).
+ *   variant  : 'inverse' for the dark compact bubble (dashboard items); default is the white one.
  *
  * Every other prop (placement, arrow, enterDelay, disableInteractive, …) is forwarded to MUI. If
  * there is no resolvable title the trigger is rendered without a tooltip wrapper.
@@ -29,9 +30,11 @@ const StyledTooltip = styled(
     // forwarded onto the DOM popper.
     // eslint-disable-next-line no-unused-vars
     maxWidth,
+    // eslint-disable-next-line no-unused-vars
+    variant,
     ...props
   }) => <Tooltip {...props} classes={{ popper: className }} />,
-)(({ maxWidth = 260 }) => ({
+)(({ maxWidth = 260, variant }) => ({
   [`& .${tooltipClasses.tooltip}`]: {
     backgroundColor: '#ffffff',
     color: colors.ink,
@@ -47,9 +50,21 @@ const StyledTooltip = styled(
     '& ul': { margin: '0.3em 0 0', paddingLeft: '1.1em' },
     '& li': { marginBottom: '0.15em' },
     '& b': { fontWeight: 700 },
+    // Inverse: dark compact bubble, 12px regular text on a 16px line, no border or shadow.
+    ...(variant === 'inverse' && {
+      backgroundColor: colors.ink,
+      color: colors.card,
+      fontSize: 12,
+      fontWeight: 500,
+      lineHeight: '16px',
+      padding: '8px 12px',
+      borderRadius: 8,
+      border: 'none',
+      filter: 'none',
+    }),
   },
   [`& .${tooltipClasses.arrow}`]: {
-    color: '#ffffff',
+    color: variant === 'inverse' ? colors.ink : '#ffffff',
   },
 }))
 

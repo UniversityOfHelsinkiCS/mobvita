@@ -1,10 +1,11 @@
 import React from 'react'
 import { styled } from '@mui/material/styles'
-import { colors } from 'Assets/mui_theme/designTokens'
+import { colors, shadow } from 'Assets/mui_theme/designTokens'
 
 /**
  * AppActionCard — a full-width cream "action" button (icon + label) used for the HomeView activity
- * list. Pass `icon` (a node, usually an <img>) and the label as children.
+ * list. Pass `icon` (a node, usually an <img>) and the label as children. The icon sits in a fixed
+ * 36x36 box at its own drawn size, so artwork of any size lines up without being stretched.
  */
 const StyledCard = styled('button')({
   display: 'flex',
@@ -17,27 +18,35 @@ const StyledCard = styled('button')({
   borderRadius: '999px',
   cursor: 'pointer',
   textAlign: 'left',
-  fontSize: '24px',
+  fontSize: '26px',
   fontWeight: 500,
   color: colors.ink,
-  boxShadow: '0 2px 10px rgba(0, 0, 0, 0.06)',
   transition: 'box-shadow 0.15s ease, transform 0.15s ease',
-  '&:hover': { boxShadow: '0 4px 16px rgba(0, 0, 0, 0.12)' },
+  position: 'relative',
+  '&:hover': { boxShadow: shadow.mid, zIndex: 1 },
   '&:active': { transform: 'scale(0.995)' },
   '&:disabled': { opacity: 0.5, cursor: 'default', boxShadow: 'none' },
-  '& img, & svg': {
-    width: 40,
-    height: 40,
+  '& .app-action-card-icon': {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 36,
+    height: 36,
     flexShrink: 0,
-    transition: 'transform 0.15s ease',
   },
-  '&:hover img, &:hover svg': { transform: 'scale(1.18)' },
+  // Natural size, capped at the box: a 36px artboard fills it, a smaller one is centred in it.
+  '& .app-action-card-icon > img, & .app-action-card-icon > svg': {
+    width: 'auto',
+    height: 'auto',
+    maxWidth: 36,
+    maxHeight: 36,
+  },
 })
 
 // forwardRef so a wrapping MUI Tooltip (CustomTooltip) can anchor to the card and show on hover.
 const AppActionCard = React.forwardRef(({ icon, children, ...rest }, ref) => (
   <StyledCard ref={ref} type="button" {...rest}>
-    {icon}
+    <span className="app-action-card-icon">{icon}</span>
     <span>{children}</span>
   </StyledCard>
 ))

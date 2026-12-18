@@ -329,8 +329,9 @@ $homeview-progress-track: #e4e1d3;
     border-color 0.15s ease;
 
   &:hover {
-    background-color: $color-card;
-    border-color: $color-focus;
+    box-shadow: 0 6px 30px 5px rgba(57, 47, 30, 0.20) !important;
+    transition: box-shadow 0.2s ease;
+    z-index: 1;
   }
 }
 
@@ -355,9 +356,9 @@ $homeview-progress-track: #e4e1d3;
   align-items: center;
   flex-wrap: wrap;
   column-gap: 10px;
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 500;
-  line-height: 28px;
+  line-height: 22px;
   color: $color-ink;
 }
 

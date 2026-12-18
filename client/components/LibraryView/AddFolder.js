@@ -13,9 +13,10 @@ import {
   pillOutlineSx,
 } from 'Components/ui/sx'
 import { images } from 'Utilities/common'
+import { colors } from 'Assets/mui_theme/designTokens'
 
-// The library's add-folder button (icon-only with `iconOnly`) and its 539px dialog.
-const AddFolder = ({ existingFolderNames, onAddFolder, iconOnly = false }) => {
+// The library's add-folder tile (a folder card, last in the folder grid) and its dialog.
+const AddFolder = ({ existingFolderNames, onAddFolder }) => {
   const intl = useIntl()
   const [open, setOpen] = useState(false)
   const [folderName, setFolderName] = useState('')
@@ -49,16 +50,17 @@ const AddFolder = ({ existingFolderNames, onAddFolder, iconOnly = false }) => {
 
   return (
     <>
-      <AppButton
-        variant="tan"
-        className={`library-action-button${iconOnly ? ' library-action-button--icon' : ''}`}
+      <button
+        type="button"
+        className="library-folder-card library-folder-card-add"
         onClick={openDialog}
         data-cy="add-folder-button"
-        aria-label={iconOnly ? intl.formatMessage({ id: 'add-folder' }) : undefined}
       >
-        <AppIcon src={images.folderPlus} size={24} />
-        {!iconOnly && intl.formatMessage({ id: 'add-folder' })}
-      </AppButton>
+        <span className="library-folder-content">
+          <AppIcon src={images.folderPlus} size={36} color={colors.folderIconStroke} className="library-folder-icon" />
+          <span className="library-folder-name">{intl.formatMessage({ id: 'add-folder' })}</span>
+        </span>
+      </button>
 
       <AppDialog
         open={open}

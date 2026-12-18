@@ -1,4 +1,5 @@
-import React, { forwardRef } from 'react'
+import React, { Children, forwardRef } from 'react'
+import { FormattedMessage } from 'react-intl'
 import { Button } from '@mui/material'
 import { styled } from '@mui/material/styles'
 import { colors, font, shape } from 'Assets/mui_theme/designTokens'
@@ -20,17 +21,20 @@ import { colors, font, shape } from 'Assets/mui_theme/designTokens'
  *   card             - white surface, soft warm border, ink text; hover darkens a shade (menu/action
  *                      cards, e.g. the lesson-library Start/Setup buttons)
  *   link             - text-only, underlined
+ *   transparent      - no fill or border, ink text, no hover of its own; add one with `hover`
  *
  * Legacy bootstrap variant names are aliased onto the above so the ~90 existing call sites re-skin
  * automatically (primary→tan, secondary/dark→contrast, outline*→contrast-outline, …).
  *
  * Props: variant, size ('sm' | 'lg' — else medium), block (full width), as (→ MUI `component`),
- * multiline (long text wraps onto several rows), sx (wins over variant/size styles), plus
+ * multiline (long text wraps onto several rows), hover (a variant whose fill and text colour the
+ * button takes on hover, e.g. hover="tan"), sx (wins over variant/size styles), plus
  * type/onClick/disabled/className/data-cy/children.
  *
- * Every size has a fixed height, so by default text longer than the button spills out of it. Pass
- * `multiline` where the label can be long (answer options, user content): the size's height becomes
- * a minimum, the text wraps and stays centred, and a single-line label keeps the same height.
+ * Every size has a fixed height, so by default a label too long for the button stays on one line
+ * and ends in "…". Pass `multiline` where the whole label must show (answer options, user content):
+ * the size's height becomes a minimum, the text wraps and stays centred, and a single-line label
+ * keeps the same height.
  *   multiline            - keeps the pill radius (999), so a wrapped button turns into a stadium
  *   multiline="rounded"  - the radius a one-row pill shows (half the size's height: 12/18/24px), so
  *                          a wrapped button is a rounded rectangle with the standard button's corners
@@ -123,6 +127,14 @@ const VARIANT_STYLES = {
     textDecoration: 'underline',
     '&:hover': { backgroundColor: 'transparent', textDecoration: 'none' },
   },
+  // Blends into its surface; hover stays transparent unless the `hover` prop picks a fill.
+  transparent: {
+    backgroundColor: 'transparent',
+    color: colors.ink,
+    border: '1px solid transparent',
+    '&:hover': { backgroundColor: 'transparent' },
+    '&.Mui-disabled': { backgroundColor: 'transparent', color: DISABLED_TEXT },
+  },
   card: {
     backgroundColor: '#ffffff',
     color: colors.ink,
@@ -171,6 +183,47 @@ const multilineSx = (sizeKey, shape) => ({
 const resolveVariant = variant =>
   VARIANT_STYLES[variant] ? variant : ALIASES[variant] || 'tan'
 
+// Hover keeps the variant's text colour, so `as={Link}` buttons don't take the global link blue.
+const withHoverColor = variantSx => ({
+  ...variantSx,
+  '&:hover': { color: variantSx.color, ...variantSx['&:hover'] },
+})
+
+// Text children: strings, numbers and FormattedMessage; icons, spinners etc. are left as is.
+const isText = child =>
+  typeof child === 'string' || typeof child === 'number' || child?.type === FormattedMessage
+
+// Wraps each run of text children in a one-line label that ends in "…" when it doesn't fit.
+const withEllipsisLabels = children => {
+  const out = []
+  let run = []
+  const flush = () => {
+    if (!run.length) return
+    out.push(
+      <span key={`label-${out.length}`} className="app-button-label">
+        {run}
+      </span>,
+    )
+    run = []
+  }
+  Children.toArray(children).forEach(child => {
+    if (isText(child)) run.push(child)
+    else {
+      flush()
+      out.push(child)
+    }
+  })
+  flush()
+  return out
+}
+
+// `hover` prop: on hover the button takes that variant's resting fill and text colour.
+const hoverAs = name => {
+  if (!name) return null
+  const { backgroundColor, color } = VARIANT_STYLES[resolveVariant(name)]
+  return { '&:hover:not(.Mui-disabled)': { backgroundColor, color } }
+}
+
 const StyledButton = styled(Button)({
   textTransform: 'none',
   borderRadius: shape.buttonRadius,
@@ -178,6 +231,14 @@ const StyledButton = styled(Button)({
   lineHeight: 1.2,
   boxShadow: 'none',
   gap: 8,
+  // Never wider than its container, so a long label shrinks into "…" instead of overflowing.
+  maxWidth: '100%',
+  '& .app-button-label': {
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
   transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
   '&:hover': { boxShadow: 'none' },
   '& img, & > svg': { width: 24, height: 24 },
@@ -188,10 +249,20 @@ const StyledButton = styled(Button)({
 // not to the element it renders, and a plain function component would drop it.
 const AppButton = forwardRef(
   (
-    { variant = 'primary', size, block = false, multiline = false, as, sx, children, ...rest },
+    {
+      variant = 'primary',
+      size,
+      block = false,
+      multiline = false,
+      hover,
+      as,
+      sx,
+      children,
+      ...rest
+    },
     ref,
   ) => {
-    const variantSx = VARIANT_STYLES[resolveVariant(variant)]
+    const variantSx = withHoverColor(VARIANT_STYLES[resolveVariant(variant)])
     const sizeKey = SIZE_KEYS[size] || 'medium'
     const sizeSx = multiline
       ? { ...SIZE_STYLES[sizeKey], ...multilineSx(sizeKey, multiline) }
@@ -206,10 +277,10 @@ const AppButton = forwardRef(
         size="small"
         fullWidth={block}
         component={as}
-        sx={[sizeSx, variantSx, ...userSx]}
+        sx={[sizeSx, variantSx, hoverAs(hover), ...userSx]}
         {...rest}
       >
-        {children}
+        {multiline ? children : withEllipsisLabels(children)}
       </StyledButton>
     )
   },

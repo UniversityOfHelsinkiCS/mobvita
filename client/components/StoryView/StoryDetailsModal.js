@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Box, CircularProgress, IconButton } from '@mui/material'
+import { Box, CircularProgress, Divider, IconButton } from '@mui/material'
 import IosShareOutlinedIcon from '@mui/icons-material/IosShareOutlined'
 import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
@@ -38,12 +38,16 @@ const EditFieldButton = ({ labelId, dataCy, onClick }) => {
   )
 }
 
-// A full-width green "pill" action row: left-aligned icon + label, optionally wrapped in a router
-// Link and/or a permanent tooltip (shown when the action is disabled to explain why).
-const ActionPill = ({ to, onClick, icon, labelId, disabled, variant = 'tan', className, dataCy, tooltipId }) => {
+// Full-width green action pill (icon + label) in a Link and/or explaining tooltip; disabled
+// ones drop the fill and grey both label and icon.
+const ActionPill = ({ to, onClick, icon, labelId, disabled, variant = 'transparent', hover = 'tan', className, dataCy, tooltipId }) => {
+  // AppIcon paints ink by default; currentColor lets it grey out with the label.
+  const pillIcon =
+    icon?.type === AppIcon ? React.cloneElement(icon, { color: 'currentColor' }) : icon
   const button = (
     <AppButton
       variant={variant}
+      hover={hover}
       block
       disabled={disabled}
       onClick={onClick}
@@ -56,9 +60,10 @@ const ActionPill = ({ to, onClick, icon, labelId, disabled, variant = 'tan', cla
         py: '0.55em',
         whiteSpace: 'nowrap',
         '& > svg': { flexShrink: 0 },
+        '&.Mui-disabled': { backgroundColor: 'transparent' },
       }}
     >
-      {icon}
+      {pillIcon}
       <FormattedMessage id={labelId} />
     </AppButton>
   )
@@ -188,7 +193,8 @@ const StoryDetailsModal = ({
         '&:hover': { backgroundColor: colors.alertHover },
       }}
     >
-      <AppIcon src={images.trash03} size={24} color={colors.surface} />
+      {/* currentColor: white on the alert fill, grey with the label when disabled. */}
+      <AppIcon src={images.trash03} size={24} color="currentColor" />
       <FormattedMessage id={inGroupLibrary ? 'Remove' : 'Delete'} />
     </AppButton>
   )
@@ -266,9 +272,9 @@ const StoryDetailsModal = ({
           '& .MuiDialogContent-root': { padding: '0 60px 40px 60px' },
         }}
       >
-        {/* 30px between the header and each button group (and between groups). Pills within a
-            group keep their tight 0.75em spacing. */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
+        {/* Lines between groups, 20px each side; a line shares its group's condition, so a hidden
+            group leaves none. Pills within a group keep their 0.75em spacing. */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Group 1 — learning actions */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: '0.75em' }}>
             {/* Student */}
@@ -328,6 +334,7 @@ const StoryDetailsModal = ({
           </Box>
 
           {/* Group 2 — Compete / Crossword (student) */}
+          {!isTeacher && !isFlashcardOnly && <Divider sx={{ borderColor: colors.cardBorder }} />}
           {!isTeacher && !isFlashcardOnly && (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: '0.75em' }}>
               <ActionPill
@@ -346,6 +353,7 @@ const StoryDetailsModal = ({
           )}
 
           {/* Controlled-story / reading-comprehension management pills */}
+          {showManagementPills && <Divider sx={{ borderColor: colors.cardBorder }} />}
           {showManagementPills && (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: '0.75em' }}>
               {showCreateControlStory && (
@@ -378,7 +386,8 @@ const StoryDetailsModal = ({
             </Box>
           )}
 
-          {/* Group 3 — Manage row: Share / Copy / Hide / Delete (edit is the title's icon) */}
+          {/* Group 3 — Manage row: Share / Edit / Delete */}
+          {showManageRow && <Divider sx={{ borderColor: colors.cardBorder }} />}
           {showManageRow && (
             <Box
               sx={{
