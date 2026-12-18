@@ -73,12 +73,19 @@ const TopicRow = styled('div', { shouldForwardProp: prop => prop !== 'selected' 
 
 const stripName = name => name.split('—')[0].trim()
 
-const SORTERS = {
-  cefr: (a, b) => (b[1].level === a[1].level ? b[1].freq - a[1].freq : b[1].level - a[1].level),
-  freq: (a, b) => (b[1].freq === a[1].freq ? b[1].level - a[1].level : b[1].freq - a[1].freq),
-  name: (a, b) => (b[0] === a[0] ? b[1].level - a[1].level : b[0] < a[0] ? -1 : 1),
+// The shown topic name (markup stripped), so name sorting follows what the user reads.
+const sortName = name => stripName(name).replace(/<[^>]*>/g, '')
+
+// Every order is ascending: names A-Z, CEFR easiest first, frequency smallest first.
+export const TOPIC_SORTERS = {
+  cefr: (a, b) => a[1].level - b[1].level || a[1].freq - b[1].freq,
+  freq: (a, b) => a[1].freq - b[1].freq || a[1].level - b[1].level,
+  name: (a, b) =>
+    sortName(a[0]).localeCompare(sortName(b[0]), undefined, { sensitivity: 'base' }) ||
+    a[1].level - b[1].level,
 }
 
+// The assistant's "All topics in text" menu: sortable topic list that focuses a topic on click.
 const TopicsSelect = ({ conceptCount = {}, focusedConcept, setFocusedConcept }) => {
   const intl = useIntl()
   const [sortBy, setSortBy] = useState('cefr')
@@ -87,7 +94,7 @@ const TopicsSelect = ({ conceptCount = {}, focusedConcept, setFocusedConcept }) 
   const entries = Object.entries(conceptCount)
   if (entries.length === 0) return null
 
-  const topics = [...entries].sort(SORTERS[sortBy] || SORTERS.cefr)
+  const topics = [...entries].sort(TOPIC_SORTERS[sortBy] || TOPIC_SORTERS.cefr)
 
   const sortOptions = [
     { key: 'cefr', label: intl.formatMessage({ id: 'sort-by-concept-cefr-short' }) },

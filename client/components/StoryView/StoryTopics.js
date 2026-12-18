@@ -12,6 +12,7 @@ import AppSelect from 'Components/ui/AppSelect'
 import CustomTooltip from 'Components/CustomTooltip'
 import BatchExerciseControl from 'Components/ControlledStoryEditView/BatchExerciseControl'
 import Spinner from 'Components/Spinner'
+import { TOPIC_SORTERS } from './TopicsSelect'
 
 // The header doubles as the control that opens the list, so it wears the design system's
 // contrast-outline select pill (same shape, size and hover as AppSelect's trigger).
@@ -37,6 +38,7 @@ const TopicsTrigger = styled('button')({
   '& .topics-chevron': { fontSize: 20, flexShrink: 0 },
 })
 
+// Story sidebar topics box: sortable topic counts; in the story editor rows toggle exercises.
 const StoryTopics = ({ conceptCount, focusedConcept, setFocusedConcept, isControlledStoryEditor = false, loadingReady = true }) => {
   const dispatch = useDispatch()
   const intl = useIntl()
@@ -75,43 +77,10 @@ const StoryTopics = ({ conceptCount, focusedConcept, setFocusedConcept, isContro
     }
   }
 
-  const sortByName = () => {
-    const keysSorted = Object.entries(conceptCount).sort((a, b) => {
-      if (b[0] === a[0])
-        return b[1].level - a[1].level
-      return b[0] - a[0]
-    })
-    setTopTopics(keysSorted)
-  }
-
-  const sortByFrequency = () => {
-    const keysSorted = Object.entries(conceptCount).sort((a, b) => {
-      if (b[1].freq === a[1].freq)
-        return b[1].level - a[1].level
-      return b[1].freq - a[1].freq
-    })
-    setTopTopics(keysSorted)
-  }
-
-  const sortByCefr = () => {
-    const keysSorted = Object.entries(conceptCount).sort((a, b) => {
-      if (b[1].level === a[1].level)
-        return b[1].freq - a[1].freq
-      return b[1].level - a[1].level
-    })
-    setTopTopics(keysSorted)
-  }
-
-  // Re-sorts the topics; an unprocessed story has no concept_count yet, so the list stays empty.
+  // Re-sorts topics with the shared ascending sorters; unprocessed stories have no concept_count.
   useEffect(() => {
     if (!conceptCount) return
-    if (sortBy == 'freq') {
-      sortByFrequency()
-    } else if (sortBy == 'cefr') {
-      sortByCefr()
-    } else {
-      sortByName()
-    }
+    setTopTopics(Object.entries(conceptCount).sort(TOPIC_SORTERS[sortBy] || TOPIC_SORTERS.cefr))
   }, [sortBy, conceptCount])
 
   if (width >= 1024 && topTopics.length > 0) {
