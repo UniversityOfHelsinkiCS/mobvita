@@ -13,20 +13,10 @@ import CustomTooltip from 'Components/CustomTooltip'
 import Topics from 'Components/Topics'
 import ListeningExerciseSettings from 'Components/ListeningExerciseSettings'
 import ToggleButton from '../ToggleButton'
+import { grammarLevelsOf, recommendedGrammarLevel, topicIdsByGrammarLevel } from '../grammarLevels'
 import AppSwitch from 'Components/ui/AppSwitch'
 
 import './SelectGrammarLevelStyles.css'
-
-const GRAMMAR_LEVELS = [1.1, 1.2, 2.1, 2.2, 3.1, 3.2, 4]
-
-// Uses one button for all level 4 lesson topic items, but exact groups for the others.
-const getLessonTopicItemLevel = lessonTopicItem => {
-  if (!lessonTopicItem.group) return null
-
-  const group = String(lessonTopicItem.group)
-
-  return group.startsWith('4') ? '4' : group
-}
 
 // Lesson setup step 2: grammar level buttons and the topic picker dialog.
 const SelectGrammarLevel = ({
@@ -43,30 +33,16 @@ const SelectGrammarLevel = ({
   const [activeTab, setActiveTab] = useState('grammar')
   const [showExamples, setShowExamples] = useState(true)
   const intl = useIntl()
-  const lessonTopicItems = lessons || []
   const { grade, current_cefr: currentCefr } = useSelector(state => state.user.data.user)
   const recommendedBaseLevel = cefrNumberToLevel(currentCefr) || cefrNumberToLevel(grade) || 1
-  const recommendedLevel = recommendedBaseLevel === 4 ? 4 : Number(`${recommendedBaseLevel}.1`)
+  // One button per level of this language's lesson groups (Finnish 7, Russian 4).
+  const grammarLevels = useMemo(() => grammarLevelsOf(lessons), [lessons])
+  const recommendedLevel = recommendedGrammarLevel(grammarLevels, recommendedBaseLevel)
   const selectedTopics = selectedTopicIds || []
   const selectedTopicSet = useMemo(() => new Set(selectedTopics), [selectedTopics])
 
   // Lists which topic ids belong to each level button.
-  const topicIdsByLevel = useMemo(() => {
-    return lessonTopicItems.reduce((groups, lessonTopicItem) => {
-      const groupName = getLessonTopicItemLevel(lessonTopicItem)
-      if (!groupName) return groups
-
-      if (!groups[groupName]) {
-        groups[groupName] = []
-      }
-      lessonTopicItem.topics.forEach(topic => {
-        if (!groups[groupName].includes(topic)) {
-          groups[groupName].push(topic)
-        }
-      })
-      return groups
-    }, {})
-  }, [lessonTopicItems])
+  const topicIdsByLevel = useMemo(() => topicIdsByGrammarLevel(lessons), [lessons])
 
   // Returns true when every topic under this level is checked.
   const areAllLevelTopicsSelected = (level, topicSet = selectedTopicSet) => {
@@ -76,8 +52,8 @@ const SelectGrammarLevel = ({
   }
 
   const activeLevels = useMemo(
-    () => GRAMMAR_LEVELS.filter(level => areAllLevelTopicsSelected(level)),
-    [selectedTopicSet, topicIdsByLevel],
+    () => grammarLevels.filter(level => areAllLevelTopicsSelected(level)),
+    [grammarLevels, selectedTopicSet, topicIdsByLevel],
   )
 
   const activeLevelSet = useMemo(() => new Set(activeLevels), [activeLevels])
@@ -237,8 +213,13 @@ const SelectGrammarLevel = ({
         )}
       </AppDialog>
       <div className="grammar-buttons-container tour-lesson-topic">
-        <div className="grammar-level-button-group">
-          {GRAMMAR_LEVELS.map(level => {
+        {/* A lone level (English) is centred instead of sitting in the first column. */}
+        <div
+          className={`grammar-level-button-group${
+            grammarLevels.length === 1 ? ' grammar-level-button-group--single' : ''
+          }`}
+        >
+          {grammarLevels.map((level, index) => {
             const button = (
               <ToggleButton
                 handleClick={() => handleLevelClick(level)}
@@ -247,7 +228,7 @@ const SelectGrammarLevel = ({
                 height="56px"
                 active={activeLevelSet.has(level)}
                 recommended={recommendedLevel === level}
-                level={level}
+                level={index + 1}
               />
             )
             if (recommendedLevel === level) {

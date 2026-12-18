@@ -30,6 +30,12 @@
   width: 100%;
 }
 
+/* One level only: a single column sized to the button, centred. */
+.grammar-level-button-group--single {
+  grid-template-columns: auto;
+  justify-content: center;
+}
+
 .button-with-marker {
   position: relative;
 }

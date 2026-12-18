@@ -81,8 +81,9 @@ const VocabDiffSlider = ({
         />
       </div>
       <div className="space-between exercise-density-slider-label-cont bold">
-        {skillLevels.map(level => (
-          <span key={level}>{level}</span>
+        {/* Keyed by position: hidden levels are repeated empty strings, not unique text. */}
+        {skillLevels.map((level, index) => (
+          <span key={index}>{level}</span>
         ))}
       </div>
     </div>

@@ -8,16 +8,9 @@ import { useNavigate } from 'react-router'
 import { images, cefrNumberToLevel } from 'Utilities/common'
 import { colors } from 'Assets/mui_theme/designTokens'
 import { setLessonInstance, setLessonStep } from 'Utilities/redux/lessonInstanceReducer'
+import { grammarLevelsOf, recommendedGrammarLevel, topicIdsByGrammarLevel } from '../grammarLevels'
 
 import './LessonStartMenuStyles.scss'
-
-const getLessonLevel = lesson => {
-  if (!lesson.group) return null
-
-  const group = String(lesson.group)
-
-  return group.startsWith('4') ? '4' : group
-}
 
 const LessonStartMenu = ({ setOpen }) => {
   const dispatch = useDispatch()
@@ -32,33 +25,17 @@ const LessonStartMenu = ({ setOpen }) => {
 
   const recommendedGrammarBaseLevel =
     cefrNumberToLevel(currentCefr) || cefrNumberToLevel(grade) || 1
-  const recommendedGrammarLevel =
-    recommendedGrammarBaseLevel === 4 ? 4 : Number(`${recommendedGrammarBaseLevel}.1`)
-
-  const getTopicsByLevel = () => {
-    const levelTopics = (lessons || []).reduce((groups, lesson) => {
-      const groupName = getLessonLevel(lesson)
-      if (!groupName) return groups
-
-      if (!groups[groupName]) {
-        groups[groupName] = []
-      }
-      lesson.topics.forEach(topic => {
-        if (!groups[groupName].includes(topic)) {
-          groups[groupName].push(topic)
-        }
-      })
-      return groups
-    }, {})
-
-    return levelTopics
-  }
+  // The same recommended level the lesson setup marks, taken from this language's lesson groups.
+  const recommendedLevel = recommendedGrammarLevel(
+    grammarLevelsOf(lessons),
+    recommendedGrammarBaseLevel,
+  )
 
   const handleStartClick = () => {
     const payload = {
       semantic: lessonSemantics,
       vocab_diff: vocabularyScore,
-      topic_ids: getTopicsByLevel()[recommendedGrammarLevel],
+      topic_ids: topicIdsByGrammarLevel(lessons)[recommendedLevel],
     }
     dispatch(setLessonInstance(payload))
     navigate('/lesson/practice')

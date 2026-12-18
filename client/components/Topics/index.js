@@ -9,6 +9,7 @@ import AppButton from 'Components/AppButton'
 import { useIntl, FormattedMessage } from 'react-intl'
 import { colors } from 'Assets/mui_theme/designTokens'
 import TopicListItem from './TopicListItem'
+import { grammarLevelNumber, grammarLevelsOf } from 'Components/Lessons/grammarLevels'
 
 const TOPIC_ROW_DIVIDER = '#E4E1D3'
 
@@ -31,6 +32,9 @@ const Topics = ({
   const [openGroups, setOpenGroups] = useState([])
   const openedSelectedRef = useRef(false)
   const [searchQuery, setSearchQuery] = useState('')
+
+  // Numbered from all lessons, not the search-filtered ones, so a search keeps each level's number.
+  const grammarLevels = useMemo(() => grammarLevelsOf(lessons), [lessons])
 
   const lesson2info = lessons.reduce((obj, lesson) => ({ ...obj, [lesson.ID]: lesson }), {})
   const selectedTopicSet = useMemo(
@@ -278,7 +282,11 @@ const Topics = ({
                   expandIcon={<ExpandMoreIcon />}
                 >
                   <h4 className="tour-lesson-topic-item" style={{ margin: 0 }}>
-                    <FormattedMessage id="lesson-group" values={{ group }} />
+                    {/* Numbered 1–7 like the lesson setup's level buttons. */}
+                    <FormattedMessage
+                      id="lesson-group"
+                      values={{ group: grammarLevelNumber(grammarLevels, group) }}
+                    />
                   </h4>
                 </AccordionSummary>
                 <AccordionDetails>
