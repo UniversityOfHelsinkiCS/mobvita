@@ -5,7 +5,8 @@ import { useDispatch, useSelector } from 'react-redux'
 import { FormattedMessage } from 'react-intl'
 import { Box } from '@mui/material'
 import MicNoneOutlinedIcon from '@mui/icons-material/MicNoneOutlined'
-import { images, hiddenFeatures, ACCESS, useHasAccess, getHelpLink } from 'Utilities/common'
+// getHelpLink: restore with the Help menu item.
+import { images, hiddenFeatures, ACCESS, useHasAccess } from 'Utilities/common'
 import { sidebarSetOpen } from 'Utilities/redux/sidebarReducer'
 import {
   startAnonymousProgressTour,
@@ -77,7 +78,8 @@ export default function Sidebar() {
   const { hasAdaptiveTests, aReadingComprehensionEnabled } = useSelector(({ metadata }) => metadata)
   const stories = useSelector(({ stories }) => stories.data)
   const lastActivity = useSelector(({ activity }) => activity.lastActivity)
-  const { locale } = useSelector(({ locale }) => locale)
+  // Only the hidden Help link uses locale; restore with it.
+  // const { locale } = useSelector(({ locale }) => locale)
   const canAccessLessons = useHasAccess(ACCESS.HIGH)
   const learningLanguage = user?.user?.last_used_language
   const isTeacher = user?.user?.is_teacher
@@ -139,7 +141,8 @@ export default function Sidebar() {
     closeSidebar()
   }
 
-  const helpLink = getHelpLink(locale, isTeacher, learningLanguage)
+  // Help is hidden until its content is updated; restore with the menu item below.
+  // const helpLink = getHelpLink(locale, isTeacher, learningLanguage)
   const isActive = path => location.pathname.startsWith(path)
 
   if (!user) return null
@@ -402,6 +405,7 @@ export default function Sidebar() {
           )}
 
           <Box sx={MENU_GROUP}>
+            {/* Help is hidden until its content is updated (also the 'help' tour step in stepOrders.js).
             <MenuRow
               className="tour-home-help"
               icon={<AppIcon src={images.helpCircle} size={22} />}
@@ -412,6 +416,7 @@ export default function Sidebar() {
             >
               <FormattedMessage id="help" />
             </MenuRow>
+            */}
             <MenuRow
               className="tour-shared-end tour-home-begin-practicing"
               data-cy="sidebar-start-tour"

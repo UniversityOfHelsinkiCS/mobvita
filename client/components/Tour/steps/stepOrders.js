@@ -12,7 +12,7 @@ export const homeOrder = {
     'flashcards',
     'progress',
     'chatbot',
-    'help',
+    // 'help', // hidden with the Help menu item (Sidebar.js)
     'beginPracticing',
   ],
   desktopTeacher: [
@@ -23,7 +23,7 @@ export const homeOrder = {
     'library',
     'lesson',
     'chatbot',
-    'help',
+    // 'help', // hidden with the Help menu item (Sidebar.js)
     'beginPracticing',
   ],
   mobileStudent: [
@@ -35,9 +35,9 @@ export const homeOrder = {
     'flashcards',
     'progress',
     'chatbot',
-    'help',
+    // 'help', // hidden with the Help menu item (Sidebar.js)
   ],
-  mobileTeacher: ['welcome', 'sideBar', 'library', 'lesson', 'chatbot', 'help'],
+  mobileTeacher: ['welcome', 'sideBar', 'library', 'lesson', 'chatbot' /* , 'help' */],
 }
 
 export const libraryOrder = {
