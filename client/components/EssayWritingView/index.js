@@ -427,6 +427,8 @@ const EssayWritingView = () => {
                   inputProps={{
                     'data-cy': 'essay-title-input',
                     'aria-label': intl.formatMessage({ id: 'topic-singular' }),
+                    spellCheck: false,
+                    autoCorrect: 'off',
                   }}
                 />
               </Box>
@@ -508,7 +510,7 @@ const EssayWritingView = () => {
             }
           }}
           placeholder={intl.formatMessage({ id: 'topic-singular' })}
-          inputProps={{ 'data-cy': 'essay-topic-input' }}
+          inputProps={{ 'data-cy': 'essay-topic-input', spellCheck: false, autoCorrect: 'off' }}
         />
         {topicTaken && (
           <Typography color="error" variant="body2" sx={{ mt: 1 }} data-cy="essay-topic-taken">

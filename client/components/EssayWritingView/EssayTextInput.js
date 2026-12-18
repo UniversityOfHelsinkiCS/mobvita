@@ -1202,6 +1202,7 @@ const EssayTextInput = ({
           variant="outlined"
           className="essay-writing-input"
           data-cy="essay-writing-input"
+          slotProps={{ htmlInput: { spellCheck: false, autoCorrect: 'off' } }}
         />
       </div>
     </Box>
