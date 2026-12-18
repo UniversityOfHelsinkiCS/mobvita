@@ -22,10 +22,8 @@ const StyledCard = styled('button')({
   fontWeight: 500,
   color: colors.ink,
   transition: 'box-shadow 0.15s ease, transform 0.15s ease',
-  // Positioned so z-index applies: on hover it rises above the other cards so its shadow shows.
   position: 'relative',
-  // No shadow at rest; Figma "Shadow Mid" on hover. The icon keeps its size.
-  '&:hover': { boxShadow: shadow.mid, zIndex: 1500 },
+  '&:hover': { boxShadow: shadow.mid, zIndex: 1 },
   '&:active': { transform: 'scale(0.995)' },
   '&:disabled': { opacity: 0.5, cursor: 'default', boxShadow: 'none' },
   '& .app-action-card-icon': {

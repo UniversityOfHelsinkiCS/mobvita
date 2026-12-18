@@ -186,7 +186,7 @@ $menu-hover: $color-menu-hover;
   &:hover {
     box-shadow: 0 6px 30px 5px rgba(57, 47, 30, 0.20);
     transition: box-shadow 0.2s ease;
-    z-index: 10000;
+    z-index: 1;
   }
 
   // Hidden until hover or selection; hover is the only way to reach it on folders with subfolders.
@@ -380,7 +380,7 @@ $menu-hover: $color-menu-hover;
   &:hover {
     box-shadow: 0 6px 30px 5px rgba(57, 47, 30, 0.20) !important;
     transition: box-shadow 0.2s ease;
-    z-index: 1500;
+    z-index: 1; // above the neighbouring cards so the shadow shows; below dialogs and menus
   }
 }
 
@@ -607,7 +607,7 @@ $menu-hover: $color-menu-hover;
 }
 
 // The back-to-parent card keeps the grid slot and hit area of a real folder, but paints no card:
-// no fill, no border, no hover tint. Only the arrow is visible.
+// no fill, no border, no hover tint or shadow. Only the arrow is visible.
 .library-folder-card-back {
   background: transparent;
   border-color: transparent;
@@ -615,6 +615,7 @@ $menu-hover: $color-menu-hover;
   &:hover {
     background: transparent;
     border-color: transparent;
+    box-shadow: none;
   }
 
   // ...except while a story is being dragged onto it, where the usual drop tint is the only
