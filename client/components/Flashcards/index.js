@@ -57,6 +57,9 @@ const Flashcards = () => {
   // Below the sheet breakpoint the sidebar is a bottom sheet over the card, so it is never raised
   // automatically — only by the learner.
   const canRaiseAssistant = canUseAssistant && width > SIDEBAR_SHEET_MAX_WIDTH
+  // Library's mobile layout: sheet widths, or a <1000px window narrowed by the open assistant.
+  const mobileTabs =
+    width <= SIDEBAR_SHEET_MAX_WIDTH || (canUseAssistant && isSidebarOpen && width < 1000)
 
   // The assistant is where flashcard help lives, so entering the page raises it. Keyed on access
   // rather than mount: `canUseAssistant` is false until the user loads, and re-collapsing it by
@@ -207,7 +210,14 @@ const Flashcards = () => {
       <div className="flex mb-nm" style={{ alignSelf: 'stretch', justifyContent: 'center' }}>
         <div className={`cont pb-nm flex-col ${isSidebarOpen ? 'sidebar-pushed' : ''}`} style={{ flex: 1 }}>
           <div data-cy="library-controls" style={{ margin: '0 0 1.7em 0' }}>
-            <AppTabs tabs={flashcardTabs} value={activeTab} onChange={handleTabChange} fullWidth />
+            {/* As in the library: inactive tabs show only their icon in its mobile layout. */}
+            <AppTabs
+              tabs={flashcardTabs}
+              value={activeTab}
+              onChange={handleTabChange}
+              fullWidth
+              iconOnly={mobileTabs}
+            />
           </div>
 
           <div className="flashcard-body" style={{ backgroundColor: colors.card, borderRadius: 30 }}>

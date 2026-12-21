@@ -401,7 +401,7 @@ const Practice = ({ mode, open, setHasAnsweredBlueCards }) => {
     }
   }
   return (
-    <div>
+    <div className="flashcard-deck-wrap">
       <Swiper
         onSwiper={instance => {
           swiperRef.current = instance

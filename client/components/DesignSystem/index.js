@@ -927,10 +927,17 @@ const DesignSystem = () => {
                 <div style={{ maxWidth: 620 }}>
                   <div style={{ fontSize: 13, color: colors.muted, marginBottom: 6 }}>
                     <code>iconOnlyXs</code> — on the smallest screens (≤450px) inactive tabs show
-                    only their icon and the active tab keeps its label (e.g. the library tabs).
-                    Narrow the window to see it.
+                    only their icon and the active tab keeps its label (e.g. the library and
+                    flashcards tabs). Narrow the window to see it.
                   </div>
                   <AppTabs tabs={tabs} value={tab} onChange={setTab} fullWidth iconOnlyXs />
+                </div>
+                <div style={{ maxWidth: 620 }}>
+                  <div style={{ fontSize: 13, color: colors.muted, marginBottom: 6 }}>
+                    <code>iconOnly</code> — the same icon-only inactive tabs at every width, for a
+                    page squeezed by a side panel (the library with the assistant open).
+                  </div>
+                  <AppTabs tabs={tabs} value={tab} onChange={setTab} fullWidth iconOnly />
                 </div>
                 <div
                   style={{

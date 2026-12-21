@@ -5,10 +5,11 @@ import { FormattedMessage } from 'react-intl'
 import AppIcon from 'Components/ui/AppIcon'
 import CustomTooltip from 'Components/CustomTooltip'
 import { revealFlashcardHint } from 'Utilities/redux/flashcardReducer'
-import { images } from 'Utilities/common'
-import { colors } from 'Assets/mui_theme/designTokens'
+import { setHelperSidebarOpen } from 'Utilities/redux/helperSidebarReducer'
+import { images, useHasAccess, ACCESS } from 'Utilities/common'
+import { colors, breakpoints } from 'Assets/mui_theme/designTokens'
 
-// One bulb per hint of the current card; a click reveals the next hint (shown in the assistant).
+// One bulb per hint; a click reveals the next hint in the assistant, opening its mobile sheet.
 // `spentColor` paints used bulbs: grey on the light assistant, near-white on a coloured card.
 const HintBulbs = ({
   hints,
@@ -19,6 +20,8 @@ const HintBulbs = ({
 }) => {
   const dispatch = useDispatch()
   const revealedHints = useSelector(({ flashcards }) => flashcards.revealedHints)
+  const sidebarOpen = useSelector(({ helperSidebar }) => helperSidebar?.isOpen ?? false)
+  const canUseAssistant = useHasAccess(ACCESS.HIGH)
 
   if (!hints?.length) return null
 
@@ -26,8 +29,12 @@ const HintBulbs = ({
   const revealed = active ? revealedHints : []
   const nextHintIndex = hints.findIndex((hint, index) => !revealed.includes(index))
   const clickable = active && nextHintIndex !== -1
+  // On mobile the hint lands in the collapsed bottom sheet: open it (the chatbot scrolls to it).
   const showNextHint = () => {
-    if (clickable) dispatch(revealFlashcardHint(nextHintIndex))
+    if (!clickable) return
+    dispatch(revealFlashcardHint(nextHintIndex))
+    const mobile = window.innerWidth <= breakpoints.sheet
+    if (mobile && canUseAssistant && !sidebarOpen) dispatch(setHelperSidebarOpen(true))
   }
 
   const hintsLeftLabel = (

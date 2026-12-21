@@ -145,7 +145,16 @@ $flashcard-text-inset: 28px;
   }
 }
 
+// The deck and its wrapper (a flex item of .flashcard-main) take the container's width, up to the
+// deck's inline 40em; sized by content they'd keep 40em on a phone and widen the page.
+.flashcard-deck-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
 .flashcard-deck.swiper {
+  width: 100%;
+  min-width: 0;
   padding-top: $flashcard-flip-headroom;
 }
 
@@ -375,6 +384,49 @@ $flashcard-text-inset: 28px;
   }
 }
 
+// Mobile (FloatMenu widths): the arrow slot sits in flow above the card, centred. Its
+// height is kept while the arrow is hidden, so the card doesn't jump when the arrow appears.
+@media (max-width: 839px) {
+  // Stacked from the top, so the card sits right under the arrow instead of centring in the row.
+  .flashcard-main-row {
+    flex-direction: column;
+    justify-content: flex-start;
+
+    // Row width, not content width: the card deck would otherwise widen the page.
+    // No side padding, so the 330px card fits; it shrinks rather than clips on even narrower ones.
+    > .flashcard-main {
+      flex: 0 0 auto;
+      align-self: stretch;
+      padding-left: 0;
+      padding-right: 0;
+
+      .flashcard {
+        max-width: 100%;
+      }
+    }
+  }
+
+  // Overlaps the deck's flip headroom (8px above the card); relative keeps its z-index above it.
+  #flashcard-arrow-slot {
+    position: relative;
+    top: auto;
+    left: auto;
+    order: -1;
+    transform: none;
+    justify-content: center;
+    width: $flashcard-width;
+    max-width: 100%;
+    min-height: 40px;
+    margin-top: 1em;
+    margin-bottom: calc(8px - #{$flashcard-flip-headroom});
+
+    .flashcard-arrow-button {
+      position: static;
+      transform: none;
+    }
+  }
+}
+
 .flashcard-menu {
   display: flex;
   flex-direction: column;
@@ -557,8 +609,38 @@ $flashcard-text-inset: 28px;
   border: 8px solid #dad9ef;
 }
 
-.flashcard.flashcard-template-card--mobile {
-  background-color: #f6efcf;
+// Mobile: the two cards in a column, each as tall as its content and no wider than the screen.
+.flashcard-template--stacked {
+  flex-direction: column;
+  align-items: center;
+  gap: 1em;
+
+  .flashcard.flashcard-template-card {
+    height: auto;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  // Desktop-only levelling of the two cards' buttons (see below) has nothing to match here.
+  .flashcard-template-card--word .flashcard-form-button {
+    margin-bottom: 0;
+  }
+
+  // No extra 2rem under the word field: the card's own 20px gap separates it from Hints.
+  .flashcard-word-field {
+    padding-bottom: 0;
+  }
+
+  // Clear / Save above the word card, centred like in the desktop top bar.
+  .flashcard-template-actions {
+    justify-content: center;
+    margin-top: 0;
+  }
+
+  .flashcard-template-action {
+    flex: 0 0 auto;
+    min-width: 96px;
+  }
 }
 
 // A form section (word / hints / translations) inside a card.

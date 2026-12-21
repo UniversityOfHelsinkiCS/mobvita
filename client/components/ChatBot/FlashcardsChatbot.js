@@ -99,11 +99,28 @@ const FlashcardsChatbot = ({ showBlueCardsPrompt = false, onDismissBlueCardsProm
 
   const latestMessageRef = useRef(null)
   const messagesEndRef = useRef(null)
+  const latestHintRef = useRef(null)
   const scrollToLatestMessage = () => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  // A new hint is shown from its top: the mobile sheet's message area can be shorter than the hint.
+  const scrollToLatestHint = () =>
+    latestHintRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   useEffect(() => {
     scrollToLatestMessage()
-  }, [messages.length, shownHints.length, deckCompleted])
+  }, [messages.length, deckCompleted])
+
+  useEffect(() => {
+    if (shownHints.length) scrollToLatestHint()
+  }, [shownHints.length])
+
+  // Again once the sheet / rail has opened (0.3s slide): a hint revealed from the card opens it,
+  // and scrolling the still-collapsed panel would leave the hint out of view.
+  const sidebarOpen = useSelector(({ helperSidebar }) => helperSidebar?.isOpen ?? false)
+  useEffect(() => {
+    if (!sidebarOpen || !shownHints.length) return undefined
+    const timer = setTimeout(scrollToLatestHint, 350)
+    return () => clearTimeout(timer)
+  }, [sidebarOpen])
 
   // Only once the card has been answered or flipped: the vocabulary agent explains the word, so
   // before that it would hand over the answer. Until then the question goes to the general agent,
@@ -197,8 +214,14 @@ const FlashcardsChatbot = ({ showBlueCardsPrompt = false, onDismissBlueCardsProm
             )}
           </ChatBubble>
         ))}
-        {shownHints.map(hint => (
-          <ChatBubble key={hint} variant="hint" className="message-hint" data-cy="flashcard-hint">
+        {shownHints.map((hint, index) => (
+          <ChatBubble
+            key={hint}
+            ref={index === shownHints.length - 1 ? latestHintRef : null}
+            variant="hint"
+            className="message-hint"
+            data-cy="flashcard-hint"
+          >
             <div className="hint-item">
               <img src={images.bulb} className="hint-bulb" alt="" width="20" height="20" />
               <span dangerouslySetInnerHTML={sanitizeHtml(hint)} />

@@ -19,7 +19,8 @@ import { colors, breakpoints } from 'Assets/mui_theme/designTokens'
  *
  * `iconOnlyXs` collapses inactive tabs to their icon on the smallest screens (≤450px); the active
  * tab keeps its label. Tabs without an icon always show their label. `iconOnly` does the same at
- * every width (for a page squeezed by a sidebar).
+ * every width (for a page squeezed by a sidebar). In both, a `fullWidth` bar fits its container:
+ * the active tab's label is cut with "…" rather than widening the page.
  *
  * Long labels never wrap, so a `fullWidth` bar grows past its container rather than clipping them.
  * Put it in an `overflow-x: auto` wrapper to scroll that case.
@@ -62,9 +63,10 @@ const VISUALLY_HIDDEN = {
   border: 0,
 }
 
+// The bar; in icon-only mode (`compact`: 'xs' | 'all') it fits its container instead of the labels.
 const TabsBar = styled('div', {
-  shouldForwardProp: prop => !['fullWidth', 'bordered', 'sizing', 'inner'].includes(prop),
-})(({ fullWidth, bordered, sizing, inner }) => ({
+  shouldForwardProp: prop => !['fullWidth', 'bordered', 'sizing', 'inner', 'compact'].includes(prop),
+})(({ fullWidth, bordered, sizing, inner, compact }) => ({
   display: fullWidth ? 'flex' : 'inline-flex',
   // fullWidth keeps `width: 100%`. A content-derived width (max-content) breaks when the bar is a
   // flex item: `min-width: 100%` then resolves against a container whose own width depends on the
@@ -82,7 +84,17 @@ const TabsBar = styled('div', {
   border: `${inner ? 2 : 1}px solid ${bordered || inner ? colors.green : 'transparent'}`,
   // The segments are square and butt together; clipping to the bar is what rounds the two ends.
   ...(inner && { height: INNER_HEIGHT, overflow: 'hidden' }),
+  // The active label shortens with "…" (see Tab), so the bar never pushes the page wider.
+  ...(fullWidth && compact === 'all' && { minWidth: 0 }),
+  ...(fullWidth && compact === 'xs' && { [XS_QUERY]: { minWidth: 0 } }),
 }))
+
+// Icon-only mode, active tab: takes the room it needs and cuts a label that still doesn't fit.
+const SHRINKING_ACTIVE_TAB = {
+  flex: '1 1 auto',
+  minWidth: 0,
+  '& .app-tab-label': { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
+}
 
 // One segment; an inactive tab drops to its icon on xs screens (`iconOnly`) or always (`iconOnlyAll`).
 const Tab = styled('button', {
@@ -124,6 +136,8 @@ const Tab = styled('button', {
       [XS_QUERY]: { '& .app-tab-label': VISUALLY_HIDDEN },
     }),
   ...(iconOnlyAll && !active && { '& .app-tab-label': VISUALLY_HIDDEN }),
+  ...(iconOnly && active && fullWidth && { [XS_QUERY]: SHRINKING_ACTIVE_TAB }),
+  ...(iconOnlyAll && active && fullWidth && SHRINKING_ACTIVE_TAB),
 }))
 
 const Badge = styled('span', {
@@ -158,6 +172,7 @@ const AppTabs = ({
 }) => {
   const sizing = resolveSize(size)
   const inner = variant === 'inner'
+  const compact = iconOnly ? 'all' : iconOnlyXs ? 'xs' : false
 
   return (
     <TabsBar
@@ -165,6 +180,7 @@ const AppTabs = ({
       bordered={bordered}
       inner={inner}
       sizing={sizing}
+      compact={compact}
       role="tablist"
     >
       {tabs.map(tab => {
