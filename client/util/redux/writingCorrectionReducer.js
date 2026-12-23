@@ -868,20 +868,20 @@ export default (state = initialState, action) => {
         saveErrorMessage: null,
       }
 
-    case `${SAVE_PREFIX}_SUCCESS`:
+    // Current backends nest the saved essay and its analytics under `essay`; older ones send a flat
+    // { essay_id }. The top-level `level` is the user's, so analytics are only read from `essay`.
+    case `${SAVE_PREFIX}_SUCCESS`: {
+      const saved = action.response?.essay
       return {
         ...state,
         savePending: false,
         saveError: false,
         saveErrorMessage: null,
         savedEssayId:
-          getWritingEssayId(action.response?.essay ?? action.response) ??
-          getActionQuery(action).essayId ??
-          null,
-        essayReview: action.response?.essay?.analytics
-          ? toEssayReview(action.response.essay)
-          : EMPTY_ESSAY_REVIEW,
+          getWritingEssayId(saved ?? action.response) ?? getActionQuery(action).essayId ?? null,
+        essayReview: saved?.analytics ? toEssayReview(saved) : EMPTY_ESSAY_REVIEW,
       }
+    }
 
     case `${SAVE_PREFIX}_FAILURE`:
       return {

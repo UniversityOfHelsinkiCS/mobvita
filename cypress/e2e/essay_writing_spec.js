@@ -895,4 +895,37 @@ describe('essay writing — review tab', function () {
     cy.get('[data-cy=essay-review]').should('contain', 'Save your essay to see its review.')
     cy.get('[data-cy=essay-writing-text]').should('not.be.visible')
   })
+
+  it('refreshes the review from the analytics a save returns, without refetching', function () {
+    // Before the save the essay has no review; only the save's reply can fill it.
+    cy.intercept({ method: 'GET', url: ESSAY_BY_ID_ROUTE }, essayWith(undefined)).as('essay')
+    cy.intercept({ method: 'GET', url: SESSION_ROUTE }, { session_id: 'cypress-writing-session' })
+    cy.intercept({ method: 'POST', url: ESSAY_BY_ID_ROUTE }, request => {
+      request.reply({
+        statusCode: 200,
+        // Shaped like the real reply: the essay nested, the user's own level beside it.
+        body: {
+          essay: { ...essayWith(REVIEW_ANALYTICS).essay, level: null, title: request.body.title },
+          level: 3,
+          message: 'OK',
+        },
+      })
+    }).as('updateEssay')
+    cy.visit(`${BASE}/essay-writing`, {
+      onBeforeLoad(win) {
+        win.localStorage.setItem('essay-writing-essay-id', ESSAY_ID)
+      },
+    })
+    cy.wait('@essay')
+    essayInput().type(S1)
+    cy.wait('@correction')
+
+    uploadEssayAs(`Saved review ${Date.now()}`)
+    cy.wait('@updateEssay')
+    cy.get('[data-cy=tab-review]').click()
+    // B2 comes from the analytics; the user's level 3 (B1) beside the essay is not the essay's.
+    cy.get('.essay-review-level.current').should('contain', 'B2')
+    cy.get('[data-cy=essay-review-fix]').should('have.length', 3)
+    cy.get('@essay.all').should('have.length', 1)
+  })
 })
