@@ -162,6 +162,15 @@ const EssayWritingView = () => {
     setEssayResetKey(key => key + 1)
   }
 
+  // "Write new essay" in the library: also drop the corrections and session left from the last one.
+  useEffect(() => {
+    if (!location.state?.newEssay) return
+    dispatch(clearWritingCorrectionData())
+    resetEssayDraft()
+    setActiveTab('write')
+    navigate(location.pathname, { replace: true, state: null })
+  }, [location.state])
+
   // When a STUDENT arrives from "My Essays" to continue an essay, replace the editor's text with that
   // essay's current version once it's fetched into Redux (the editor reads the draft on remount).
   // Teachers don't load into the editor — they get the read-only split view instead.
@@ -523,7 +532,7 @@ const EssayWritingView = () => {
                   seamless
                   value={topic}
                   onChange={event => handleTitleChange(event.target.value)}
-                  placeholder={intl.formatMessage({ id: 'essay-untitled' })}
+                  placeholder={"<"+ intl.formatMessage({ id: 'essay-untitled' }) + ">"}
                   inputProps={{
                     'data-cy': 'essay-title-input',
                     'aria-label': intl.formatMessage({ id: 'topic-singular' }),

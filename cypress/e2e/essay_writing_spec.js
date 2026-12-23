@@ -597,6 +597,28 @@ describe('essay writing', function () {
       cy.location('pathname', { timeout: 60000 }).should('include', '/essay-writing')
       essayInput().should('exist')
     })
+
+    it('starts a blank essay from "Write new essay", dropping the draft in progress', function () {
+      visitEditor()
+      essayInput().type(S1)
+      cy.wait('@correction')
+      cy.get('[data-cy=essay-title-input]').type('Old draft')
+      // Stand in for a draft that was already uploaded once, so a save would go back into it.
+      cy.window().then(win => win.localStorage.setItem('essay-writing-essay-id', 'old-essay'))
+
+      openEssaysLibrary()
+      cy.get('[data-cy=write-essay-button]').should('be.visible').click()
+      cy.location('pathname', { timeout: 60000 }).should('include', '/essay-writing')
+      essayInput().should('have.value', '')
+      cy.get('[data-cy=essay-title-input]').should('have.value', '')
+      correctionBubbles().should('have.length', 0)
+      cy.window().its('localStorage').invoke('getItem', 'essay-writing-essay-id').should('be.null')
+
+      // The new essay stays blank across a reload: nothing of the old draft was kept.
+      cy.reload()
+      essayInput().should('have.value', '')
+      cy.get('[data-cy=essay-title-input]').should('have.value', '')
+    })
   })
 })
 
