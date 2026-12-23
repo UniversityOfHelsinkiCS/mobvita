@@ -82,7 +82,12 @@ const EssayReviewContent = ({ analytics, level, msg }) => {
         setTicked={setTicked}
         msg={msg}
       />
-      <TryUsingSection tryUsing={analytics.plan?.try_using} names={names} msg={msg} />
+      <TryUsingSection
+        tryUsing={analytics.plan?.try_using}
+        planAvailable={Boolean(analytics.plan?.available)}
+        names={names}
+        msg={msg}
+      />
       <PeerSection peers={analytics.peers} names={names} projection={projection} msg={msg} />
     </div>
   )

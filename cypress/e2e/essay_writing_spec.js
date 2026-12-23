@@ -809,6 +809,7 @@ describe('essay writing — review tab', function () {
       .should('contain', '3')
       .and('contain', '2.9 per 100 words')
     cy.get('[data-cy=essay-review-errors] .essay-review-fact-unit').should('have.text', 'errors')
+    cy.get('[data-cy=essay-review-show-all]').should('contain', 'Show all 38')
     // Internal markers such as other_topics are left out of the named list.
     cy.get('[data-cy=essay-review-unknown-topics]')
       .should('contain', '8 topics')
@@ -878,6 +879,8 @@ describe('essay writing — review tab', function () {
     cy.get('.essay-review-level.straddle').last().should('contain', 'these two')
     cy.get('[data-cy=essay-review-pattern-bar]').should('not.exist')
     cy.get('[data-cy=essay-review-fix]').first().should('contain', '−1').and('contain', 'error')
+    cy.get('[data-cy=essay-review-try-using]').should('exist')
+    cy.get('[data-cy=essay-review-show-all]').should('not.exist')
   })
 
   it('says so when a saved essay has no review yet', function () {

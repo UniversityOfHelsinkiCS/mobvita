@@ -7,7 +7,8 @@ import { formatPercent } from './reviewMath'
 const VISIBLE_AT_FIRST = 8
 
 // "Structures to try next time": topics next-level writers use more often, in the backend's order.
-const TryUsingSection = ({ tryUsing = [], names, msg }) => {
+// "Show all" is only offered when the plan is available.
+const TryUsingSection = ({ tryUsing = [], planAvailable, names, msg }) => {
   const [showAll, setShowAll] = useState(false)
   if (!tryUsing.length || !names.next) return null
 
@@ -55,9 +56,10 @@ const TryUsingSection = ({ tryUsing = [], names, msg }) => {
           </li>
         ))}
       </ul>
-      {tryUsing.length > VISIBLE_AT_FIRST && (
+      {planAvailable && tryUsing.length > VISIBLE_AT_FIRST && (
         <AppButton
           className="essay-review-try-more"
+          data-cy="essay-review-show-all"
           size="sm"
           variant="contrast-outline"
           onClick={() => setShowAll(current => !current)}
