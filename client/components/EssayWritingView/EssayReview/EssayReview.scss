@@ -1,0 +1,461 @@
+// Essay review tab (moved from the old Writing Clinic page). Colours not in the design tokens live here.
+$review-dark-green: #3f7358;
+$review-light-green: #4b8266;
+$review-ladder: #f1eeda;
+$review-track: #f1efe5;
+$review-blue: #4a6d8c;
+$review-blue-light: #c5d3df;
+$review-gold: #c8963e;
+$review-warning-bg: #faebdf;
+$review-warning-ink: #7a4425;
+$review-note-ink: #2c5240;
+$review-figure-behind: #a8cdb8;
+$review-figure-ahead: #d9d5c7;
+
+.essay-review {
+  width: 100%;
+  padding-bottom: 50px;
+  color: $color-ink;
+
+  .essay-review-card {
+    margin-bottom: 16px;
+    padding: 22px 26px;
+    border-radius: 30px;
+    background: $color-card;
+    box-shadow: 0 2px 12px rgba(45, 44, 42, 0.06);
+  }
+
+  .essay-review-card-title {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .essay-review-group-title {
+    margin: 22px 0 4px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .essay-review-subtitle {
+    max-width: 640px;
+    margin: 0 0 18px;
+    color: $color-muted;
+  }
+
+  .essay-review-empty {
+    padding: 40px 26px;
+    text-align: center;
+    color: $color-muted;
+  }
+
+  .essay-review-selection-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 6px;
+  }
+
+  // Level ladder A1–C2.
+  .essay-review-levels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
+    gap: 6px;
+  }
+
+  .essay-review-level {
+    padding: 12px 5px 10px;
+    text-align: center;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background: $review-ladder;
+
+    strong {
+      display: block;
+      font-size: 19px;
+      font-weight: 500;
+    }
+    small {
+      color: $color-muted;
+    }
+
+    &.current,
+    &.straddle {
+      color: #fff;
+      background: $review-dark-green;
+      small {
+        color: #fff;
+      }
+    }
+
+    &.straddle {
+      background: repeating-linear-gradient(
+        135deg,
+        $review-dark-green,
+        $review-dark-green 7px,
+        $review-light-green 7px,
+        $review-light-green 14px
+      );
+    }
+
+    &.target {
+      color: $review-dark-green;
+      border-color: $color-green;
+      border-style: dashed;
+      background: $color-progress-bar-track;
+    }
+  }
+
+  // Fact cards under the ladder.
+  .essay-review-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+  }
+
+  .essay-review-fact {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #fff;
+
+    span {
+      display: block;
+      color: $color-muted;
+      font-size: 12px;
+    }
+    strong {
+      font-size: 23px;
+      font-weight: 500;
+    }
+  }
+
+  // The two bars in "Pick what to fix".
+  .essay-review-meter {
+    margin-top: 20px;
+  }
+  .essay-review-meter-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 9px;
+  }
+  .essay-review-meter-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .essay-review-meter-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: $review-dark-green;
+  }
+  .essay-review-meter-value {
+    white-space: nowrap;
+    font-size: 25px;
+    font-weight: 500;
+    color: $review-dark-green;
+  }
+  .essay-review-meter-track {
+    position: relative;
+    height: 24px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: $review-track;
+  }
+  .essay-review-meter-current,
+  .essay-review-meter-selection {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    transition:
+      width 0.25s ease,
+      left 0.25s ease;
+  }
+  .essay-review-meter-current {
+    background: $review-dark-green;
+  }
+  .essay-review-meter-selection {
+    background: $color-green;
+    opacity: 0.65;
+  }
+  .essay-review-meter-tick {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: $review-gold;
+  }
+  .essay-review-meter-tick.level {
+    background: $color-ink;
+    opacity: 0.5;
+  }
+  .essay-review-meter-scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    color: $color-muted;
+    font-size: 12px;
+  }
+  .essay-review-meter-note {
+    margin: 0;
+    color: $color-muted;
+    font-size: 12px;
+  }
+  .essay-review-meter-markers {
+    position: relative;
+    min-height: 34px;
+    color: $color-muted;
+    font-size: 12px;
+  }
+  .essay-review-meter-marker {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+
+    &.start {
+      transform: none;
+    }
+    &.end {
+      transform: translateX(-100%);
+    }
+  }
+  .essay-review-meter-marker.gold {
+    top: 16px;
+    color: $review-gold;
+  }
+
+  .essay-review-meter.pattern {
+    .essay-review-meter-dot,
+    .essay-review-meter-current {
+      background: $review-blue;
+    }
+    .essay-review-meter-selection {
+      background: $review-blue-light;
+      opacity: 1;
+    }
+    .essay-review-meter-value {
+      color: $review-blue;
+    }
+  }
+
+  .essay-review-note {
+    margin-top: 14px;
+    padding: 13px 16px;
+    border-radius: 14px;
+    background: $color-progress-bar-track;
+    color: $review-note-ink;
+  }
+  .essay-review-note.warning {
+    background: $review-warning-bg;
+    color: $review-warning-ink;
+  }
+
+  // One checklist row.
+  .essay-review-fix {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+    padding: 10px 12px;
+    border: 1px solid $color-card-border;
+    border-radius: 14px;
+    background: #fff;
+    cursor: pointer;
+
+    &:hover {
+      border-color: $color-focus;
+    }
+    &.selected {
+      border-color: $color-focus;
+      background: $color-progress-bar-track;
+    }
+  }
+  .essay-review-fix-copy {
+    min-width: 0;
+  }
+  .essay-review-fix-name {
+    display: block;
+    font-weight: 500;
+  }
+  .essay-review-fix-detail {
+    display: block;
+    color: $color-muted;
+    font-size: 12px;
+  }
+  .essay-review-fix-gain {
+    text-align: right;
+    white-space: nowrap;
+
+    strong {
+      display: block;
+      color: $review-blue;
+      font-size: 17px;
+      font-weight: 500;
+    }
+    span {
+      color: $color-muted;
+      font-size: 12px;
+    }
+    &.negative strong {
+      color: $color-error;
+    }
+  }
+
+  // Small "you vs level writers" bar on common rows.
+  .essay-review-compare {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    color: $color-muted;
+    font-size: 12px;
+  }
+  .essay-review-compare-track {
+    position: relative;
+    width: 150px;
+    height: 6px;
+    border-radius: 3px;
+    background: $color-page-bg;
+  }
+  .essay-review-compare-mark {
+    position: absolute;
+    top: -3px;
+    width: 2px;
+    height: 12px;
+    background: $review-dark-green;
+
+    &.yours {
+      background: $color-error;
+    }
+  }
+
+  // "Structures to try next time".
+  .essay-review-try-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .essay-review-try-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid $color-card-border;
+  }
+  .essay-review-try-meta {
+    color: $color-muted;
+    font-size: 12px;
+    text-align: right;
+  }
+  .essay-review-try-more {
+    margin-top: 12px;
+  }
+
+  // "Compared with other writers": 10 groups of 10 figures.
+  .essay-review-peer-tabs {
+    margin-bottom: 18px;
+  }
+  .essay-review-figures {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .essay-review-figure-group {
+    padding: 8px 4px 6px;
+    border-radius: 10px;
+    background: $review-ladder;
+    text-align: center;
+
+    small {
+      display: block;
+      margin-top: 4px;
+      color: $color-muted;
+      font-size: 10px;
+    }
+  }
+  .essay-review-figure-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    justify-items: center;
+    gap: 3px 1px;
+  }
+  // A person drawn in CSS: round head over a rounded body.
+  .essay-review-figure {
+    position: relative;
+    width: 7px;
+    height: 13px;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      background: $review-figure-ahead;
+    }
+    &::before {
+      top: 0;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+    &::after {
+      bottom: 0;
+      width: 7px;
+      height: 7px;
+      border-radius: 3px 3px 1px 1px;
+    }
+    &.behind::before,
+    &.behind::after {
+      background: $review-figure-behind;
+    }
+    &.you {
+      transform: scale(1.5);
+      z-index: 1;
+    }
+    &.you::before,
+    &.you::after {
+      background: $review-gold;
+    }
+  }
+  .essay-review-peer-sentence {
+    margin: 18px 0 6px;
+    font-size: 17px;
+
+    strong {
+      font-size: 26px;
+      font-weight: 500;
+    }
+  }
+  .essay-review-peer-hint {
+    color: $color-muted;
+    font-size: 13px;
+  }
+  .essay-review-peer-line {
+    color: $color-muted;
+    font-size: 13px;
+  }
+
+  @media (max-width: 700px) {
+    .essay-review-card {
+      padding: 18px 14px;
+    }
+    .essay-review-fix {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .essay-review-fix-gain {
+      grid-column: 2;
+      text-align: left;
+    }
+    .essay-review-figures {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+}

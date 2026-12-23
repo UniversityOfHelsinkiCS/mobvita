@@ -1,0 +1,153 @@
+{
+  "next_level": 5,
+  "next_name": "C1",
+  "peers": {
+    "cohort_size": 924,
+    "metrics": {
+      "accuracy": {
+        "better": "higher",
+        "deciles": [0.839097, 0.880952, 0.898551, 0.918219, 0.933333, 0.949426, 0.964286, 0.981616, 1],
+        "label": "Accuracy",
+        "mean": 0.924255,
+        "unit": "%",
+        "yours": 0.85
+      },
+      "correct_frequency": {
+        "better": "higher",
+        "deciles": [15.1943, 17.0019, 18.456500000000002, 19.6207, 20.7958, 21.937, 23.4491, 25.2579, 27.8926],
+        "label": "Correct uses per 100 words",
+        "mean": 21.0575,
+        "unit": "per100",
+        "yours": 16.346153846153847
+      },
+      "errors_frequency": {
+        "better": "lower",
+        "deciles": [0, 0.3222, 0.7406, 1.105, 1.4437, 1.8651999999999997, 2.2041, 2.7027, 3.6796],
+        "label": "Errors per 100 words",
+        "mean": 1.6847999999999999,
+        "unit": "per100",
+        "yours": 2.8846153846153846
+      },
+      "uses_frequency": {
+        "better": "neutral",
+        "deciles": [17.0778, 18.823500000000003, 20.4132, 21.5081, 22.6067, 23.8601, 25, 26.8802, 29.5004],
+        "label": "Topic uses per 100 words",
+        "mean": 22.7423,
+        "unit": "per100",
+        "yours": 19.230769230769234
+      }
+    }
+  },
+  "plan": {
+    "available": true,
+    "boundary": "B2/C1",
+    "fixes": [
+      {
+        "correct": 0,
+        "counterproductive": false,
+        "delta_alone": 0.07357532122148358,
+        "errors": 1,
+        "key": false,
+        "level_accuracy": 0.886731,
+        "logit_gain": 0.3579226819591238,
+        "topic": "Topic: Sanatyyppi Vus/Vys",
+        "uses": 1,
+        "your_accuracy": 0
+      },
+      {
+        "correct": 1,
+        "counterproductive": false,
+        "delta_alone": 0.07357532122148358,
+        "errors": 1,
+        "key": false,
+        "level_accuracy": 0.907095,
+        "logit_gain": 0.3579226819591238,
+        "topic": "Topic: Passive present",
+        "uses": 2,
+        "your_accuracy": 0.5
+      },
+      {
+        "correct": 0,
+        "counterproductive": false,
+        "delta_alone": 0.07357532122148358,
+        "errors": 1,
+        "key": false,
+        "level_accuracy": 0.896082,
+        "logit_gain": 0.3579226819591238,
+        "topic": "Topic: Paikallissijat. Plural",
+        "uses": 1,
+        "your_accuracy": 0
+      }
+    ],
+    "logit_now": -1.0752667189915748,
+    "n_lower": 924,
+    "n_upper": 165,
+    "p_ceiling": 0.49962533179157514,
+    "p_now": 0.2544027907649977,
+    "separability": 0.860809,
+    "try_using": [
+      { "level_use_rate": 0.587662, "next_use_rate": 0.860606, "topic": "Topic: Relative pronoun joka in singular", "weight": 0.275365, "your_uses": 0 },
+      { "level_use_rate": 0.282468, "next_use_rate": 0.563636, "topic": "Topic: VA-participle", "weight": 0.195974, "your_uses": 0 },
+      { "level_use_rate": 0.132035, "next_use_rate": 0.357576, "topic": "Topic: Instructive case", "weight": 0.183174, "your_uses": 0 },
+      { "level_use_rate": 0.04329, "next_use_rate": 0.181818, "topic": "Topic: KUN-lauseenvastike-perfect", "weight": 0.16561, "your_uses": 0 },
+      { "level_use_rate": 0.449134, "next_use_rate": 0.672727, "topic": "Topic: Noun type: us/os/es (all cases). Singular", "weight": 0.163728, "your_uses": 0 },
+      { "level_use_rate": 0.124459, "next_use_rate": 0.29697, "topic": "Topic: TAVA-participle", "weight": 0.150107, "your_uses": 0 },
+      { "level_use_rate": 0.018398, "next_use_rate": 0.084848, "topic": "Topic: Comitative case", "weight": 0.148774, "your_uses": 0 },
+      { "level_use_rate": 0.160173, "next_use_rate": 0.248485, "topic": "Topic: Perfect tense", "weight": 0.125525, "your_uses": 0 },
+      { "level_use_rate": 0.056277, "next_use_rate": 0.151515, "topic": "Topic: Abessive case", "weight": 0.119489, "your_uses": 0 },
+      { "level_use_rate": 0.284632, "next_use_rate": 0.539394, "topic": "Topic: Clitic -kin & -kaan/-kään", "weight": 0.115696, "your_uses": 0 },
+      { "level_use_rate": 0.688312, "next_use_rate": 0.854545, "topic": "Topic: All possessive forms", "weight": 0.101159, "your_uses": 0 },
+      { "level_use_rate": 0.041126, "next_use_rate": 0.139394, "topic": "Topic: Clitic -han/-hän", "weight": 0.099758, "your_uses": 0 },
+      { "level_use_rate": 0.522727, "next_use_rate": 0.684848, "topic": "Topic: Partitive plural. Words ending with -e, -nen, -i", "weight": 0.088992, "your_uses": 0 },
+      { "level_use_rate": 0.084416, "next_use_rate": 0.181818, "topic": "Topic: Plural nominative. Words ending with us/os/es", "weight": 0.087631, "your_uses": 0 },
+      { "level_use_rate": 0.296537, "next_use_rate": 0.539394, "topic": "Topic: Relative pronoun joka in plural", "weight": 0.073914, "your_uses": 0 },
+      { "level_use_rate": 0.168831, "next_use_rate": 0.284848, "topic": "Topic: Basic ordinal numeral", "weight": 0.072213, "your_uses": 0 },
+      { "level_use_rate": 0.068182, "next_use_rate": 0.133333, "topic": "Topic: Partitive plural. Words ending with Vus/Vys", "weight": 0.063803, "your_uses": 0 },
+      { "level_use_rate": 0.018398, "next_use_rate": 0.084848, "topic": "Topic: Conditional Passive Present", "weight": 0.063483, "your_uses": 0 },
+      { "level_use_rate": 0.12013, "next_use_rate": 0.230303, "topic": "Topic: Verbs of AISTI-group", "weight": 0.059733, "your_uses": 0 },
+      { "level_use_rate": 0.00974, "next_use_rate": 0.042424, "topic": "Topic: Pronoun: Indefinite ei mikään", "weight": 0.051039, "your_uses": 0 },
+      { "level_use_rate": 0.37987, "next_use_rate": 0.642424, "topic": "Topic: Partikkelit -kAAn, -kO", "weight": 0.050354, "your_uses": 0 },
+      { "level_use_rate": 0.306277, "next_use_rate": 0.490909, "topic": "Topic: Possessive suffixes", "weight": 0.045055, "your_uses": 0 },
+      { "level_use_rate": 0.147186, "next_use_rate": 0.272727, "topic": "Topic: Passive imperfect", "weight": 0.042709, "your_uses": 0 },
+      { "level_use_rate": 0.169913, "next_use_rate": 0.284848, "topic": "Topic: Ordinal Numeral", "weight": 0.025068, "your_uses": 0 },
+      { "level_use_rate": 0.007576, "next_use_rate": 0.036364, "topic": "Topic: Että-lauseenvastike-perfect", "weight": 0.019055, "your_uses": 0 },
+      { "level_use_rate": 0.047619, "next_use_rate": 0.121212, "topic": "Topic: Adjectives: superlative. All cases", "weight": 0.016358, "your_uses": 0 },
+      { "level_use_rate": 0.102814, "next_use_rate": 0.218182, "topic": "Topic: Nouns ending in -ton/-tön", "weight": 0.01523, "your_uses": 0 },
+      { "level_use_rate": 0.032468, "next_use_rate": 0.072727, "topic": "Topic: Plural nominative. Words ending with ut/yt nut/nyt", "weight": 0.008069, "your_uses": 0 },
+      { "level_use_rate": 0.066017, "next_use_rate": 0.157576, "topic": "Topic: KSE-infinitive-possessive", "weight": 0.006804, "your_uses": 0 },
+      { "level_use_rate": 0.348485, "next_use_rate": 0.642424, "topic": "Topic: Sanatyyppi Vus/Vys", "weight": 0.307742, "your_uses": 1 },
+      { "level_use_rate": 0.141775, "next_use_rate": 0.351515, "topic": "Topic: Sanatyypit nut/nyt", "weight": 0.211102, "your_uses": 1 },
+      { "level_use_rate": 0.54329, "next_use_rate": 0.787879, "topic": "Topic: Paikallissijat. Plural", "weight": 0.20467, "your_uses": 1 },
+      { "level_use_rate": 0.786797, "next_use_rate": 0.921212, "topic": "Topic: Demonstrative pronouns: tämä, tuo, se", "weight": 0.174173, "your_uses": 2 },
+      { "level_use_rate": 0.551948, "next_use_rate": 0.763636, "topic": "Topic: Essive case", "weight": 0.122976, "your_uses": 1 },
+      { "level_use_rate": 0.409091, "next_use_rate": 0.642424, "topic": "Topic: Passive present", "weight": 0.0627, "your_uses": 2 },
+      { "level_use_rate": 0.964286, "next_use_rate": 0.987879, "topic": "Topic: Nouns ending -e, -nen, -i, -si. Singular", "weight": 0.053165, "your_uses": 1 },
+      { "level_use_rate": 0.861472, "next_use_rate": 0.933333, "topic": "Topic: Present tense conjugation. Verb type 1", "weight": 0.036457, "your_uses": 1 },
+      { "level_use_rate": 0.297619, "next_use_rate": 0.50303, "topic": "Topic: Demonstrative pronouns in plural: nämä nuo ne", "weight": 0.0305, "your_uses": 1 }
+    ],
+    "uses_overall": true
+  },
+  "straddle": false,
+  "summary": {
+    "accuracy": 0.85,
+    "errors": 3,
+    "errors_per100": 2.8846153846153846,
+    "level_mean_accuracy": 0.924255,
+    "next_mean_accuracy": 0.940337,
+    "topics_used": 13,
+    "unknown_topics": [
+      "Topic: Personal pronouns. FIN",
+      "Topic: Singular partitive. Words ending with -o, -a. FIN",
+      "Topic: Nouns ending with -o, -a. Singular, all cases. FIN",
+      "Topic: All Noun paradigms. Singular and Plural. FIN",
+      "Topic: Verb government. SM 4. FIN",
+      "Topic: Verb government. All. Review. FIN",
+      "other_topics",
+      "Topic: Transitive vs Intransitive. Hard. FIN",
+      "Topic: Interrogative pronouns: mikä, kuka. FIN",
+      "punctuation_topic"
+    ],
+    "uses": 20,
+    "word_count": 104
+  }
+}

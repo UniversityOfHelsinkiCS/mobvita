@@ -4,6 +4,7 @@ import { Box, TextField } from '@mui/material'
 import { useIntl } from 'react-intl'
 import {
   checkWritingCorrection,
+  getWritingCorrectionEntry,
   getWritingCorrectionKey,
   getWritingCorrectionSession,
   getWritingCorrectionWords,
@@ -66,6 +67,7 @@ const getInsertionGapSpan = (text, offset) => {
   return { start, end }
 }
 
+// The essay textarea: splits it into sentences, sends them for correction and overlays the results.
 const EssayTextInput = ({
   focusLocked,
   onEssayFocusChange,
@@ -73,6 +75,7 @@ const EssayTextInput = ({
   restoredRemovedSentences,
   restoredSentenceLineage,
   sentenceSelectionRequest,
+  correctionRequest,
 }) => {
   const intl = useIntl()
   const dispatch = useDispatch()
@@ -90,6 +93,7 @@ const EssayTextInput = ({
   const pinnedHighlightRef = useRef(null)
   const scrollContentRef = useRef(null)
   const correctionsByKeyRef = useRef(null)
+  const latestCorrectionKeysRef = useRef({})
   const writingSessionIdRef = useRef('')
   const writingSessionPendingRef = useRef(false)
   const deferredCorrectionsRef = useRef([])
@@ -108,11 +112,15 @@ const EssayTextInput = ({
     start: text.length,
   })
   const correctionsByKey = useSelector(state => state.writingCorrection.correctionsByKey)
+  const latestCorrectionKeyBySentenceId = useSelector(
+    state => state.writingCorrection.latestCorrectionKeyBySentenceId,
+  )
   const writingSessionId = useSelector(state => state.writingCorrection.sessionId)
   const writingSessionPending = useSelector(state => state.writingCorrection.sessionPending)
   const learningLanguage = useLearningLanguage()
 
   correctionsByKeyRef.current = correctionsByKey
+  latestCorrectionKeysRef.current = latestCorrectionKeyBySentenceId || {}
   writingSessionIdRef.current = writingSessionId
   writingSessionPendingRef.current = writingSessionPending
 
@@ -159,7 +167,11 @@ const EssayTextInput = ({
 
     if (!sentence) return null
 
-    const correctionEntry = correctionsByKey[getWritingCorrectionKey(sentence)]
+    const correctionEntry = getWritingCorrectionEntry(
+      sentence,
+      correctionsByKey,
+      latestCorrectionKeysRef.current,
+    )
 
     if (!correctionEntry || correctionEntry.pending || correctionEntry.error) return null
 
@@ -391,9 +403,10 @@ const EssayTextInput = ({
     flushDeferredCorrections()
   }, [writingSessionId, writingSessionPending])
 
+  // Re-measure the correction overlays whenever the text or any sentence's correction changes.
   useEffect(() => {
     correctionRectsStaleRef.current = true
-  }, [text, correctionsByKey])
+  }, [text, correctionsByKey, latestCorrectionKeyBySentenceId])
 
   // The pinned highlight lives exactly as long as the focus it belongs to.
   useEffect(() => {
@@ -563,6 +576,21 @@ const EssayTextInput = ({
     onEssayTextChange?.(textRef.current, restoredCompletedSentences)
     restoredCompletedSentences.forEach(sentence => openCorrectionForSentence(sentence))
   }, [])
+
+  // Before a save: correct every sentence that has no correction yet (by text + context or by id).
+  useEffect(() => {
+    if (!correctionRequest) return
+    completedSentencesRef.current
+      .filter(
+        sentence =>
+          !getWritingCorrectionEntry(
+            sentence,
+            correctionsByKeyRef.current,
+            latestCorrectionKeysRef.current,
+          ),
+      )
+      .forEach(sentence => openCorrectionForSentence(sentence))
+  }, [correctionRequest])
 
   const queueEditedSentence = sentence => {
     pendingEditedSentenceRef.current = sentence
@@ -935,7 +963,11 @@ const EssayTextInput = ({
     const insertionPoints = []
 
     completedSentencesRef.current.forEach(sentence => {
-      const correctionEntry = corrections[getWritingCorrectionKey(sentence)]
+      const correctionEntry = getWritingCorrectionEntry(
+        sentence,
+        corrections,
+        latestCorrectionKeysRef.current,
+      )
 
       if (!correctionEntry || correctionEntry.pending || correctionEntry.error) return
 

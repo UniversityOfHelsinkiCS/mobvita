@@ -378,10 +378,10 @@ export default function NavBar() {
   const blackToWhiteFilter =
     'invert(92%) sepia(94%) saturate(29%) hue-rotate(251deg) brightness(108%) contrast(100%)'
 
-  // DEMO ONLY — /essay-writing and /writing-clinic are public for now, and the bar would otherwise
+  // DEMO ONLY — /essay-writing is public for now, and the bar would otherwise
   // vanish there along with the way back out of the page. The user-dependent parts below fall back
   // to nothing when there is no account. REVERT BEFORE RELEASE with the routes in Router.js.
-  const onPublicDemoRoute = ['/essay-writing', '/writing-clinic'].includes(location.pathname)
+  const onPublicDemoRoute = location.pathname === '/essay-writing'
   if (!user && !onPublicDemoRoute) return null
 
   return (
