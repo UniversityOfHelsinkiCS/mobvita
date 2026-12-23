@@ -24,12 +24,39 @@ const PeerSection = ({ peers, names, projection, msg }) => {
   const metricLabel = item => msg(`essay-review-metric-${item}`, metrics[item].label || item)
   const value = projectPeerValue(key, metric, projection)
   const position = peerPosition(value, metric)
-  const youIndex = position === null ? null : Math.min(99, Math.max(0, Math.floor(position)))
+  const youIndex = position === null ? null : Math.min(99, Math.max(0, Math.round(position)))
   const neutral = metric.better === 'neutral'
   const movedByFixes = projection.topics > 0 && value !== metric.yours
   const deciles = metric.deciles || []
   // A value in the selected metric's unit.
   const format = number => formatMetric(number, metric.unit)
+
+  // The position sentence, worded for whether higher, lower or neither is better.
+  const positionSentence = () => {
+    const values = {
+      percent: <strong key="percent">{Math.round(position)}</strong>,
+      level: names.level,
+    }
+    if (neutral) {
+      return msg(
+        'essay-review-peer-neutral',
+        'You use topics more often than about {percent}% of {level} writers.',
+        values,
+      )
+    }
+    if (metric.better === 'lower') {
+      return msg(
+        'essay-review-peer-fewer-errors',
+        'You make fewer errors than about {percent}% of {level} writers.',
+        values,
+      )
+    }
+    return msg(
+      'essay-review-peer-ahead',
+      'You are ahead of about {percent}% of {level} writers.',
+      values,
+    )
+  }
 
   // The student's own figure, or one of the peers they are ahead of.
   const figureClass = index => {
@@ -81,23 +108,7 @@ const PeerSection = ({ peers, names, projection, msg }) => {
 
       {position !== null && (
         <p className="essay-review-peer-sentence" data-cy="essay-review-peer-sentence">
-          {neutral
-            ? msg(
-                'essay-review-peer-neutral',
-                'About {percent}% of {level} writers have a lower value than you.',
-                {
-                  percent: <strong key="percent">{Math.round(position)}</strong>,
-                  level: names.level,
-                },
-              )
-            : msg(
-                'essay-review-peer-ahead',
-                'You are ahead of about {percent}% of {level} writers.',
-                {
-                  percent: <strong key="percent">{Math.round(position)}</strong>,
-                  level: names.level,
-                },
-              )}{' '}
+          {positionSentence()}{' '}
           {movedByFixes && (
             <span className="essay-review-peer-hint">
               {msg('essay-review-peer-with-fixes', '(with the selected fixes)')}

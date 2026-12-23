@@ -33,6 +33,10 @@ export const formatChange = (from, to, format) => {
   return before === after ? before : `${before} → ${after}`
 }
 
+// Unknown topic names worth showing; snake_case markers like other_topics are backend-internal.
+export const getUnknownTopicNames = (topics = []) =>
+  topics.filter(topic => typeof topic === 'string' && !/^[a-z_]+$/.test(topic))
+
 // Fixes that may be bulk-selected: fixing a counterproductive topic lowers the pattern score.
 export const getSelectableFixes = (fixes = [], keyOnly = false) =>
   fixes.filter(fix => !fix.counterproductive && (!keyOnly || fix.key))
@@ -71,9 +75,19 @@ export const projectPeerValue = (key, metric, projection) => {
   return Number.isFinite(projected) ? projected : metric.yours
 }
 
-// Share of peers (5–95) below a value, interpolated between the 10%…90% deciles.
+// A pattern gain in points ("+7.4", "−0.3"); gains too small to show read "<0.1".
+export const formatGain = delta => {
+  if (!Number.isFinite(delta) || Math.abs(delta) < 0.0005) return '<0.1'
+  return `${delta >= 0 ? '+' : '−'}${Math.abs(delta * 100).toFixed(1)}`
+}
+
+// Share of peers (5–95) below a value, interpolated between the deciles; ties take their middle.
 export const peerShareBelow = (value, deciles = []) => {
   if (!Number.isFinite(value) || deciles.length !== 9) return null
+  const tied = deciles
+    .map((decile, index) => (Math.abs(decile - value) < 1e-9 ? 10 * (index + 1) : null))
+    .filter(share => share !== null)
+  if (tied.length) return (Math.min(...tied) - 10 + Math.max(...tied)) / 2 + 5
   if (value < deciles[0]) return 5
   if (value > deciles[8]) return 95
   for (let i = 0; i < 8; i += 1) {

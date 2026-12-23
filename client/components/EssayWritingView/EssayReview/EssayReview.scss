@@ -32,8 +32,24 @@ $review-figure-ahead: #d9d5c7;
   }
 
   .essay-review-group-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin: 22px 0 4px;
     font-size: 15px;
+    font-weight: 500;
+
+    &.key {
+      color: $review-gold;
+    }
+  }
+
+  .essay-review-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: $review-gold;
+    color: #fff;
+    font-size: 11px;
     font-weight: 500;
   }
 
@@ -128,6 +144,10 @@ $review-figure-ahead: #d9d5c7;
     strong {
       font-size: 23px;
       font-weight: 500;
+    }
+    .essay-review-fact-unit {
+      display: inline;
+      margin-left: 4px;
     }
   }
 

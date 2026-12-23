@@ -3,7 +3,13 @@
 import React from 'react'
 import AppButton from 'Components/AppButton'
 import AppCheckbox from 'Components/ui/AppCheckbox'
-import { formatChange, formatPercent, formatScore, getSelectableFixes } from './reviewMath'
+import {
+  formatChange,
+  formatGain,
+  formatPercent,
+  formatScore,
+  getSelectableFixes,
+} from './reviewMath'
 
 // A value as a 0–1 bar position; missing values sit at 0.
 const clamp = value => Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0))
@@ -81,9 +87,9 @@ const Meter = ({
   )
 }
 
-// One checklist row; common rows also compare the topic's accuracy with level writers.
+// One checklist row: pattern gain, or errors removed when there is no pattern score.
 const FixRow = ({ fix, checked, onToggle, showGain, names, msg }) => {
-  const gain = (fix.delta_alone || 0) * 100
+  const gain = fix.delta_alone || 0
   return (
     <label className={`essay-review-fix ${checked ? 'selected' : ''}`} data-cy="essay-review-fix">
       <AppCheckbox checked={checked} onChange={() => onToggle(fix.topic)} />
@@ -119,14 +125,20 @@ const FixRow = ({ fix, checked, onToggle, showGain, names, msg }) => {
           </span>
         )}
       </span>
-      {showGain && (
+      {showGain ? (
         <span className={`essay-review-fix-gain ${gain < 0 ? 'negative' : ''}`}>
-          <strong>
-            {gain >= 0 ? '+' : ''}
-            {gain.toFixed(1)}
-          </strong>
+          <strong>{formatGain(gain)}</strong>
           <span>
             {msg('essay-review-points-towards', 'points towards {level}', { level: names.next })}
+          </span>
+        </span>
+      ) : (
+        <span className="essay-review-fix-gain">
+          <strong>{`−${fix.errors ?? 0}`}</strong>
+          <span>
+            {msg('essay-review-errors-unit', '{count, plural, one {error} other {errors}}', {
+              count: fix.errors ?? 0,
+            })}
           </span>
         </span>
       )}
@@ -344,8 +356,9 @@ const FixPlanSection = ({ analytics, names, base, projection, ticked, setTicked,
 
           {keyFixes.length > 0 && (
             <>
-              <h3 className="essay-review-group-title">
-                {msg('essay-review-key-title', 'Key: what separates {level} from {next}', {
+              <h3 className="essay-review-group-title key">
+                <span className="essay-review-badge">{msg('essay-review-key-badge', 'KEY')}</span>
+                {msg('essay-review-key-title', 'What separates {level} from {next}', {
                   level: names.level,
                   next: names.next,
                 })}
@@ -353,8 +366,8 @@ const FixPlanSection = ({ analytics, names, base, projection, ticked, setTicked,
               <p className="essay-review-subtitle">
                 {msg(
                   'essay-review-key-description',
-                  'These errors tell {level} and {next} writing apart. ' +
-                    'Fixing them moves both bars.',
+                  '{next} writers get these right much more often than {level} writers. ' +
+                    'They move you towards {next} the most.',
                   { level: names.level, next: names.next },
                 )}
               </p>
@@ -365,7 +378,9 @@ const FixPlanSection = ({ analytics, names, base, projection, ticked, setTicked,
           {commonFixes.length > 0 && (
             <>
               <h3 className="essay-review-group-title">
-                {msg('essay-review-common-title', 'Common at every level')}
+                {keyFixes.length > 0
+                  ? msg('essay-review-common-title', 'Common at every level')
+                  : msg('essay-review-your-errors', 'Your errors')}
               </h3>
               <p className="essay-review-subtitle">{commonDescription}</p>
               {rows(commonFixes)}

@@ -1,13 +1,16 @@
 // React must remain in scope because Vite compiles this project's JSX with the classic runtime.
 // eslint-disable-next-line no-unused-vars
 import React from 'react'
-import { CEFR_LEVELS, formatChange, formatPercent } from './reviewMath'
+import { CEFR_LEVELS, formatChange, formatPercent, getUnknownTopicNames } from './reviewMath'
 
-// One fact card: small label, big value, small detail line.
-const Fact = ({ label, value, detail, dataCy }) => (
+// One fact card: small label, big value with an optional unit, small detail line.
+const Fact = ({ label, value, unit, detail, dataCy }) => (
   <div className="essay-review-fact" data-cy={dataCy}>
     <span>{label}</span>
-    <strong>{value}</strong>
+    <strong>
+      {value}
+      {unit && <span className="essay-review-fact-unit">{unit}</span>}
+    </strong>
     <span>{detail}</span>
   </div>
 )
@@ -15,7 +18,7 @@ const Fact = ({ label, value, detail, dataCy }) => (
 // "Your level": the A1–C2 ladder and the accuracy/error cards, showing ticked fixes as old → new.
 const LevelSection = ({ analytics, level, nextLevel, names, base, projection, msg }) => {
   const summary = analytics.summary || {}
-  const unknownTopics = summary.unknown_topics || []
+  const unknownTopics = getUnknownTopicNames(summary.unknown_topics)
   const correct = Math.max(0, (summary.uses || 0) - projection.errors)
 
   // Ladder cell style: current level, target level or a straddle between them.
@@ -24,6 +27,19 @@ const LevelSection = ({ analytics, level, nextLevel, names, base, projection, ms
     if (step === level) return 'current'
     if (step === nextLevel) return 'target'
     return ''
+  }
+
+  // Ladder caption: a straddle pairs the two levels, otherwise "here" and "target".
+  const levelCaption = step => {
+    if (analytics.straddle && step === level) {
+      return msg('essay-review-straddle-between', 'You are between')
+    }
+    if (analytics.straddle && step === nextLevel) {
+      return msg('essay-review-straddle-pair', 'these two')
+    }
+    if (step === level) return msg('writing-clinic-you-are-here', 'You are here')
+    if (step === nextLevel) return msg('writing-clinic-your-target', 'Your target')
+    return ' '
   }
 
   const errorDetail = Number.isFinite(projection.errorsPer100)
@@ -60,13 +76,7 @@ const LevelSection = ({ analytics, level, nextLevel, names, base, projection, ms
           return (
             <div key={name} className={`essay-review-level ${levelClass(step)}`}>
               <strong>{name}</strong>
-              <small>
-                {step === level
-                  ? msg('writing-clinic-you-are-here', 'You are here')
-                  : step === nextLevel
-                    ? msg('writing-clinic-your-target', 'Your target')
-                    : ' '}
-              </small>
+              <small>{levelCaption(step)}</small>
             </div>
           )
         })}
@@ -90,6 +100,9 @@ const LevelSection = ({ analytics, level, nextLevel, names, base, projection, ms
           dataCy="essay-review-errors"
           label={msg('writing-clinic-errors-found', 'Errors found')}
           value={formatChange(base.errors, projection.errors, String)}
+          unit={msg('essay-review-errors-unit', '{count, plural, one {error} other {errors}}', {
+            count: projection.errors,
+          })}
           detail={errorDetail}
         />
         <Fact
@@ -118,9 +131,9 @@ const LevelSection = ({ analytics, level, nextLevel, names, base, projection, ms
         <div className="essay-review-note warning" data-cy="essay-review-unknown-topics">
           {msg(
             'essay-review-unknown-topics',
-            '{count, plural, one {# topic in this essay is} other {# topics in this essay are}} ' +
-              'not in the reference data, so the review leaves them out.',
-            { count: unknownTopics.length },
+            '{count, plural, one {# topic is} other {# topics are}} not in the reference data ' +
+              'and {count, plural, one {was} other {were}} left out: {topics}.',
+            { count: unknownTopics.length, topics: unknownTopics.join(', ') },
           )}
         </div>
       )}

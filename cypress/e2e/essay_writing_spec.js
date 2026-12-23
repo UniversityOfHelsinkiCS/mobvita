@@ -808,13 +808,22 @@ describe('essay writing — review tab', function () {
     cy.get('[data-cy=essay-review-errors]')
       .should('contain', '3')
       .and('contain', '2.9 per 100 words')
-    cy.get('[data-cy=essay-review-unknown-topics]').should('contain', '10 topics')
+    cy.get('[data-cy=essay-review-errors] .essay-review-fact-unit').should('have.text', 'errors')
+    // Internal markers such as other_topics are left out of the named list.
+    cy.get('[data-cy=essay-review-unknown-topics]')
+      .should('contain', '8 topics')
+      .and('contain', 'Topic: Personal pronouns. FIN')
+      .and('not.contain', 'other_topics')
   })
 
   it('moves both bars as errors are ticked, without asking the backend again', function () {
     visitReview()
     cy.wait('@essay')
     cy.get('[data-cy=essay-review-fix]').should('have.length', 3)
+    cy.get('[data-cy=essay-review-fix]').first().should('contain', '+7.4')
+    // With no key topics, the only group is titled after the student's errors.
+    cy.get('[data-cy=essay-review-fixes] .essay-review-group-title')
+      .should('have.text', 'Your errors')
     cy.get('[data-cy=essay-review-fix-summary]').should('have.text', NOTHING_SELECTED)
 
     cy.get('[data-cy=essay-review-fix]').first().click()
@@ -843,12 +852,32 @@ describe('essay writing — review tab', function () {
 
     // Errors: fewer is better, so the position flips.
     cy.get('[data-cy=tab-errors_frequency]').click()
-    cy.get('[data-cy=essay-review-peer-sentence]').should('contain', 'ahead of about 18%')
+    cy.get('[data-cy=essay-review-peer-sentence]').should('contain', 'fewer errors than about 18%')
 
     cy.get('[data-cy=essay-review-fix]').first().click()
     cy.get('[data-cy=essay-review-peer-sentence]')
-      .should('contain', 'ahead of about 38%')
+      .should('contain', 'fewer errors than about 38%')
       .and('contain', '(with the selected fixes)')
+
+    cy.get('[data-cy=tab-uses_frequency]').click()
+    cy.get('[data-cy=essay-review-peer-sentence]').should(
+      'contain',
+      'You use topics more often than about 23%',
+    )
+  })
+
+  it('pairs straddled levels and counts errors when there is no pattern score', function () {
+    const analytics = {
+      ...REVIEW_ANALYTICS,
+      straddle: true,
+      plan: { ...REVIEW_ANALYTICS.plan, available: false },
+    }
+    cy.intercept({ method: 'GET', url: ESSAY_BY_ID_ROUTE }, essayWith(analytics))
+    visitReview()
+    cy.get('.essay-review-level.straddle').first().should('contain', 'You are between')
+    cy.get('.essay-review-level.straddle').last().should('contain', 'these two')
+    cy.get('[data-cy=essay-review-pattern-bar]').should('not.exist')
+    cy.get('[data-cy=essay-review-fix]').first().should('contain', '−1').and('contain', 'error')
   })
 
   it('says so when a saved essay has no review yet', function () {
