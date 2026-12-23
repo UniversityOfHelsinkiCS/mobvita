@@ -10,6 +10,7 @@ import 'Assets/custom.scss'
 import store from 'Utilities/store'
 import { basePath, inProduction, isStaging } from 'Utilities/common'
 import { watchForDeploys } from 'Utilities/deployUpdates'
+import { disableTextAssist } from 'Utilities/disableTextAssist'
 import App from 'Components/App'
 import ErrorBoundary from 'Components/ErrorBoundary'
 import ConnectedIntlProvider from 'Components/ConnectedIntlProvider'
@@ -79,6 +80,7 @@ Sentry.init({
 console.log(process.env.ENVIRONMENT)
 
 watchForDeploys()
+disableTextAssist()
 
 // This removes most of responsivevoice's logging.
 if (window.responsiveVoice) {
