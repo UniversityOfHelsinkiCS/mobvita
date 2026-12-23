@@ -928,7 +928,7 @@ export default (state = initialState, action) => {
     case 'WRITING_GET_ESSAY_SUCCESS':
       return {
         ...state,
-        openedEssay: action.response?.essay ?? action.response ?? null,
+        openedEssay: action.response?.essay ?? null,
         openedEssayPending: false,
         openedEssayError: false,
         essayReview: toEssayReview(action.response?.essay),
