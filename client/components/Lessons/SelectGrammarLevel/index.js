@@ -6,7 +6,8 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import { FormattedMessage, useIntl } from 'react-intl'
 import { cefrNumberToLevel } from 'Utilities/common'
-import { colors } from 'Assets/mui_theme/designTokens'
+import { colors, breakpoints } from 'Assets/mui_theme/designTokens'
+import useWindowDimensions from 'Utilities/windowDimensions'
 import AppDialog from 'Components/ui/AppDialog'
 import AppTabs from 'Components/ui/AppTabs'
 import CustomTooltip from 'Components/CustomTooltip'
@@ -33,6 +34,9 @@ const SelectGrammarLevel = ({
   const [activeTab, setActiveTab] = useState('grammar')
   const [showExamples, setShowExamples] = useState(true)
   const intl = useIntl()
+  const { width: windowWidth } = useWindowDimensions()
+  // Phones: the Grammar / Listening tabs become a compact dropdown.
+  const mobileScreen = windowWidth <= breakpoints.sheet
   const { grade, current_cefr: currentCefr } = useSelector(state => state.user.data.user)
   const recommendedBaseLevel = cefrNumberToLevel(currentCefr) || cefrNumberToLevel(grade) || 1
   // One button per level of this language's lesson groups (Finnish 7, Russian 4).
@@ -128,6 +132,18 @@ const SelectGrammarLevel = ({
     { value: 'listening', label: intl.formatMessage({ id: 'listening-exercises' }) },
   ]
 
+  // "Show examples" toggle; a <label> so tapping the text flips it too.
+  const examplesSwitch = (
+    <label className="grammar-level-show-examples-switch">
+      <AppSwitch
+        size={mobileScreen ? 'sm' : 'md'}
+        checked={showExamples}
+        onChange={e => setShowExamples(e.target.checked)}
+      />
+      <FormattedMessage id="Show examples" />
+    </label>
+  )
+
   // The tabs variant ("Customize learning settings") and the plain variant share one AppDialog;
   // only the title and body differ.
   const dialogTitle = showListeningSettings ? (
@@ -143,26 +159,22 @@ const SelectGrammarLevel = ({
       >
         <div className="grammar-level-title">
           <FormattedMessage id="customise" defaultMessage="Customise" />
-          <div className="grammar-level-show-examples-switch">
-            <AppSwitch
-              size="md"
-              checked={showExamples}
-              onChange={e => setShowExamples(e.target.checked)}
-            />
-            <FormattedMessage id="Show examples" />
-          </div>
+          {/* Phones: no room beside the title and close button; it moves to the subtitle row. */}
+          {!mobileScreen && examplesSwitch}
         </div>
       </span>
       <span
         style={{
-          display: 'block',
+          display: 'flex',
           fontWeight: 400,
           fontSize: 15,
           color: colors.ink,
           marginTop: 4,
         }}
+        className="grammar-level-subtitle"
       >
         <FormattedMessage id="learning-settings" />
+        {mobileScreen && examplesSwitch}
       </span>
     </span>
   ) : (
@@ -185,13 +197,24 @@ const SelectGrammarLevel = ({
         {showListeningSettings ? (
           <>
             <div style={{ marginBottom: 24 }}>
-              <AppTabs
-                tabs={tabItems}
-                value={activeTab}
-                onChange={setActiveTab}
-                fullWidth
-                bordered
-              />
+              {mobileScreen ? (
+                <AppTabs
+                  tabs={tabItems}
+                  value={activeTab}
+                  onChange={setActiveTab}
+                  variant="dropdown"
+                  size="sm"
+                  fullWidth
+                />
+              ) : (
+                <AppTabs
+                  tabs={tabItems}
+                  value={activeTab}
+                  onChange={setActiveTab}
+                  fullWidth
+                  bordered
+                />
+              )}
             </div>
             {activeTab === 'grammar' ? (
               topicsPane

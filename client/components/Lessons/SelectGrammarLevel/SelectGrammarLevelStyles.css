@@ -10,6 +10,19 @@
   gap: 8px;
   font-size: 14px;
   padding-right: 20px;
+  cursor: pointer;
+}
+
+/* "Learning settings" row; on phones it also carries the Show examples switch, right-aligned. */
+.grammar-level-subtitle {
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.grammar-level-subtitle .grammar-level-show-examples-switch {
+  padding-right: 0;
+  white-space: nowrap;
 }
 
 .grammar-buttons-container {

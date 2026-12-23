@@ -1343,6 +1343,11 @@ label.file-upload-btn {
 
   .add-story-accordion-item-content {
     margin: 0 0 0 100px!important;
+
+    // Phones: a smaller indent under the section headers.
+    @media (max-width: $breakpoint-sheet) {
+      margin-left: 40px !important;
+    }
   }
 
   .practice-settings-list {
@@ -1527,6 +1532,11 @@ label.file-upload-btn {
   .account-section-content {
     margin-left: 100px;
     padding: 8px 16px 16px;
+
+    // Phones: a smaller indent under the section headers.
+    @media (max-width: $breakpoint-sheet) {
+      margin-left: 40px;
+    }
   }
 
   .account-section-row {

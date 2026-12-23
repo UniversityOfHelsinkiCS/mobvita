@@ -9,7 +9,8 @@ import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined'
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
 import AppTabs from 'Components/ui/AppTabs'
-import { colors } from 'Assets/mui_theme/designTokens'
+import { colors, breakpoints } from 'Assets/mui_theme/designTokens'
+import useWindowDimensions from 'Utilities/windowDimensions'
 import Progress from 'Components/Profile/Progress'
 import Main from './Main'
 import Account from './Account'
@@ -29,6 +30,8 @@ export default function Profile({ location }) {
   // Teachers who can't switch to student view keep the student-only tabs.
   const hideStudentTabs = Boolean(teacherView && hasHighAccess)
   const isSidebarOpen = useSelector(state => state.helperSidebar?.isOpen ?? false)
+  // Phones: stacked icon-over-label tabs, in two rows when five don't fit.
+  const mobileScreen = useWindowDimensions().width <= breakpoints.sheet
 
   const path = location.pathname
 
@@ -107,7 +110,13 @@ export default function Profile({ location }) {
   return (
     <main className={`cont-tall cont pb-xl auto ${isSidebarOpen ? 'sidebar-pushed' : ''}`}>
       <div style={{ margin: '0 0 1.7em 0' }}>
-        <AppTabs tabs={tabDefs} value={activeValue} onChange={handleTabChange} fullWidth />
+        <AppTabs
+          tabs={tabDefs}
+          value={activeValue}
+          onChange={handleTabChange}
+          fullWidth
+          variant={mobileScreen ? 'stacked' : 'default'}
+        />
       </div>
 
       <Box

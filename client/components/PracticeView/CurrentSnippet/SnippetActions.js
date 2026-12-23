@@ -115,7 +115,9 @@ const CheckAnswersButton = ({ handleClick, checkAnswersButtonTempDisable }) => {
           style={{ ...getFontStyle(), display: 'inline-flex', alignItems: 'center', gap: '0.5em' }}
         >
           <AppIcon src={images.checkIcon} size={20} />
-          <FormattedMessage id="check-answer" />
+          <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <FormattedMessage id="check-answer" />
+          </span>
         </span>
       </button>
     </div>

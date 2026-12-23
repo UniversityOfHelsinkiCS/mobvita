@@ -63,11 +63,18 @@ body .hg-theme-default {
     transition: width 500ms ease-in-out;
   }
 
+  // Centred label. At `left: 50%` it would get only half the button to fit in and wrap on phones;
+  // one line, up to the full width (less padding), shortened with "…" if it still doesn't fit.
   & > span {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translateX(-50%) translateY(-50%);
+    width: max-content;
+    max-width: calc(100% - 24px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   &:disabled {

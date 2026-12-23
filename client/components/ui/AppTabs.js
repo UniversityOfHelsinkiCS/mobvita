@@ -1,6 +1,8 @@
-import React from 'react'
+import React, { useLayoutEffect, useRef, useState } from 'react'
 import { styled } from '@mui/material/styles'
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import CustomTooltip from 'Components/CustomTooltip'
+import AppSelect from 'Components/ui/AppSelect'
 import { colors, breakpoints } from 'Assets/mui_theme/designTokens'
 
 /**
@@ -32,6 +34,10 @@ import { colors, breakpoints } from 'Assets/mui_theme/designTokens'
  *   - 'inner'   : one joined 36px pill — a 2px green outline around the bar, matching dividers
  *                 between segments and no gap, so the active segment fills its cell edge to edge
  *                 and takes the bar's rounding at either end.
+ *   - 'dropdown': mobile form — a green pill with the active tab (scaled by `size`); tabs open
+ *                 as a list. `fullWidth` stretches it, else it hugs the label, cut with "…".
+ *   - 'stacked' : mobile form — equal cells, icon above label, green rounded active cell; tabs that
+ *                 don't fit (`minTabWidth`, default 76px) split evenly into more rows (5 → 3 + 2).
  */
 const BADGE_ORANGE = '#FF7A45'
 
@@ -158,6 +164,183 @@ const Badge = styled('span', {
   lineHeight: 1,
 }))
 
+// The 'dropdown' pill per size: height, side padding, label size, icon/chevron size.
+const DROPDOWN_SIZES = {
+  tiny: { height: 28, pad: 10, fontSize: 12, icon: 16 },
+  small: { height: 32, pad: 14, fontSize: 14, icon: 20 },
+  medium: { height: 40, pad: 16, fontSize: 16, icon: 24 },
+  large: { height: 48, pad: 20, fontSize: 18, icon: 26 },
+}
+
+// The 'dropdown' variant's pill: the active tab's icon + label, chevron at the end.
+const DropdownTrigger = styled('button', {
+  shouldForwardProp: prop => !['fullWidth', 'dropSizing'].includes(prop),
+})(({ fullWidth, dropSizing }) => ({
+  display: fullWidth ? 'flex' : 'inline-flex',
+  alignItems: 'center',
+  gap: 8,
+  width: fullWidth ? '100%' : 'auto',
+  maxWidth: '100%',
+  height: dropSizing.height,
+  padding: `0 ${dropSizing.pad - 4}px 0 ${dropSizing.pad}px`,
+  boxSizing: 'border-box',
+  border: 'none',
+  borderRadius: 999,
+  backgroundColor: colors.green,
+  color: colors.ink,
+  fontSize: dropSizing.fontSize,
+  fontWeight: 500,
+  textAlign: 'left',
+  cursor: 'pointer',
+  transition: 'background-color 0.15s ease',
+  '&:hover': { backgroundColor: colors.greenHover },
+  '& svg, & img': { width: dropSizing.icon, height: dropSizing.icon, flexShrink: 0 },
+  '& .app-tab-label': {
+    flex: fullWidth ? 1 : '0 1 auto',
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
+}))
+
+// Tabs as a select: the pill opens the list (as wide as the pill); rows keep icons and badges.
+const DropdownTabs = ({ tabs, value, onChange, size, fullWidth }) => {
+  const active = tabs.find(tab => tab.value === value) || tabs[0]
+  const sizeKey = SIZE_KEYS[size] || size
+  const dropSizing = DROPDOWN_SIZES[sizeKey] || DROPDOWN_SIZES.medium
+  const sizing = resolveSize(size)
+  const badge = tab =>
+    tab.badge != null ? <Badge sizing={sizing}>{tab.badge}</Badge> : undefined
+
+  return (
+    <AppSelect
+      value={active?.value}
+      onChange={onChange}
+      matchTriggerWidth={fullWidth}
+      minWidth={fullWidth ? 0 : 200}
+      options={tabs.map(tab => ({
+        value: tab.value,
+        label: tab.label,
+        icon: tab.icon,
+        endIcon: badge(tab),
+      }))}
+      trigger={
+        <DropdownTrigger
+          type="button"
+          className={active?.className}
+          data-cy="tabs-dropdown"
+          fullWidth={fullWidth}
+          dropSizing={dropSizing}
+        >
+          {active?.icon}
+          <span className="app-tab-label">{active?.label}</span>
+          {active && badge(active)}
+          <KeyboardArrowDownIcon />
+        </DropdownTrigger>
+      }
+    />
+  )
+}
+
+// The 'stacked' grid; `columns` comes from the measured width (StackedTabs).
+const StackedGrid = styled('div', { shouldForwardProp: prop => prop !== 'columns' })(
+  ({ columns }) => ({
+    display: 'grid',
+    gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+    gap: 4,
+    width: '100%',
+    // Cream bar like the other variants; 16px radius = the 12px cells + the 4px inset.
+    padding: 4,
+    boxSizing: 'border-box',
+    backgroundColor: colors.card,
+    borderRadius: 16,
+  }),
+)
+
+// One 'stacked' cell: icon on top, label below; the active one is a green rounded block.
+const StackedTab = styled('button', { shouldForwardProp: prop => prop !== 'active' })(
+  ({ active }) => ({
+    position: 'relative',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    minWidth: 0,
+    padding: '8px 4px',
+    border: 'none',
+    borderRadius: 12,
+    cursor: 'pointer',
+    fontSize: 14,
+    fontWeight: 600,
+    color: colors.ink,
+    backgroundColor: active ? colors.green : 'transparent',
+    transition: 'background-color 0.15s ease',
+    '&:hover': { backgroundColor: active ? colors.greenHover : colors.menuHover },
+    '& svg, & img': { width: 22, height: 22, flexShrink: 0 },
+    '& .app-tab-label': {
+      maxWidth: '100%',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+    },
+    '& .app-tab-badge': { position: 'absolute', top: 4, right: 6 },
+  }),
+)
+
+// Tabs per row: all of them if they fit at `minWidth`, else as few rows as needed, split evenly.
+const stackedColumns = (count, width, minWidth) => {
+  // `width` is the bar's clientWidth: drop its 2 × 4px padding; each cell adds a 4px gap.
+  const fit = Math.max(1, Math.floor((width - 8 + 4) / (minWidth + 4)))
+  if (!width || fit >= count) return count
+  return Math.ceil(count / Math.ceil(count / fit))
+}
+
+// The 'stacked' variant: measures its width and lays the cells out in balanced rows.
+const StackedTabs = ({ tabs, value, onChange, minTabWidth }) => {
+  const gridRef = useRef(null)
+  const [width, setWidth] = useState(0)
+  const sizing = resolveSize('xs')
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current
+    setWidth(grid.clientWidth)
+    const observer = new ResizeObserver(() => setWidth(grid.clientWidth))
+    observer.observe(grid)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <StackedGrid
+      ref={gridRef}
+      columns={stackedColumns(tabs.length, width, minTabWidth)}
+      role="tablist"
+    >
+      {tabs.map(tab => (
+        <StackedTab
+          key={tab.value}
+          type="button"
+          role="tab"
+          aria-selected={tab.value === value}
+          active={tab.value === value}
+          className={tab.className}
+          data-cy={`tab-${tab.value}`}
+          onClick={() => onChange(tab.value)}
+        >
+          {tab.icon}
+          <span className="app-tab-label">{tab.label}</span>
+          {tab.badge != null && (
+            <Badge className="app-tab-badge" sizing={sizing}>
+              {tab.badge}
+            </Badge>
+          )}
+        </StackedTab>
+      ))}
+    </StackedGrid>
+  )
+}
+
 // Segmented tab bar; see the header comment for props and variants.
 const AppTabs = ({
   tabs = [],
@@ -169,7 +352,23 @@ const AppTabs = ({
   size = 'md',
   iconOnlyXs = false,
   iconOnly = false,
+  minTabWidth = 76,
 }) => {
+  if (variant === 'stacked') {
+    return <StackedTabs tabs={tabs} value={value} onChange={onChange} minTabWidth={minTabWidth} />
+  }
+  if (variant === 'dropdown') {
+    return (
+      <DropdownTabs
+        tabs={tabs}
+        value={value}
+        onChange={onChange}
+        size={size}
+        fullWidth={fullWidth}
+      />
+    )
+  }
+
   const sizing = resolveSize(size)
   const inner = variant === 'inner'
   const compact = iconOnly ? 'all' : iconOnlyXs ? 'xs' : false

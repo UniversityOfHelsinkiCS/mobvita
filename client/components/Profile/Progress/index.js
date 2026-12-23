@@ -35,6 +35,7 @@ import XpProgressGraph from 'Components/XpProgressGraph'
 import ProgressStats from './ProgressStats'
 import HoursProgressChart from 'Components/HoursProgressChart'
 import { colors } from 'Assets/mui_theme/designTokens'
+import useWindowDimensions from 'Utilities/windowDimensions'
 
 // One date of the range; onCalendarClose refetches once the picked date has rendered.
 // The offset drops the calendar below the pill's border rather than the field inside it.
@@ -54,6 +55,8 @@ const Progress = () => {
   const canSeeHexmap = useHasAccess(ACCESS.HIGH)
   const element = useRef()
   const intl = useIntl()
+  // Chart tabs become a dropdown below 700px, where the tour (useTourRuntime) has no tab steps.
+  const chartDropdown = useWindowDimensions().width < 700
   const [graphType, setGraphType] = useState('column mastered')
   const [initComplete, setInitComplete] = useState(false)
   const { enable_recmd } = useSelector(({ user }) => user.data.user)
@@ -349,7 +352,8 @@ const Progress = () => {
             value={shownChart}
             onChange={handleChartSelect}
             fullWidth
-            variant='inner'
+            variant={chartDropdown ? 'dropdown' : 'inner'}
+            size={chartDropdown ? 'sm' : 'md'}
           />
         </div>
         {shownChart === 'progress' ? (

@@ -41,6 +41,8 @@ import AppDescriptionList from 'Components/ui/AppDescriptionList'
 import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
+import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined'
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
 import EloChart from 'Components/HomeView/EloChart'
 import LoginForm from 'Components/AccessControl/LoginForm'
 import SignUpForm from 'Components/AccessControl/SignUpForm'
@@ -931,6 +933,54 @@ const DesignSystem = () => {
                     flashcards tabs). Narrow the window to see it.
                   </div>
                   <AppTabs tabs={tabs} value={tab} onChange={setTab} fullWidth iconOnlyXs />
+                </div>
+                <div style={{ maxWidth: 360 }}>
+                  <div style={{ fontSize: 13, color: colors.muted, marginBottom: 6 }}>
+                    <code>variant=&quot;dropdown&quot;</code> — mobile form: a green pill with the
+                    active tab; the tabs open as a list. <code>fullWidth</code> stretches it.
+                  </div>
+                  <AppTabs tabs={tabs} value={tab} onChange={setTab} variant="dropdown" fullWidth />
+                </div>
+                <div style={{ maxWidth: 260 }}>
+                  <div style={{ fontSize: 13, color: colors.muted, marginBottom: 6 }}>
+                    <code>variant=&quot;dropdown&quot; size=&quot;sm&quot;</code> — compact pill
+                    that hugs its label and cuts a long one with &quot;…&quot; (with{' '}
+                    <code>fullWidth</code>: the learning settings dialog on phones).
+                  </div>
+                  <AppTabs
+                    tabs={[
+                      { value: 'public', label: 'Finnish 1 (Level A2.1) Laurea-2026' },
+                      { value: 'private', label: 'Listening exercises' },
+                      { value: 'group', label: 'Grammar topics' },
+                    ]}
+                    value={tab}
+                    onChange={setTab}
+                    variant="dropdown"
+                    size="sm"
+                  />
+                </div>
+                <div style={{ maxWidth: 360 }}>
+                  <div style={{ fontSize: 13, color: colors.muted, marginBottom: 6 }}>
+                    <code>variant=&quot;stacked&quot;</code> — mobile form: equal cells, icon over
+                    label, the active one a green block.
+                  </div>
+                  <AppTabs tabs={tabs} value={tab} onChange={setTab} variant="stacked" />
+                </div>
+                <div style={{ maxWidth: 300 }}>
+                  <div style={{ fontSize: 13, color: colors.muted, marginBottom: 6 }}>
+                    <code>stacked</code>, too many for one row (below <code>minTabWidth</code>,
+                    76px) — split evenly into two rows (profile tabs on phones).
+                  </div>
+                  <AppTabs
+                    tabs={[
+                      ...tabs,
+                      { value: 'account', label: 'Account', icon: <AccountCircleOutlinedIcon /> },
+                      { value: 'settings', label: 'Settings', icon: <SettingsOutlinedIcon /> },
+                    ]}
+                    value={tab}
+                    onChange={setTab}
+                    variant="stacked"
+                  />
                 </div>
                 <div style={{ maxWidth: 620 }}>
                   <div style={{ fontSize: 13, color: colors.muted, marginBottom: 6 }}>

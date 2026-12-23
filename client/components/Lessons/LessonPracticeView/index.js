@@ -6,6 +6,7 @@ import { Box, FormControlLabel } from '@mui/material'
 import AppSwitch from 'Components/ui/AppSwitch'
 import AppDialog from 'Components/ui/AppDialog'
 import CustomTooltip from 'Components/CustomTooltip'
+import AppIconButton from 'Components/ui/AppIconButton'
 import { colors } from 'Assets/mui_theme/designTokens'
 import {
   clearFocusedSnippet,
@@ -228,9 +229,11 @@ const LessonPracticeView = () => {
                       {currentSnippetNum} / {snippetsTotalNum}
                     </span>
                   ) : null}
-                  <div style={{ flex: 1, minWidth: 0 }}>
+                  {/* Same header as story practice: 10px bar, 60px before the gear button. */}
+                  <div style={{ flex: 1, minWidth: 0, marginRight: 'calc(60px - 1em)' }}>
                     <ProgressBar
                       hideLabel
+                      height="10px"
                       snippetProgress={currentSnippetNum}
                       snippetsTotal={snippetsTotalNum}
                       progress={(currentSnippetNum / snippetsTotalNum).toFixed(2)}
@@ -240,13 +243,13 @@ const LessonPracticeView = () => {
                     <CustomTooltip
                       title={intl.formatMessage({ id: 'customize-story-practice-EXPLAIN' })}
                     >
-                      <span
+                      <AppIconButton
+                        icon={images.settings02}
+                        label={intl.formatMessage({ id: 'practice-settings' })}
                         onClick={() => setSettingsOpen(true)}
                         data-cy="practice-settings"
-                        style={{ display: 'inline-flex', cursor: 'pointer', flexShrink: 0 }}
-                      >
-                        <img src={images.circleSettings} alt="" style={{ width: 28, height: 28 }} />
-                      </span>
+                        style={{ flexShrink: 0 }}
+                      />
                     </CustomTooltip>
                   )}
                 </div>
