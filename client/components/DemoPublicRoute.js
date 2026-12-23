@@ -11,8 +11,8 @@ import { colors } from 'Assets/mui_theme/designTokens'
 const DEMO_LANGUAGE = 'Finnish'
 
 /**
- * DEMO ONLY — wrapper for the pages that are open without an account (/essay-writing,
- * /writing-clinic). They render fine logged out, but every API call needs a bearer token, so a
+ * DEMO ONLY — wrapper for the page that is open without an account (/essay-writing).
+ * It renders fine logged out, but every API call needs a bearer token, so a
  * visitor with no session gets the app's own anonymous one — the same `createAnonToken` the landing
  * page's "Try Revita" button uses. Logged-in users pass straight through.
  * REVERT BEFORE RELEASE together with the routes in Router.js.

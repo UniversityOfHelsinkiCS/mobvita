@@ -340,13 +340,6 @@ export default function Sidebar() {
                       <FormattedMessage id="essay-writing" />
                     </MenuRow>
                     <MenuRow
-                      icon={<AppIcon src={images.edit03} size={22} />}
-                      selected={isActive('/writing-clinic')}
-                      onClick={() => go('/writing-clinic')}
-                    >
-                      <FormattedMessage id="writing-clinic-title" defaultMessage="Writing Clinic" />
-                    </MenuRow>
-                    <MenuRow
                       icon={<MicNoneOutlinedIcon sx={{ fontSize: 22 }} />}
                       selected={isActive('/speaking-clinic')}
                       onClick={() => go('/speaking-clinic')}

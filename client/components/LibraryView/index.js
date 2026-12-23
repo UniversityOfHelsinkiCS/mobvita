@@ -21,6 +21,7 @@ import {
   useIsDeveloper,
 } from 'Utilities/common'
 import { getGroups } from 'Utilities/redux/groupsReducer'
+import { clearEssayDraft } from 'Components/EssayWritingView/utils/essayDraftStorage'
 import { useLocation, useNavigate } from 'react-router'
 import {
   updateLibrarySelect,
@@ -535,12 +536,17 @@ const StoryList = () => {
   )
 
   const writeEssayLabel = intl.formatMessage({ id: 'write-new-essay' })
+  // A new essay starts blank: drop the stored draft before the editor mounts and reads it.
+  const handleWriteNewEssay = () => {
+    clearEssayDraft()
+    navigate('/essay-writing', { state: { newEssay: true } })
+  }
   const writeEssayButton = (
     <AppButton
       className={actionButtonClass}
       variant="contrast"
       block
-      onClick={() => navigate('/essay-writing')}
+      onClick={handleWriteNewEssay}
       data-cy="write-essay-button"
       aria-label={mobileLayout ? writeEssayLabel : undefined}
     >

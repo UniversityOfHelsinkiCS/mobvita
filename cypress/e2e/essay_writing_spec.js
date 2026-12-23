@@ -13,6 +13,8 @@
  * feeding the review view a saved essay through a stubbed GET. Both are pure front-end behaviour, so
  * neither needs the backend to store anything.
  */
+import REVIEW_ANALYTICS from '../fixtures/essay_review_analytics.json'
+
 const BASE = 'http://localhost:8000'
 const LANGUAGE = 'Finnish'
 
@@ -172,6 +174,10 @@ const openEssaysLibrary = () =>
         'true',
       )
     })
+
+// The first upload opens the new essay's Review tab instead of leaving the page.
+const expectReviewTabOpen = () =>
+  cy.get('[data-cy=tab-review]', { timeout: 60000 }).should('have.attr', 'aria-selected', 'true')
 
 const uploadEssayAs = title => {
   cy.get('[data-cy=submit-essay]').should('not.be.disabled').click()
@@ -418,6 +424,28 @@ describe('essay writing', function () {
       }).as('saveEssay')
     }
 
+    it('saves the corrections of a sentence whose neighbour was edited afterwards', function () {
+      stubSave()
+      visitEditor()
+      essayInput().type(`${S1} ${S2}`)
+      cy.wait('@correction').its('request.body.text').should('eq', S1)
+      cy.wait('@correction').its('request.body.text').should('eq', S2)
+
+      // Turn S1 into S1_EDITED: S2's text stays, but its context (the sentences before it) moves.
+      essayInput().type(`${caretLeft(S2.length + 2)}t`)
+      essayInput().should('have.value', `${S1_EDITED} ${S2}`)
+
+      uploadEssayAs(`Context ${Date.now()}`)
+      cy.wait('@correction').its('request.body.text').should('eq', S1_EDITED)
+      cy.wait('@saveEssay').its('request.body.sentences').then(sentences => {
+        expect(sentences.map(sentence => sentence.original_text)).to.deep.eq([S1_EDITED, S2])
+        expect(sentences[0].corrections, 'the edited sentence').to.have.length(1)
+        expect(sentences[1].corrections, 'the next sentence keeps its correction').to.have.length(1)
+      })
+      // S2 kept its correction without being sent again.
+      cy.get('@correction.all').should('have.length', 3)
+    })
+
     it('keeps a deleted sentence in the essay, flagged removed', function () {
       stubSave()
       visitEditor()
@@ -497,13 +525,10 @@ describe('essay writing', function () {
       cy.wait('@correction')
       cy.wait('@correction')
       uploadEssayAs(title)
+      expectReviewTabOpen()
+      cy.get('[data-cy=essay-review]').should('exist')
 
-      cy.location('pathname', { timeout: 60000 }).should('include', '/library')
-      cy.get('[data-cy=tab-essays]', { timeout: 60000 }).should(
-        'have.attr',
-        'aria-selected',
-        'true',
-      )
+      openEssaysLibrary()
       cy.contains('[data-cy=essay-item]', title, { timeout: 60000 }).should('exist')
 
       cy.contains('[data-cy=essay-item]', title).click()
@@ -522,8 +547,9 @@ describe('essay writing', function () {
 
       cy.get('[data-cy=submit-essay]').should('not.be.disabled').click()
       cy.get('[data-cy=essay-topic-input]').should('not.exist')
+      expectReviewTabOpen()
 
-      cy.location('pathname', { timeout: 60000 }).should('include', '/library')
+      openEssaysLibrary()
       cy.contains('[data-cy=essay-item]', title, { timeout: 60000 }).should('exist')
 
       cy.contains('[data-cy=essay-item]', title).click()
@@ -538,9 +564,14 @@ describe('essay writing', function () {
       essayInput().type(S1)
       cy.wait('@correction')
       uploadEssayAs(title)
+      expectReviewTabOpen()
 
+      openEssaysLibrary()
       cy.contains('[data-cy=essay-item]', title, { timeout: 60000 }).click()
+      // The kept draft already shows S1, so wait for the essay itself before typing into it.
+      cy.intercept({ method: 'GET', url: ESSAY_BY_ID_ROUTE }).as('openEssay')
       cy.get('[data-cy=essay-detail-modal-edit-button]').click()
+      cy.wait('@openEssay')
 
       cy.location('pathname', { timeout: 60000 }).should('include', '/essay-writing')
       essayInput().should('have.value', S1)
@@ -566,6 +597,28 @@ describe('essay writing', function () {
       cy.location('pathname', { timeout: 60000 }).should('include', '/essay-writing')
       essayInput().should('exist')
     })
+
+    it('starts a blank essay from "Write new essay", dropping the draft in progress', function () {
+      visitEditor()
+      essayInput().type(S1)
+      cy.wait('@correction')
+      cy.get('[data-cy=essay-title-input]').type('Old draft')
+      // Stand in for a draft that was already uploaded once, so a save would go back into it.
+      cy.window().then(win => win.localStorage.setItem('essay-writing-essay-id', 'old-essay'))
+
+      openEssaysLibrary()
+      cy.get('[data-cy=write-essay-button]').should('be.visible').click()
+      cy.location('pathname', { timeout: 60000 }).should('include', '/essay-writing')
+      essayInput().should('have.value', '')
+      cy.get('[data-cy=essay-title-input]').should('have.value', '')
+      correctionBubbles().should('have.length', 0)
+      cy.window().its('localStorage').invoke('getItem', 'essay-writing-essay-id').should('be.null')
+
+      // The new essay stays blank across a reload: nothing of the old draft was kept.
+      cy.reload()
+      essayInput().should('have.value', '')
+      cy.get('[data-cy=essay-title-input]').should('have.value', '')
+    })
   })
 })
 
@@ -589,6 +642,8 @@ describe('essay writing — teacher review', function () {
   const REVIEWED_ESSAY = {
     _id: ESSAY_ID,
     title: 'Reviewed essay',
+    level: 'low',
+    analytics: REVIEW_ANALYTICS,
     sentences: [
       // Corrected once: the original version still holds what was first written.
       {
@@ -703,6 +758,15 @@ describe('essay writing — teacher review', function () {
     highlighted().should('have.text', CORRECTED_ORIGINAL)
   })
 
+  it('shows the essay review in the Review tab and goes back to the versions', function () {
+    cy.get('[data-cy=tab-review]').click()
+    cy.get('[data-cy=essay-review-level]').should('contain', 'B2').and('contain', 'You are here')
+    cy.get('.essay-teacher-panel').should('not.exist')
+
+    cy.get('[data-cy=tab-write]').click()
+    sentencesIn('current').should('have.length', 4)
+  })
+
   // A teacher gets the same "Write new essay" button as a student — the essays tab has no story
   // sources to add from, so the button opens the editor for both roles. The setup already walked
   // into an essay, so come back out to the tab it opened on.
@@ -711,5 +775,179 @@ describe('essay writing — teacher review', function () {
     cy.get('[data-cy=write-essay-button]', { timeout: 60000 }).should('be.visible').click()
 
     cy.location('pathname', { timeout: 60000 }).should('include', '/essay-writing')
+  })
+})
+
+/**
+ * The student's Review tab, fed the analytics of a real saved essay through a stubbed GET. The
+ * stored draft names the essay, the way a reload after saving does, so the page fetches its review.
+ * The expected numbers are worked out from that response: 17 of 20 uses correct, 3 errors in 104
+ * words, and a pattern score of 25.4% that each fixed topic raises by 7.4 points.
+ */
+describe('essay writing — review tab', function () {
+  const NOTHING_SELECTED = 'Nothing selected. Select an error type to see its effect.'
+  const ESSAY_ID = '000000000000000000000043'
+  // The stubbed GET body for the essay, with or without analytics.
+  const essayWith = analytics => ({
+    essay: { _id: ESSAY_ID, title: 'Essay with a review', level: 'low', analytics, sentences: [] },
+  })
+
+  // Open the editor with the essay stored as the draft, then switch to its Review tab.
+  const visitReview = () => {
+    cy.visit(`${BASE}/essay-writing`, {
+      onBeforeLoad(win) {
+        win.localStorage.setItem('essay-writing-essay-id', ESSAY_ID)
+      },
+    })
+    cy.get('[data-cy=tab-review]').click()
+  }
+
+  this.beforeAll(function () {
+    cy.login(LANGUAGE, false, 'English', true)
+  })
+
+  this.beforeEach(function () {
+    cy.loginExisting()
+    stubLlmEndpoints()
+    cy.intercept({ method: 'GET', url: ESSAY_BY_ID_ROUTE }, essayWith(REVIEW_ANALYTICS)).as('essay')
+  })
+
+  this.afterEach(function () {
+    expect(unstubbedAiCalls, 'AI endpoints reached without a stub').to.deep.equal([])
+  })
+
+  this.afterAll(function () {
+    cy.cleanUsers()
+  })
+
+  it('shows the level the essay is at and how it compares with the level averages', function () {
+    visitReview()
+    cy.get('.essay-review-level.current').should('contain', 'B2').and('contain', 'You are here')
+    cy.get('.essay-review-level.target').should('contain', 'C1')
+    cy.get('[data-cy=essay-review-accuracy]')
+      .should('contain', '85%')
+      .and('contain', '17 of 20 topic uses correct')
+    cy.get('[data-cy=essay-review-errors]')
+      .should('contain', '3')
+      .and('contain', '2.9 per 100 words')
+    cy.get('[data-cy=essay-review-errors] .essay-review-fact-unit').should('have.text', 'errors')
+    cy.get('[data-cy=essay-review-show-all]').should('contain', 'Show all 38')
+    // Internal markers such as other_topics are left out of the named list.
+    cy.get('[data-cy=essay-review-unknown-topics]')
+      .should('contain', '8 topics')
+      .and('contain', 'Topic: Personal pronouns. FIN')
+      .and('not.contain', 'other_topics')
+  })
+
+  it('moves both bars as errors are ticked, without asking the backend again', function () {
+    visitReview()
+    cy.wait('@essay')
+    cy.get('[data-cy=essay-review-fix]').should('have.length', 3)
+    cy.get('[data-cy=essay-review-fix]').first().should('contain', '+7.4')
+    // With no key topics, the only group is titled after the student's errors.
+    cy.get('[data-cy=essay-review-fixes] .essay-review-group-title')
+      .should('have.text', 'Your errors')
+    cy.get('[data-cy=essay-review-fix-summary]').should('have.text', NOTHING_SELECTED)
+
+    cy.get('[data-cy=essay-review-fix]').first().click()
+    cy.get('[data-cy=essay-review-accuracy-bar]').should('contain', '85% → 90%')
+    cy.get('[data-cy=essay-review-pattern-bar]').should('contain', '25.4 → 32.8%')
+    cy.get('[data-cy=essay-review-fix-summary]').should(
+      'contain',
+      'Fixing 1 error in 1 topic raises your accuracy from 85% to 90%.',
+    )
+    cy.get('[data-cy=essay-review-accuracy]').should('contain', '85% → 90%')
+
+    // Fixing everything reaches the gold "all errors fixed" mark exactly.
+    cy.get('[data-cy=essay-review-select-all]').click()
+    cy.get('[data-cy=essay-review-pattern-bar]').should('contain', '25.4 → 50.0%')
+    cy.get('[data-cy=essay-review-pattern-bar]').should('contain', 'all errors fixed: 50.0%')
+
+    cy.get('[data-cy=essay-review-clear]').click()
+    cy.get('[data-cy=essay-review-fix-summary]').should('have.text', NOTHING_SELECTED)
+    cy.get('@essay.all').should('have.length', 1)
+  })
+
+  it('places the student among the peers of each measure, moved by the ticked fixes', function () {
+    visitReview()
+    cy.get('[data-cy=essay-review-peer-sentence]').should('contain', 'ahead of about 13%')
+    cy.get('.essay-review-figure.you').should('have.length', 1)
+
+    // Errors: fewer is better, so the position flips.
+    cy.get('[data-cy=tab-errors_frequency]').click()
+    cy.get('[data-cy=essay-review-peer-sentence]').should('contain', 'fewer errors than about 18%')
+
+    cy.get('[data-cy=essay-review-fix]').first().click()
+    cy.get('[data-cy=essay-review-peer-sentence]')
+      .should('contain', 'fewer errors than about 38%')
+      .and('contain', '(with the selected fixes)')
+
+    cy.get('[data-cy=tab-uses_frequency]').click()
+    cy.get('[data-cy=essay-review-peer-sentence]').should(
+      'contain',
+      'You use topics more often than about 23%',
+    )
+  })
+
+  it('pairs straddled levels and counts errors when there is no pattern score', function () {
+    const analytics = {
+      ...REVIEW_ANALYTICS,
+      straddle: true,
+      plan: { ...REVIEW_ANALYTICS.plan, available: false },
+    }
+    cy.intercept({ method: 'GET', url: ESSAY_BY_ID_ROUTE }, essayWith(analytics))
+    visitReview()
+    cy.get('.essay-review-level.straddle').first().should('contain', 'You are between')
+    cy.get('.essay-review-level.straddle').last().should('contain', 'these two')
+    cy.get('[data-cy=essay-review-pattern-bar]').should('not.exist')
+    cy.get('[data-cy=essay-review-fix]').first().should('contain', '−1').and('contain', 'error')
+    cy.get('[data-cy=essay-review-try-using]').should('exist')
+    cy.get('[data-cy=essay-review-show-all]').should('not.exist')
+  })
+
+  it('says so when a saved essay has no review yet', function () {
+    cy.intercept({ method: 'GET', url: ESSAY_BY_ID_ROUTE }, essayWith(undefined))
+    visitReview()
+    cy.get('[data-cy=essay-review]').should('contain', 'This essay has no review yet.')
+  })
+
+  it('asks for a save first when the essay has never been saved', function () {
+    cy.visit(`${BASE}/essay-writing`)
+    cy.get('[data-cy=tab-review]').click()
+    cy.get('[data-cy=essay-review]').should('contain', 'Save your essay to see its review.')
+    cy.get('[data-cy=essay-writing-text]').should('not.be.visible')
+  })
+
+  it('refreshes the review from the analytics a save returns, without refetching', function () {
+    // Before the save the essay has no review; only the save's reply can fill it.
+    cy.intercept({ method: 'GET', url: ESSAY_BY_ID_ROUTE }, essayWith(undefined)).as('essay')
+    cy.intercept({ method: 'GET', url: SESSION_ROUTE }, { session_id: 'cypress-writing-session' })
+    cy.intercept({ method: 'POST', url: ESSAY_BY_ID_ROUTE }, request => {
+      request.reply({
+        statusCode: 200,
+        // Shaped like the real reply: the essay nested, the user's own level beside it.
+        body: {
+          essay: { ...essayWith(REVIEW_ANALYTICS).essay, level: null, title: request.body.title },
+          level: 3,
+          message: 'OK',
+        },
+      })
+    }).as('updateEssay')
+    cy.visit(`${BASE}/essay-writing`, {
+      onBeforeLoad(win) {
+        win.localStorage.setItem('essay-writing-essay-id', ESSAY_ID)
+      },
+    })
+    cy.wait('@essay')
+    essayInput().type(S1)
+    cy.wait('@correction')
+
+    uploadEssayAs(`Saved review ${Date.now()}`)
+    cy.wait('@updateEssay')
+    cy.get('[data-cy=tab-review]').click()
+    // B2 comes from the analytics; the user's level 3 (B1) beside the essay is not the essay's.
+    cy.get('.essay-review-level.current').should('contain', 'B2')
+    cy.get('[data-cy=essay-review-fix]').should('have.length', 3)
+    cy.get('@essay.all').should('have.length', 1)
   })
 })

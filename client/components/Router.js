@@ -3,7 +3,7 @@ import { Routes, Route, Navigate, useLocation } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
 import { colors } from 'Assets/mui_theme/designTokens'
 import ProtectedRoute from 'Components/AccessControl/ProtectedRoute'
-// DEMO ONLY — see the /essay-writing + /writing-clinic routes below.
+// DEMO ONLY — see the /essay-writing route below.
 import DemoPublicRoute from 'Components/DemoPublicRoute'
 import NavBar from './NavBar'
 import LandingPage from './LandingPage'
@@ -69,12 +69,12 @@ const ReadingPracticeView = lazyRoute(
   () => import('Components/Tests/ReadingTest/ReadingPracticeByStoryID'),
 )
 const EssayWritingView = lazyRoute(() => import('./EssayWritingView'))
-const WritingClinic = lazyRoute(() => import('./WritingClinic'))
 const SpeakingClinic = lazyRoute(() => import('./SpeakingClinic'))
 const Dashboard = lazyRoute(() => import('./Dashboard'))
 const NotFound = lazyRoute(() => import('./NotFound'))
 const UploadCachedStory = lazyRoute(() => import('./UploadCachedStory'))
 
+// The app's route table, with the nav bar, sidebar and footer around it.
 export default () => {
   const userData = useSelector(state => state.user?.data?.user)
   let enableRecmd = null
@@ -356,11 +356,11 @@ export default () => {
                       path="/reference"
                       element={<ProtectedRoute component={ReferenceView} />}
                     />
-                    {/* DEMO ONLY — these two are public so they can be shown without an account.
+                    {/* DEMO ONLY — public so it can be shown without an account.
                         DemoPublicRoute stands in for ProtectedRoute: a visitor with no session gets
                         an anonymous one, since the API needs a token either way.
-                        REVERT BEFORE RELEASE: wrap both back in <ProtectedRoute component={…} />
-                        and delete DemoPublicRoute. Neither component takes props, so ProtectedRoute
+                        REVERT BEFORE RELEASE: wrap it back in <ProtectedRoute component={…} />
+                        and delete DemoPublicRoute. The component takes no props, so ProtectedRoute
                         was only the auth gate. See also the 'DEMO ONLY' fallback in
                         EssayWritingView. */}
                     <Route
@@ -371,13 +371,10 @@ export default () => {
                         </DemoPublicRoute>
                       }
                     />
+                    {/* The Writing Clinic now lives in essay writing's Review tab. */}
                     <Route
                       path="/writing-clinic"
-                      element={
-                        <DemoPublicRoute>
-                          <WritingClinic />
-                        </DemoPublicRoute>
-                      }
+                      element={<Navigate to="/essay-writing" replace />}
                     />
                     <Route
                       path="/speaking-clinic"

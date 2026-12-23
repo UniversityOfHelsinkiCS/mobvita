@@ -5,14 +5,24 @@ import { Box, Divider, Paper, Typography } from '@mui/material'
 import { FormattedMessage, useIntl } from 'react-intl'
 import AppButton from 'Components/AppButton'
 import AppDialog from 'Components/ui/AppDialog'
+import AppIcon from 'Components/ui/AppIcon'
+import AppTabs from 'Components/ui/AppTabs'
 import AppTextField from 'Components/ui/AppTextField'
-import { capitalize, hiddenFeatures, useLearningLanguage, ACCESS, useHasAccess } from 'Utilities/common'
+import {
+  capitalize,
+  hiddenFeatures,
+  images,
+  useLearningLanguage,
+  ACCESS,
+  useHasAccess,
+} from 'Utilities/common'
 import {
   buildWritingEssaySentences,
   clearWritingCorrectionData,
   clearWritingEssay,
-  getWritingCorrectionKey,
+  getWritingCorrectionEntry,
   getWritingEssayId,
+  getWritingEssayReview,
   getWritingEssayVersions,
   getWritingEssayRemovedSentences,
   getWritingEssaySentenceLineage,
@@ -28,7 +38,7 @@ import EssayChatbot from 'Components/ChatBot/EssayChatbot'
 import HelperSidebar from 'Components/PracticeView/HelperSidebar'
 import EssayTextInput from './EssayTextInput'
 import EssayVersionText from './EssayVersionText'
-import { getCompletedSentences } from './utils/essaySentences'
+import EssayReview from './EssayReview'
 import {
   clearEssayDraft,
   getStoredEssayId,
@@ -41,6 +51,7 @@ import { colors } from 'Assets/mui_theme/designTokens'
 
 import './EssayWritingStyles.scss'
 
+// Essay writing page: the editor (or a teacher's read-only versions) and the essay's Review tab.
 const EssayWritingView = () => {
   const intl = useIntl()
   const canUseAssistant = useHasAccess(ACCESS.HIGH)
@@ -64,6 +75,9 @@ const EssayWritingView = () => {
   const [topic, setTopic] = useState(getStoredEssayTitle)
   const [topicTaken, setTopicTaken] = useState(false)
   const [uploadFailed, setUploadFailed] = useState(false)
+  const [activeTab, setActiveTab] = useState('write')
+  const [saveQueued, setSaveQueued] = useState(false)
+  const [correctionRequest, setCorrectionRequest] = useState(null)
   const selectedSelectionRef = useRef(null)
   const uploadInFlightRef = useRef(false)
   const handledLoadIdRef = useRef(null)
@@ -76,6 +90,9 @@ const EssayWritingView = () => {
   const isTeacherEssayView = Boolean(teacherView && loadEssayId)
   const isHelperSidebarOpen = useSelector(state => state.helperSidebar?.isOpen ?? false)
   const correctionsByKey = useSelector(state => state.writingCorrection.correctionsByKey)
+  const latestCorrectionKeyBySentenceId = useSelector(
+    state => state.writingCorrection.latestCorrectionKeyBySentenceId,
+  )
   const sentenceHistoryBySentenceId = useSelector(
     state => state.writingCorrection.sentenceHistoryBySentenceId,
   )
@@ -84,16 +101,25 @@ const EssayWritingView = () => {
   const savePending = useSelector(state => state.writingCorrection.savePending)
   const saveError = useSelector(state => state.writingCorrection.saveError)
   const saveErrorMessage = useSelector(state => state.writingCorrection.saveErrorMessage)
+  const savedEssayId = useSelector(state => state.writingCorrection.savedEssayId)
+  const essayReview = useSelector(state => state.writingCorrection.essayReview)
+  const reviewEssayId = isTeacherEssayView ? loadEssayId : continuedEssayId
 
-  // Don't let the user upload while a sentence's correction is still in flight — its payload entry
-  // would be empty.
-  const hasPendingCorrection = useMemo(
+  // Each sentence's correction entry, falling back to its latest one when only the context moved.
+  const sentenceCorrections = useMemo(
     () =>
-      getCompletedSentences(essayText).some(
-        sentence => correctionsByKey[getWritingCorrectionKey(sentence)]?.pending,
+      essaySentences.map(sentence =>
+        getWritingCorrectionEntry(sentence, correctionsByKey, latestCorrectionKeyBySentenceId),
       ),
-    [essayText, correctionsByKey],
+    [essaySentences, correctionsByKey, latestCorrectionKeyBySentenceId],
   )
+  // A save waits for corrections in flight, or its payload entries would be empty.
+  const hasPendingCorrection = sentenceCorrections.some(entry => entry?.pending)
+  // Sentences never sent for correction; they are sent before a save so it carries their errors.
+  const uncorrectedSentenceIds = essaySentences
+    .filter((sentence, index) => !sentenceCorrections[index])
+    .map(sentence => sentence.sentenceId)
+    .join(' ')
 
   const handleEssayTextChange = (nextText, nextSentences = []) => {
     setEssayText(nextText)
@@ -136,6 +162,15 @@ const EssayWritingView = () => {
     setEssayResetKey(key => key + 1)
   }
 
+  // "Write new essay" in the library: also drop the corrections and session left from the last one.
+  useEffect(() => {
+    if (!location.state?.newEssay) return
+    dispatch(clearWritingCorrectionData())
+    resetEssayDraft()
+    setActiveTab('write')
+    navigate(location.pathname, { replace: true, state: null })
+  }, [location.state])
+
   // When a STUDENT arrives from "My Essays" to continue an essay, replace the editor's text with that
   // essay's current version once it's fetched into Redux (the editor reads the draft on remount).
   // Teachers don't load into the editor — they get the read-only split view instead.
@@ -168,6 +203,49 @@ const EssayWritingView = () => {
     return () => dispatch(clearWritingEssay())
   }, [isTeacherEssayView])
 
+  // Fetch the review of the essay on screen when the store holds none for it (reload, save).
+  useEffect(() => {
+    if (!reviewEssayId || openedEssayPending || savePending) return
+    if (essayReview.essayId === reviewEssayId) return
+    dispatch(getWritingEssayReview(capitalize(learningLanguage), reviewEssayId))
+  }, [reviewEssayId, essayReview.essayId, openedEssayPending, savePending])
+
+  const hideEditor = activeTab === 'review'
+  const reviewStatus = (() => {
+    if (!reviewEssayId) return 'unsaved'
+    if (essayReview.essayId !== reviewEssayId || essayReview.pending) return 'pending'
+    if (essayReview.error) return 'error'
+    return essayReview.analytics ? 'ready' : 'missing'
+  })()
+
+  const essayTabs = [
+    {
+      value: 'write',
+      label: <FormattedMessage id="essay-writing" defaultMessage="Essay writing" />,
+      icon: <AppIcon src={images.edit03} size={20} />,
+    },
+    {
+      value: 'review',
+      label: <FormattedMessage id="review" defaultMessage="Review" />,
+      icon: <AppIcon src={images.analytics} size={20} />,
+    },
+  ]
+
+  const tabBar = (
+    <Box className="essay-writing-tabs" data-cy="essay-writing-tabs">
+      <AppTabs tabs={essayTabs} value={activeTab} onChange={setActiveTab} fullWidth iconOnlyXs />
+    </Box>
+  )
+
+  const review = (
+    <EssayReview
+      key={reviewEssayId || 'unsaved'}
+      status={reviewStatus}
+      analytics={essayReview.analytics}
+      level={essayReview.level}
+    />
+  )
+
   const handleTitleChange = nextTitle => {
     setTopic(nextTitle)
     saveEssayTitle(nextTitle)
@@ -175,9 +253,8 @@ const EssayWritingView = () => {
     setUploadFailed(false)
   }
 
-  // Save the essay as its current list of sentences, each with the backend-id edit history + cached
-  // corrections, under the topic the user entered.
-  const handleConfirmUpload = () => {
+  // Save the essay's sentences with their edit history and corrections, under the entered topic.
+  const saveEssay = () => {
     if (!essaySentences.length) {
       setUploadFailed(true)
       return
@@ -196,11 +273,27 @@ const EssayWritingView = () => {
           correctionsByKey,
           sentenceHistoryBySentenceId,
           removedSentences,
+          latestCorrectionKeyBySentenceId,
         ),
         title: topic.trim(),
       }),
     )
   }
+
+  // Queue the save; it runs once every sentence has a settled correction.
+  const handleConfirmUpload = () => setSaveQueued(true)
+
+  // While a save is queued, send the sentences that were never corrected (again if new ones appear).
+  useEffect(() => {
+    if (saveQueued && uncorrectedSentenceIds) setCorrectionRequest({ requestId: Date.now() })
+  }, [saveQueued, uncorrectedSentenceIds])
+
+  // Run the queued save once no correction is missing or in flight.
+  useEffect(() => {
+    if (!saveQueued || uncorrectedSentenceIds || hasPendingCorrection) return
+    setSaveQueued(false)
+    saveEssay()
+  }, [saveQueued, uncorrectedSentenceIds, hasPendingCorrection])
 
   // Dev/staging only: wipe the cached corrections + session and the draft.
   const handleClearCache = () => {
@@ -218,8 +311,7 @@ const EssayWritingView = () => {
   }
 
   // When the save settles: on failure keep the dialog open with a message so the user can retry.
-  // On success the two cases part ways — the first upload creates the essay and hands the student
-  // over to the library, while saving an essay they are continuing leaves them writing.
+  // On success the first upload opens the new essay's review; a continued essay keeps writing.
   useEffect(() => {
     if (!uploadInFlightRef.current || savePending) return
 
@@ -239,6 +331,14 @@ const EssayWritingView = () => {
 
     if (continuedEssayId) return
 
+    if (savedEssayId) {
+      setContinuedEssayId(savedEssayId)
+      saveEssayId(savedEssayId)
+      setActiveTab('review')
+      return
+    }
+
+    // No id came back, so the essay can't be continued here: hand over to the library instead.
     dispatch(clearWritingCorrectionData())
     resetEssayDraft()
     dispatch(saveSelfIntermediate({ last_selected_library: 'essays' }))
@@ -330,7 +430,10 @@ const EssayWritingView = () => {
               isHelperSidebarOpen ? 'essay-writing-container-sidebar-pushed' : ''
             }`}
           >
-            {openedEssayError && !openedEssayPending ? (
+            {tabBar}
+            {activeTab === 'review' ? (
+              review
+            ) : openedEssayError && !openedEssayPending ? (
               <Typography color="error" sx={{ mt: 4 }}>
                 <FormattedMessage
                   id="something-went-wrong"
@@ -414,7 +517,13 @@ const EssayWritingView = () => {
             isHelperSidebarOpen ? 'essay-writing-container-sidebar-pushed' : ''
           }`}
         >
-          <Paper data-cy="essay-writing-text" className="essay-writing-panel" elevation={1}>
+          {tabBar}
+          {activeTab === 'review' && review}
+          <Paper
+            data-cy="essay-writing-text"
+            className={`essay-writing-panel ${hideEditor ? 'essay-writing-hidden' : ''}`}
+            elevation={1}
+          >
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               {/* The heading is the essay's title, edited in place; empty reads as "Untitled". */}
               <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -423,7 +532,7 @@ const EssayWritingView = () => {
                   seamless
                   value={topic}
                   onChange={event => handleTitleChange(event.target.value)}
-                  placeholder={intl.formatMessage({ id: 'essay-untitled' })}
+                  placeholder={"<"+ intl.formatMessage({ id: 'essay-untitled' }) + ">"}
                   inputProps={{
                     'data-cy': 'essay-title-input',
                     'aria-label': intl.formatMessage({ id: 'topic-singular' }),
@@ -446,6 +555,7 @@ const EssayWritingView = () => {
                   onClick={handleUploadClick}
                   disabled={
                     savePending ||
+                    saveQueued ||
                     hasPendingCorrection ||
                     !essaySentences.length ||
                     !essayText.trim() ||
@@ -466,6 +576,7 @@ const EssayWritingView = () => {
               restoredRemovedSentences={restoredRemovedSentences}
               restoredSentenceLineage={restoredSentenceLineage}
               sentenceSelectionRequest={sentenceSelectionRequest}
+              correctionRequest={correctionRequest}
             />
           </Paper>
 
@@ -504,7 +615,7 @@ const EssayWritingView = () => {
           error={topicTaken || uploadFailed}
           onChange={event => handleTitleChange(event.target.value)}
           onKeyDown={event => {
-            if (event.key === 'Enter' && topic.trim() && !savePending) {
+            if (event.key === 'Enter' && topic.trim() && !savePending && !saveQueued) {
               event.preventDefault()
               handleConfirmUpload()
             }
@@ -536,7 +647,7 @@ const EssayWritingView = () => {
           </AppButton>
           <AppButton
             onClick={handleConfirmUpload}
-            disabled={!topic.trim() || savePending}
+            disabled={!topic.trim() || savePending || saveQueued}
             data-cy="essay-topic-confirm"
           >
             <FormattedMessage id="upload-to-my-essays" />

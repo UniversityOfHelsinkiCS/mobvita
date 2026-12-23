@@ -6,13 +6,17 @@ $essay-navbar-height: 3em;
 $essay-content-top-padding: 1.7em;
 $essay-footer-height: 50px;
 $essay-main-gap: 1rem;
-$essay-teacher-panel-gap: 1.5em;
+// The Essay writing / Review tab bar above the panels, and the gap below it.
+$essay-tabs-bar-height: 64px;
+$essay-tabs-gap: 1rem;
 
 $essay-available-height: calc(
   100vh - #{$essay-navbar-height} - #{$essay-content-top-padding} - #{$essay-footer-height}
 );
-$essay-panel-height: calc(#{$essay-available-height} - #{$essay-main-gap});
-$essay-teacher-panel-height: calc(#{$essay-panel-height} - #{$essay-teacher-panel-gap});
+$essay-panel-height: calc(
+  #{$essay-available-height} - #{$essay-main-gap} - #{$essay-tabs-bar-height} - #{$essay-tabs-gap}
+);
+$essay-teacher-panel-height: $essay-panel-height;
 
 $essay-collapsed-sidebar-reserve: 38px;
 $essay-content-width: 1024px;
@@ -75,6 +79,15 @@ $essay-green: #b1d3c2; // border / accent
   max-width: 100%;
   margin-right: $essay-sidebar-offset !important;
   transition: margin-right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.essay-writing-tabs {
+  margin-bottom: $essay-tabs-gap;
+}
+
+// The editor stays mounted on the Review tab so its draft state survives the switch.
+.essay-writing-hidden {
+  display: none !important;
 }
 
 .essay-writing-panel {
@@ -146,7 +159,6 @@ $essay-green: #b1d3c2; // border / accent
   box-sizing: border-box;
   height: $essay-teacher-panel-height;
   min-height: $essay-teacher-panel-height;
-  margin-top: $essay-teacher-panel-gap;
   padding: 1.5rem;
   background: $essay-card !important;
   border-radius: 30px !important;

@@ -21,6 +21,19 @@ const hashString = value => {
 export const getWritingCorrectionKey = ({ text, context = '' }) =>
   `writing-correction-${hashString(`${context.trim()}\n${text.trim()}`)}`
 
+// A sentence's correction: the one cached for its text + context, else its latest one if that was
+// for the same text (an edit nearby changes the context, not the correction).
+export const getWritingCorrectionEntry = (
+  sentence,
+  correctionsByKey = {},
+  latestCorrectionKeyBySentenceId = {},
+) => {
+  const exact = correctionsByKey[getWritingCorrectionKey(sentence)]
+  if (exact) return exact
+  const latest = correctionsByKey[latestCorrectionKeyBySentenceId[sentence.sentenceId]]
+  return latest && latest.text?.trim() === sentence.text.trim() ? latest : null
+}
+
 // Fetch a backend session id that groups this session's correction + chatbot calls.
 export const getWritingCorrectionSession = (language = DEFAULT_LANGUAGE) =>
   callBuilder(`/writing/${language}/session`, 'WRITING_CORRECTION_SESSION', 'get')
@@ -51,15 +64,14 @@ const buildWritingEssaySentence = (sentence, entry, lineage) => {
   }
 }
 
-// Build the essay for saving: every sentence that was written, in order. The ones still in the
-// editor come through as they are; the ones the student deleted are spliced back in at the place
-// they were anchored to and flagged removed, so the essay keeps its original version whole while
-// its current version is just the sentences not flagged.
+// Build the essay for saving: every written sentence in order, deleted ones spliced back in at
+// their anchor and flagged removed, so the original version stays whole.
 export const buildWritingEssaySentences = (
   sentences,
   correctionsByKey = {},
   sentenceHistoryBySentenceId = {},
   removedSentences = [],
+  latestCorrectionKeyBySentenceId = {},
 ) => {
   const removedByAnchor = removedSentences.reduce(
     (byAnchor, removed) => ({
@@ -80,7 +92,11 @@ export const buildWritingEssaySentences = (
 
   const saved = sentences.flatMap(sentence => {
     const before = (removedByAnchor[sentence.sentenceId] ?? []).map(buildRemoved)
-    const entry = correctionsByKey[getWritingCorrectionKey(sentence)]
+    const entry = getWritingCorrectionEntry(
+      sentence,
+      correctionsByKey,
+      latestCorrectionKeyBySentenceId,
+    )
 
     return before.concat({
       ...buildWritingEssaySentence(
@@ -161,6 +177,12 @@ export const getWritingEssay = (language = DEFAULT_LANGUAGE, essayId) =>
 
 // Close the currently opened essay detail.
 export const clearWritingEssay = () => ({ type: 'WRITING_CLEAR_ESSAY' })
+
+// Fetch a saved essay's review data (analytics + level) without touching the opened essay.
+export const getWritingEssayReview = (language = DEFAULT_LANGUAGE, essayId) => ({
+  ...callBuilder(`/writing/${language}/essays/${essayId}`, 'WRITING_GET_ESSAY_REVIEW', 'get'),
+  meta: { essayId },
+})
 
 // The id used to fetch/delete a saved essay, across possible backend field names.
 export const getWritingEssayId = essay => essay?.essay_id || essay?._id || essay?.id || null
@@ -484,6 +506,22 @@ const clearStoredWritingCorrectionCache = () => {
 
 const storedWritingCorrectionState = getStoredWritingCorrectionState()
 
+const EMPTY_ESSAY_REVIEW = {
+  essayId: null,
+  analytics: null,
+  level: null,
+  pending: false,
+  error: false,
+}
+
+// The review slice for a fetched or saved essay.
+const toEssayReview = essay => ({
+  ...EMPTY_ESSAY_REVIEW,
+  essayId: getWritingEssayId(essay),
+  analytics: essay?.analytics ?? null,
+  level: essay?.level ?? null,
+})
+
 const initialState = {
   correctionSuggestionSentenceIds: [],
   correctionSuggestionSentenceOrder: [],
@@ -491,8 +529,6 @@ const initialState = {
   correctionsByKey: storedWritingCorrectionState.correctionsByKey || {},
   latestCorrectionKeyBySentenceId: {},
   sentenceHistoryBySentenceId: storedWritingCorrectionState.sentenceHistoryBySentenceId || {},
-  // Sentences the student deleted. They keep their place in the saved essay, flagged removed, so
-  // the original version still holds every sentence that was written.
   removedSentences: storedWritingCorrectionState.removedSentences || [],
   sessionId: '',
   sessionPending: false,
@@ -507,6 +543,7 @@ const initialState = {
   openedEssay: null,
   openedEssayPending: false,
   openedEssayError: false,
+  essayReview: EMPTY_ESSAY_REVIEW,
 }
 
 // Backend delete/insert placeholder is U+25AC (▬).
@@ -831,17 +868,20 @@ export default (state = initialState, action) => {
         saveErrorMessage: null,
       }
 
-    case `${SAVE_PREFIX}_SUCCESS`:
+    // Current backends nest the saved essay and its analytics under `essay`; older ones send a flat
+    // { essay_id }. The top-level `level` is the user's, so analytics are only read from `essay`.
+    case `${SAVE_PREFIX}_SUCCESS`: {
+      const saved = action.response?.essay
       return {
         ...state,
         savePending: false,
         saveError: false,
         saveErrorMessage: null,
         savedEssayId:
-          getWritingEssayId(action.response?.essay ?? action.response) ??
-          getActionQuery(action).essayId ??
-          null,
+          getWritingEssayId(saved ?? action.response) ?? getActionQuery(action).essayId ?? null,
+        essayReview: saved?.analytics ? toEssayReview(saved) : EMPTY_ESSAY_REVIEW,
       }
+    }
 
     case `${SAVE_PREFIX}_FAILURE`:
       return {
@@ -888,10 +928,31 @@ export default (state = initialState, action) => {
     case 'WRITING_GET_ESSAY_SUCCESS':
       return {
         ...state,
-        openedEssay: action.response?.essay ?? action.response ?? null,
+        openedEssay: action.response?.essay ?? null,
         openedEssayPending: false,
         openedEssayError: false,
+        essayReview: toEssayReview(action.response?.essay),
       }
+
+    case 'WRITING_GET_ESSAY_REVIEW_ATTEMPT':
+      return {
+        ...state,
+        essayReview: {
+          ...EMPTY_ESSAY_REVIEW,
+          essayId: action.meta?.essayId ?? null,
+          pending: true,
+        },
+      }
+
+    case 'WRITING_GET_ESSAY_REVIEW_SUCCESS': {
+      const essay = action.response?.essay
+      if (getWritingEssayId(essay) !== state.essayReview.essayId) return state
+      return { ...state, essayReview: toEssayReview(essay) }
+    }
+
+    case 'WRITING_GET_ESSAY_REVIEW_FAILURE':
+      if (action.meta?.essayId !== state.essayReview.essayId) return state
+      return { ...state, essayReview: { ...state.essayReview, pending: false, error: true } }
 
     case 'WRITING_GET_ESSAY_FAILURE':
       return {
