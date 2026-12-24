@@ -34,7 +34,7 @@
     "@mui/x-date-pickers": "^9.16.0",
     "@sentry/react": "^11.9.0",
     "autoprefixer": "^10.6.2",
-    "axios": "^1.21.0",
+    "axios": "^1.23.0",
     "canvas-confetti": "^1.9.4",
     "chokidar": "^6.0.0",
     "compression": "^1.8.2",
