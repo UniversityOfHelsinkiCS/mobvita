@@ -801,12 +801,16 @@ const CombinedChatbot = ({
     prevTransKey.current = transKey
   }, [currentWord?.ID, translationState.surfaceWord, translationState.lemmas, dispatch])
 
+  // Builds the suggested questions; "Why is my answer wrong?" only after a check marked it wrong.
   useEffect(() => {
     if (currentWord && Object.keys(currentWord).length) {
       const { users_answer } = currentAnswers[`${currentWord.ID}-${currentWord.id}`] || {}
+      // focusedWord is a click-time copy; the check result lives on the snippet's own word.
+      const liveWord = snippets.focused?.practice_snippet?.find(w => w.ID === currentWord.ID)
+      const answeredWrong = Boolean(liveWord?.tested && liveWord?.isWrong)
 
       const predefinedChatbotMsg = [
-        'chatbot-message-suggestion-answer-wrong-reason',
+        ...(answeredWrong ? ['chatbot-message-suggestion-answer-wrong-reason'] : []),
         'chatbot-message-suggestion-analyze-context',
       ]
 
@@ -829,7 +833,7 @@ const CombinedChatbot = ({
     } else {
       setPredefinedChatbotRequests([])
     }
-  }, [currentWord, currentAnswers, session_id, storyid, intl])
+  }, [currentWord, currentAnswers, snippets.focused, session_id, storyid, intl])
 
   const glossCheckLanguage = ['English']
 
