@@ -12,7 +12,7 @@ import {
   skillLevels,
   getMode
 } from 'Utilities/common'
-import { setFocusedWord } from 'Utilities/redux/practiceReducer'
+import { setFocusedWord, setVirtualKeyboardOpen } from 'Utilities/redux/practiceReducer'
 import Tooltip from 'Components/PracticeView/Tooltip'
 
 const ExerciseHearing = ({ word, handleChange }) => {
@@ -26,6 +26,8 @@ const ExerciseHearing = ({ word, handleChange }) => {
   const leftWithWindow = useRef(false)
   const { focusedWord } = useSelector(({ practice }) => practice)
   const currentAnswer = useSelector(({ practice }) => practice.currentAnswers[`${word.ID}-${word.id}`])
+  // Keyboard-only mode (phones): no OS keyboard, focusing opens ours instead.
+  const keyboardOnly = useSelector(({ practice }) => practice.virtualKeyboard.only)
   const { answersPending } = useSelector(({ snippets }) => snippets)
   const learningLanguage = useSelector(learningLanguageSelector)
   const mode = getMode()
@@ -97,6 +99,7 @@ const ExerciseHearing = ({ word, handleChange }) => {
       handleChange(value, word)
     }
     dispatch(setFocusedWord(word))
+    if (keyboardOnly && !e.target.readOnly) dispatch(setVirtualKeyboardOpen(true))
     if (!restored && !skipFocusSample.current && !isProtectedSpeechPlaying()) playSample()
     setShow(!show)
     changeElementFont(e.target)
@@ -162,8 +165,11 @@ const ExerciseHearing = ({ word, handleChange }) => {
           onKeyDown={handleKeyDown}
           data-cy={!answersPending && 'exercise-hearing' || 'exercise-hearing-pending'}
           readOnly={tested && !isWrong || answersPending}
+          inputMode={keyboardOnly ? 'none' : undefined}
           ref={inputRef}
           key={word.ID}
+          // The virtual keyboard finds the live input by name to read its text and caret.
+          name={word.ID}
           onChange={handle}
           value={value}
           onFocus={handleInputFocus}

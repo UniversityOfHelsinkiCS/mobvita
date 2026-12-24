@@ -40,7 +40,7 @@ import StartModal from 'Components/TimedActivityStartModal'
 import PreviousSnippets from 'Components/CommonStoryTextComponents/PreviousSnippets'
 import VirtualKeyboard from 'Components/PracticeView/VirtualKeyboard'
 import FeedbackInfoModal from 'Components/CommonStoryTextComponents/FeedbackInfoModal'
-import { keyboardLayouts } from 'Components/PracticeView/KeyboardLayouts'
+import { hasVirtualKeyboard } from 'Components/PracticeView/KeyboardLayouts'
 import ProgressBar from 'Components/PracticeView/CurrentSnippet/ProgressBar'
 import ScrollArrow from 'Components/ScrollArrow'
 import PracticeCompletedEncouragement from '../../Encouragements/PracticeCompletedEncouragement'
@@ -183,7 +183,8 @@ const LessonPracticeView = () => {
     setShowDifficulty(!showDifficulty)
   }
 
-  const showVirtualKeyboard = width > 500 && keyboardLayouts[learningLanguage]
+  // Phones get it too when the language has a mobile layout (keyboard-only mode).
+  const showVirtualKeyboard = hasVirtualKeyboard(learningLanguage, width)
 
   if (!lesson_instance_pending && lesson_instance && lesson_instance?.lesson_id) {
     return (

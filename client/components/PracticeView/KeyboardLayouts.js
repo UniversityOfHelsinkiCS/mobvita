@@ -165,4 +165,33 @@ export const keyboardDisplay = {
   '{ctrlAlt}': 'ctrl + alt',
 }
 
+// Phone layouts (standard 3 letter rows); a language listed here uses only our keyboard on phones.
+export const mobileKeyboardLayouts = {
+  Russian: {
+    default: [
+      'й ц у к е н г ш щ з х',
+      'ф ы в а п р о л д ж э',
+      '{shift} я ч с м и т ь б ю {backspace}',
+      'ё ъ - {space} {hide}',
+    ],
+    shift: [
+      'Й Ц У К Е Н Г Ш Щ З Х',
+      'Ф Ы В А П Р О Л Д Ж Э',
+      '{shift} Я Ч С М И Т Ь Б Ю {backspace}',
+      'Ё Ъ - {space} {hide}',
+    ],
+  },
+}
+
+export const mobileKeyboardDisplay = {
+  '{shift}': '⇧',
+  '{backspace}': '⌫',
+  '{space}': ' ',
+  '{hide}': '▾',
+}
+
+// Whether a practice view mounts VirtualKeyboard: desktop above 500px; phones need a mobile layout.
+export const hasVirtualKeyboard = (language, width) =>
+  Boolean(keyboardLayouts[language]) && (width > 500 || Boolean(mobileKeyboardLayouts[language]))
+
 export default keyboardLayouts

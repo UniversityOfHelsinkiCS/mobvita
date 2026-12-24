@@ -18,7 +18,7 @@ import { clearContextTranslation } from 'Utilities/redux/contextTranslationReduc
 import { setTouchedIds, setAnswers, clearPractice } from 'Utilities/redux/practiceReducer'
 import { getTextStyle, learningLanguageSelector, getMode } from 'Utilities/common'
 
-import { keyboardLayouts } from 'Components/PracticeView/KeyboardLayouts'
+import { hasVirtualKeyboard } from 'Components/PracticeView/KeyboardLayouts'
 import VirtualKeyboard from 'Components/PracticeView/VirtualKeyboard'
 import PreviousSnippets from 'Components/CompeteView/PreviousSnippets'
 import CurrentSnippet from 'Components/CompeteView/CurrentSnippet'
@@ -50,7 +50,8 @@ const CompeteView = ({ match }) => {
   const [youWon, setYouWon] = useState(false)
 
   const mode = getMode()
-  const showVirtualKeyboard = width > 500 && keyboardLayouts[learningLanguage]
+  // Phones get it too when the language has a mobile layout (keyboard-only mode).
+  const showVirtualKeyboard = hasVirtualKeyboard(learningLanguage, width)
 
   const initializeCompetition = async () => {
     await Promise.all([

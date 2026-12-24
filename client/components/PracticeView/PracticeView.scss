@@ -82,6 +82,43 @@ body .hg-theme-default {
   }
 }
 
+// Phone keyboard-only mode: pinned above the assistant sheet (inline `bottom`), below dialogs (1300).
+.virtual-keyboard-mobile {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1200;
+  padding: 6px 3px calc(6px + env(safe-area-inset-bottom));
+  background: #d3d6dc;
+  transition: bottom 0.3s ease; // follows the assistant sheet as it opens / collapses
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
+
+  .hg-theme-default {
+    background: transparent;
+    padding: 0;
+  }
+
+  .hg-theme-default .hg-button {
+    height: 44px;
+    min-width: 0;
+    padding: 0;
+    font-size: 19px;
+    touch-action: manipulation; // no double-tap zoom while typing fast
+  }
+
+  .hg-theme-default .hg-button.hg-button-space {
+    flex-grow: 5;
+  }
+
+  .hg-theme-default .hg-button.hg-button-shift,
+  .hg-theme-default .hg-button.hg-button-backspace,
+  .hg-theme-default .hg-button.hg-button-hide {
+    flex-grow: 1.5;
+    background: #b4b8c0;
+  }
+}
+
 .virtual-keyboard {
   &-ctrl-alt {
     flex-grow: 0 !important;

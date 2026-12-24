@@ -45,7 +45,7 @@ import MessageDialog from 'Components/MessageDialog/MessageDialog'
 import PreviousSnippets from '../CommonStoryTextComponents/PreviousSnippets'
 import VirtualKeyboard from './VirtualKeyboard'
 import FeedbackInfoModal from '../CommonStoryTextComponents/FeedbackInfoModal'
-import { keyboardLayouts } from './KeyboardLayouts'
+import { hasVirtualKeyboard } from './KeyboardLayouts'
 import ProgressBar from './CurrentSnippet/ProgressBar'
 import PracticeTimer from './PracticeTimer'
 import ScrollArrow from '../ScrollArrow'
@@ -227,7 +227,8 @@ const PracticeView = () => {
     } else dispatch(resetCurrentSnippet(id, controlledPractice, getExerciseMode()))
   }
 
-  const showVirtualKeyboard = width > 500 && keyboardLayouts[learningLanguage]
+  // Phones get it too when the language has a mobile layout (keyboard-only mode).
+  const showVirtualKeyboard = hasVirtualKeyboard(learningLanguage, width)
 
   // Countdown shown in the practice header; floors at 0 so overtime never renders as a negative.
   const getTimerContent = () => {

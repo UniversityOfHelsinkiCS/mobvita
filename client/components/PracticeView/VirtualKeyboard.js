@@ -1,16 +1,39 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import Keyboard from 'react-simple-keyboard'
 import AppButton from 'Components/AppButton'
 import KeyboardIcon from '@mui/icons-material/Keyboard'
-import { setTouchedIds, setAnswers } from 'Utilities/redux/practiceReducer'
+import {
+  setTouchedIds,
+  setAnswers,
+  setVirtualKeyboardOnly,
+  setVirtualKeyboardOpen,
+} from 'Utilities/redux/practiceReducer'
 import { learningLanguageSelector } from 'Utilities/common'
-import { keyboardLayouts, keyboardDisplay } from './KeyboardLayouts'
+import useWindowDimensions from 'Utilities/windowDimensions'
+import { breakpoints } from 'Assets/mui_theme/designTokens'
+import {
+  keyboardLayouts,
+  keyboardDisplay,
+  mobileKeyboardLayouts,
+  mobileKeyboardDisplay,
+} from './KeyboardLayouts'
 import './PracticeView.scss'
 
+// On-screen keyboard: icon-toggled on desktop; on phones with a mobile layout the only keyboard
+// (inputs get inputMode="none"), pinned to the bottom and opened by focusing a blank.
 const VirtualKeyboard = () => {
   const learningLanguage = useSelector(learningLanguageSelector)
   const layoutsForLanguage = keyboardLayouts[learningLanguage]
+  const { width } = useWindowDimensions()
+  const mobileLayout = mobileKeyboardLayouts[learningLanguage]
+  const mobile = width <= breakpoints.sheet && Boolean(mobileLayout)
+  const mobileOpen = useSelector(({ practice }) => practice.virtualKeyboard.open)
+  const panelRef = useRef(null)
+  const [panelHeight, setPanelHeight] = useState(0)
+  // The assistant bottom sheet (HelperSidebar), if this view has one: the keyboard sits above it.
+  const assistantOpen = useSelector(state => state.helperSidebar?.isOpen ?? true)
+  const [hasAssistant, setHasAssistant] = useState(false)
 
   const [keyboard, setKeyboard] = useState(null)
   const [showKeyboard, setShowKeyboard] = useState(false)
@@ -22,6 +45,12 @@ const VirtualKeyboard = () => {
   const { focusedWord, currentAnswers } = useSelector(({ practice }) => practice)
 
   const dispatch = useDispatch()
+
+  // Tells the inputs to suppress the OS keyboard while this phone mode is mounted.
+  useEffect(() => {
+    dispatch(setVirtualKeyboardOnly(mobile))
+    return () => dispatch(setVirtualKeyboardOnly(false))
+  }, [mobile, dispatch])
 
   // Always a string: react-simple-keyboard reads this bucket as `inputName || 'default'` in
   // setInput/getInput but as `inputName === undefined ? 'default' : inputName` when a key is
@@ -90,7 +119,44 @@ const VirtualKeyboard = () => {
     setCorrectLayout()
   }, [modifiers])
 
+  useEffect(() => {
+    if (mobile && mobileOpen) setHasAssistant(Boolean(document.querySelector('.helper-sidebar')))
+  }, [mobile, mobileOpen])
+
+  // Room under the keyboard: sheet + its 30px tab (HelperSidebar.scss: 64px peek, 40vh open).
+  const ASSISTANT_TAB = 30
+  const ASSISTANT_PEEK = 64
+  const bottomOffset = () => {
+    if (!hasAssistant) return 0
+    return (assistantOpen ? window.innerHeight * 0.4 : ASSISTANT_PEEK) + ASSISTANT_TAB
+  }
+
+  // Lifts the focused blank above the pinned keyboard (phone mode); the spacer gives it room.
+  useEffect(() => {
+    if (!mobile || !mobileOpen || !panelRef.current) return undefined
+    const height = panelRef.current.offsetHeight + bottomOffset()
+    setPanelHeight(height)
+    const timer = setTimeout(() => {
+      const input = inputName && document.querySelector(`input[name="${inputName}"]`)
+      if (!input) return
+      const rect = input.getBoundingClientRect()
+      const visibleBottom = window.innerHeight - height - 16
+      if (rect.bottom > visibleBottom || rect.top < 64) {
+        window.scrollBy({ top: rect.top - visibleBottom / 2, behavior: 'smooth' })
+      }
+      // 300ms: after the sheet's own slide, so the keyboard has reached its place.
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [mobile, mobileOpen, inputName, hasAssistant, assistantOpen])
+
+  // Modifier keys, plus the phone layout's hide key.
   const handleKeyPress = key => {
+    if (key === '{hide}') {
+      dispatch(setVirtualKeyboardOpen(false))
+      // Blurred so tapping the same blank again refocuses it and reopens the keyboard.
+      document.activeElement?.blur()
+      return
+    }
     if (modifiers.shift) {
       setModifiers({ ...modifiers, shift: false })
     }
@@ -132,6 +198,38 @@ const VirtualKeyboard = () => {
     }
 
     dispatch(setAnswers(newAnswer))
+  }
+
+  if (mobile) {
+    return (
+      <>
+        {/* Keeps the end of the page scrollable above the pinned keyboard. */}
+        {mobileOpen && <div style={{ height: panelHeight }} />}
+        <div
+          ref={panelRef}
+          className="virtual-keyboard-mobile"
+          style={{
+            display: mobileOpen ? 'block' : 'none',
+            bottom: bottomOffset(),
+            // Off the screen edge, the home-bar inset isn't needed.
+            ...(hasAssistant && { paddingBottom: 6 }),
+          }}
+          data-cy="onscreen-keyboard-mobile"
+        >
+          <Keyboard
+            keyboardRef={k => setKeyboard(k)}
+            layout={mobileLayout}
+            layoutName={layoutName === 'shift' ? 'shift' : 'default'}
+            inputName={inputName}
+            beforeInputUpdate={syncFromLiveInput}
+            preventMouseDownDefault
+            onChange={handleAnswerChange}
+            onKeyPress={handleKeyPress}
+            display={mobileKeyboardDisplay}
+          />
+        </div>
+      </>
+    )
   }
 
   return (

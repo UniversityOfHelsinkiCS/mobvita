@@ -20,6 +20,7 @@ import {
 } from 'Utilities/common'
 import {
   setFocusedWord,
+  setVirtualKeyboardOpen,
   setReferences,
   setExplanation,
   incrementHintRequests,
@@ -56,6 +57,8 @@ const ExerciseCloze = ({ word, snippet, handleChange }) => {
   const currentAnswer = useSelector(
     ({ practice }) => practice.currentAnswers[`${word.ID}-${word.id}`]
   )
+  // Keyboard-only mode (phones): no OS keyboard, focusing opens ours instead.
+  const keyboardOnly = useSelector(({ practice }) => practice.virtualKeyboard.only)
   const { attempt, focusedWord, latestMCTouched } = useSelector(({ practice }) => practice)
   const { currentWordId, currentSnippetId  } = useSelector(({ chatbot }) => chatbot)
   const isCurrentWord = currentWordId === word.ID && currentSnippetId === word.snippet_id;
@@ -230,6 +233,7 @@ const ExerciseCloze = ({ word, snippet, handleChange }) => {
     }
     setShow(!show)
     dispatch(setFocusedWord(word))
+    if (keyboardOnly && !e.target.readOnly) dispatch(setVirtualKeyboardOpen(true))
     dispatch(setHelperSidebarTab('exercise'))
     changeElementFont(e.target)
     dispatch(setCurrentContext(composeExerciseContext(snippet, word)))
@@ -276,6 +280,7 @@ const ExerciseCloze = ({ word, snippet, handleChange }) => {
       ref={target}
       data-cy={!answersPending && "exercise-cloze" || "exercise-cloze-pending"}
       autoCapitalize="off"
+      inputMode={keyboardOnly ? 'none' : undefined}
       readOnly={tested && !isWrong || answersPending}
       key={word.ID}
       name={word.ID}

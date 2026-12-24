@@ -31,6 +31,9 @@ export const incrementHintRequests = (wordId, newReqAmount, newHintList, penalti
   penalties
 })
 export const mcExerciseTouched = word => ({ type: 'HANDLE_TOUCH_MC', word })
+// Phones with a mobile layout: the OS keyboard is suppressed and only ours types (VirtualKeyboard).
+export const setVirtualKeyboardOnly = only => ({ type: 'SET_VIRTUAL_KEYBOARD_ONLY', only })
+export const setVirtualKeyboardOpen = open => ({ type: 'SET_VIRTUAL_KEYBOARD_OPEN', open })
 
 const initialState = {
   previousAnswers: {},
@@ -54,6 +57,7 @@ const initialState = {
   practiceFinished: false,
   voiceSampleOnCooldown: false,
   latestMCTouched: null,
+  virtualKeyboard: { only: false, open: false },
 }
 
 export default (state = initialState, action) => {
@@ -86,6 +90,10 @@ export default (state = initialState, action) => {
           ? state.touchedIds
           : state.touchedIds.concat(action.id),
       }
+    case 'SET_VIRTUAL_KEYBOARD_ONLY':
+      return { ...state, virtualKeyboard: { only: action.only, open: false } }
+    case 'SET_VIRTUAL_KEYBOARD_OPEN':
+      return { ...state, virtualKeyboard: { ...state.virtualKeyboard, open: action.open } }
     case 'HANDLE_TOUCH_MC':
       return {
         ...state,
@@ -144,7 +152,8 @@ export default (state = initialState, action) => {
         isNewSnippet: false,
       }
     case 'CLEAR_PRACTICE':
-      return initialState
+      // The keyboard mode belongs to the mounted VirtualKeyboard, not to the practice session.
+      return { ...initialState, virtualKeyboard: state.virtualKeyboard }
     case 'CLEAR_CURRENT_PRACTICE':
       return {
         ...state,
