@@ -186,16 +186,24 @@ const LessonPracticeView = () => {
   // Phones get it too when the language has a mobile layout (keyboard-only mode).
   const showVirtualKeyboard = hasVirtualKeyboard(learningLanguage, width)
 
+  // The lesson's topics, shown in the assistant panel.
+  const topicsHelp = (
+    <div style={{ margin: '20px 20px 0 20px' }}>
+      <LessonPracticeTopicsHelp selectedTopics={snippets?.focused?.topics} />
+    </div>
+  )
+
   if (!lesson_instance_pending && lesson_instance && lesson_instance?.lesson_id) {
     return (
       <div>
-        <div className="cont-tall flex-col space-between">
+        {/* Flat all-cream phone design, as story practice (custom.scss `.mobile-flat-page`). */}
+        <div className="cont-tall flex-col space-between mobile-flat-page">
           <div className="justify-center">
             {/* flex: 1 fills the centered row's definite width so the card stays full width even
                 before content loads (rather than collapsing to its min-width). */}
             <div className={`cont ${isSidebarOpen ? 'sidebar-pushed' : ''}`} style={{ flex: 1 }}>
               <Box
-                className="lesson-practice-card"
+                className="lesson-practice-card mobile-flat-card"
                 sx={{
                   position: 'relative',
                   // Align the card's top with the assistant panel (HelperSidebar top: 4.5em; the
@@ -310,16 +318,18 @@ const LessonPracticeView = () => {
             )}
 
             <HelperSidebar>
-              <div style={{ margin: '20px 20px 0 20px' }}>
-                <LessonPracticeTopicsHelp selectedTopics={snippets?.focused?.topics} />
-              </div>
-              {canUseAssistant && (
+              {/* Topics help goes under the assistant header, which must stay first (it's what the
+                  collapsed phone sheet shows, with the chevron); without the assistant, alone. */}
+              {canUseAssistant ? (
                 <CombinedChatbot
                   practiceCompleted={showPracticeCompletedEncouragement}
                   onDismissPracticeCompleted={() => setShowPracticeCompletedEncouragement(false)}
                   onRestartPractice={startOvertLessonSnippets}
                   practiceType="lesson"
+                  belowHeader={topicsHelp}
                 />
+              ) : (
+                topicsHelp
               )}
             </HelperSidebar>
 

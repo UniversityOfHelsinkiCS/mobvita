@@ -33,7 +33,7 @@ $menu-hover: $color-menu-hover;
 }
 
 // ≤768px the assistant is a bottom sheet (HelperSidebar.scss): the card goes full width and
-// reserves the sheet + its 30px tab at the bottom: 40vh open, the 64px header collapsed.
+// reserves the sheet at the bottom: 40vh open, the 48px header collapsed.
 @media (max-width: $breakpoint-sheet) {
   .library-dashboard,
   .library-dashboard.sidebar-pushed {
@@ -42,12 +42,12 @@ $menu-hover: $color-menu-hover;
   }
 
   .library-dashboard.has-assistant {
-    padding-bottom: calc(64px + 30px + 20px);
+    padding-bottom: calc(48px + 20px); // compact assistant header (HelperSidebar.scss)
     transition: padding-bottom 0.3s ease;
   }
 
   .library-dashboard.has-assistant.sidebar-pushed {
-    padding-bottom: calc(40vh + 30px + 20px);
+    padding-bottom: calc(40vh + 20px);
   }
 }
 

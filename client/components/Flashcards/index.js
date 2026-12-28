@@ -206,10 +206,15 @@ const Flashcards = () => {
   }
 
   return (
-    <div className="cont-tall flex-col space-between align-center">
+    // Every flashcards tab uses the flat all-cream phone design (custom.scss `.mobile-flat-page`).
+    <div className="cont-tall flex-col space-between align-center mobile-flat-page">
       <div className="flex mb-nm" style={{ alignSelf: 'stretch', justifyContent: 'center' }}>
         <div className={`cont pb-nm flex-col ${isSidebarOpen ? 'sidebar-pushed' : ''}`} style={{ flex: 1 }}>
-          <div data-cy="library-controls" style={{ margin: '0 0 1.7em 0' }}>
+          <div
+            data-cy="library-controls"
+            className="mobile-flat-tabs"
+            style={{ margin: '0 0 1.7em 0' }}
+          >
             {/* As in the library: inactive tabs show only their icon in its mobile layout. */}
             <AppTabs
               tabs={flashcardTabs}
@@ -220,7 +225,10 @@ const Flashcards = () => {
             />
           </div>
 
-          <div className="flashcard-body" style={{ backgroundColor: colors.card, borderRadius: 30 }}>
+          <div
+            className="flashcard-body mobile-flat-card"
+            style={{ backgroundColor: colors.card, borderRadius: 30 }}
+          >
             {width >= 840 && mode !== 'list' && (
               <div className="flashcard-top-bar">
                 <div className="flashcard-top-bar-menu">

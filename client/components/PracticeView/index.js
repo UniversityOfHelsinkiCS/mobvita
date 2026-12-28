@@ -239,13 +239,13 @@ const PracticeView = () => {
   }
 
   return (
-    <div className="cont-tall flex-col space-between">
+    <div className="cont-tall flex-col space-between mobile-flat-page">
       <div className="justify-center">
         {/* flex: 1 fills the centered row's definite width so the card stays full width even
             before content loads (rather than collapsing to its min-width). */}
         <div className={`cont ${isSidebarOpen ? 'sidebar-pushed' : ''}`} style={{ flex: 1 }}>
           <Box
-            className="practice-card"
+            className="practice-card mobile-flat-card"
             sx={{
               position: 'relative',
               marginTop: '0',

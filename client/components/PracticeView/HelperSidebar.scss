@@ -3,7 +3,7 @@ $hs-card: #faf8ed; // cream panel
 $hs-ink: #2d2c2a; // text / chevron
 $hs-radius: 30px; // card radius
 $hs-sheet-radius: 8px; // card radius as a bottom sheet (mobile)
-$hs-sheet-peek: 64px; // assistant header height = what a collapsed bottom sheet leaves on screen
+$hs-sheet-peek: 48px; // compact phone header height = what a collapsed bottom sheet leaves on screen
 
 .helper-sidebar {
   position: fixed;
@@ -157,20 +157,23 @@ $hs-sheet-peek: 64px; // assistant header height = what a collapsed bottom sheet
 
 
 @media (max-width: $breakpoint-sheet) {
-  // Bottom sheet; the toggle tab hangs above its top edge (like the left-edge tab on desktop).
-  // Collapsed, only the assistant header ($hs-sheet-peek) stays on screen, with the tab above it.
+  // Bottom sheet; collapsed, only the compact header ($hs-sheet-peek) stays on screen.
+  // Header: gear + title on the left, the open/close chevron (.sidebar-toggle) on the right.
   .helper-sidebar {
     top: auto;
-    bottom: 0;
+    // Sits on the phone virtual keyboard while it's open (VirtualKeyboard sets the height).
+    bottom: var(--virtual-keyboard-height, 0px);
     right: 0;
     width: 100%;
-    height: 40vh;
+    // With the keyboard open, sheet + keyboard together take the usual 40vh (never below the header).
+    height: max(#{$hs-sheet-peek}, calc(40vh - var(--virtual-keyboard-height, 0px)));
     max-width: 100%;
     box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
     border-top-left-radius: $hs-sheet-radius;
     border-top-right-radius: $hs-sheet-radius;
     border-bottom-left-radius: 0;
     transform: translateY(calc(100% - #{$hs-sheet-peek}));
+    transition: transform 0.3s ease, bottom 0.2s ease, height 0.2s ease;
     &.open {
       transform: translateY(0);
     }
@@ -182,18 +185,19 @@ $hs-sheet-peek: 64px; // assistant header height = what a collapsed bottom sheet
         cursor: pointer;
       }
     }
+    // Icon-only chevron at the header's right end (no longer a tab above the sheet).
     .sidebar-toggle {
       position: absolute;
-      left: 50%;
-      top: -30px;
-      transform: translateX(-50%);
-      width: 60px;
-      height: 30px;
-      border-radius: 14px 14px 0 0;
+      left: auto; // the desktop rule's `left: -28px` would otherwise win over `right`
+      right: 4px;
+      top: 0;
+      transform: none;
+      width: 44px;
+      height: $hs-sheet-peek;
+      border-radius: 0;
       border: none;
-      background: $hs-card;
-      border-bottom: none;
-      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
+      background: transparent;
+      box-shadow: none;
       z-index: 1100;
 
       &:focus:not(:focus-visible) {
@@ -206,7 +210,7 @@ $hs-sheet-peek: 64px; // assistant header height = what a collapsed bottom sheet
       }
 
       &:hover {
-        background: #f1eeda;
+        background: transparent;
         svg {
           font-size: 26px;
         }
@@ -218,10 +222,6 @@ $hs-sheet-peek: 64px; // assistant header height = what a collapsed bottom sheet
       transform: rotate(90deg);
     }
 
-    // Open: the tab sits on the sheet's top edge, so a lighter shadow than when it floats alone.
-    &.open .sidebar-toggle {
-      box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.06);
-    }
 
     .helper-sidebar-content {
       .chatbot,
@@ -230,12 +230,27 @@ $hs-sheet-peek: 64px; // assistant header height = what a collapsed bottom sheet
       }
 
       // Fixed height so the collapsed peek shows exactly the header, whichever chatbot it is.
+      // Compact: gear first, smaller title, room on the right for the chevron.
       .ai-assistant-header {
         height: $hs-sheet-peek;
-        padding-top: 0;
-        padding-bottom: 0;
+        padding: 0 48px 0 12px;
+        gap: 8px;
+        justify-content: flex-start;
         box-sizing: border-box;
         flex-shrink: 0;
+        font-size: 16px;
+      }
+
+      .ai-header-title {
+        font-size: 16px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .ai-assistant-header .settings-icon {
+        order: -1;
+        margin-left: 0;
       }
     }
   }

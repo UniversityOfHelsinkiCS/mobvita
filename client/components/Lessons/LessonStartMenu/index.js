@@ -60,7 +60,7 @@ const LessonStartMenu = ({ setOpen }) => {
 
   return (
     <div
-      className="lesson-start-menu-container"
+      className="lesson-start-menu-container mobile-flat-card"
       style={{ backgroundColor: colors.card, borderRadius: 30, padding: 24 }}
     >
       <CustomTooltip title={<FormattedMessage id="lesson-quick-start-info" />}>

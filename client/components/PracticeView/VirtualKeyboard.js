@@ -30,10 +30,10 @@ const VirtualKeyboard = () => {
   const mobile = width <= breakpoints.sheet && Boolean(mobileLayout)
   const mobileOpen = useSelector(({ practice }) => practice.virtualKeyboard.open)
   const panelRef = useRef(null)
-  const [panelHeight, setPanelHeight] = useState(0)
-  // The assistant bottom sheet (HelperSidebar), if this view has one: the keyboard sits above it.
+  // Height the keyboard + assistant cover; kept free at the page end so any blank can scroll up.
+  const [coveredHeight, setCoveredHeight] = useState(0)
+  // The assistant bottom sheet (HelperSidebar) sits on the keyboard; re-measure when it toggles.
   const assistantOpen = useSelector(state => state.helperSidebar?.isOpen ?? true)
-  const [hasAssistant, setHasAssistant] = useState(false)
 
   const [keyboard, setKeyboard] = useState(null)
   const [showKeyboard, setShowKeyboard] = useState(false)
@@ -119,35 +119,50 @@ const VirtualKeyboard = () => {
     setCorrectLayout()
   }, [modifiers])
 
+  // Publishes the keyboard height; the assistant sheet lifts by it (HelperSidebar.scss).
   useEffect(() => {
-    if (mobile && mobileOpen) setHasAssistant(Boolean(document.querySelector('.helper-sidebar')))
+    const root = document.documentElement.style
+    const height = mobile && mobileOpen && panelRef.current ? panelRef.current.offsetHeight : 0
+    root.setProperty('--virtual-keyboard-height', `${height}px`)
+    return () => root.setProperty('--virtual-keyboard-height', '0px')
   }, [mobile, mobileOpen])
 
-  // Room under the keyboard: sheet + its 30px tab (HelperSidebar.scss: 64px peek, 40vh open).
-  const ASSISTANT_TAB = 30
-  const ASSISTANT_PEEK = 64
-  const bottomOffset = () => {
-    if (!hasAssistant) return 0
-    return (assistantOpen ? window.innerHeight * 0.4 : ASSISTANT_PEEK) + ASSISTANT_TAB
-  }
-
-  // Lifts the focused blank above the pinned keyboard (phone mode); the spacer gives it room.
+  // Keeps the focused blank visible above the keyboard and the assistant sheet. Measures their real
+  // top edges (the sheet may still be sliding), so it runs after a delay and when the slide ends.
   useEffect(() => {
     if (!mobile || !mobileOpen || !panelRef.current) return undefined
-    const height = panelRef.current.offsetHeight + bottomOffset()
-    setPanelHeight(height)
-    const timer = setTimeout(() => {
+    const sheet = document.querySelector('.helper-sidebar')
+    let frame
+
+    const reveal = () => {
+      if (!panelRef.current) return
+      const coveredTop = Math.min(
+        panelRef.current.getBoundingClientRect().top,
+        sheet ? sheet.getBoundingClientRect().top : window.innerHeight,
+      )
+      setCoveredHeight(Math.max(0, window.innerHeight - coveredTop))
       const input = inputName && document.querySelector(`input[name="${inputName}"]`)
       if (!input) return
-      const rect = input.getBoundingClientRect()
-      const visibleBottom = window.innerHeight - height - 16
-      if (rect.bottom > visibleBottom || rect.top < 64) {
-        window.scrollBy({ top: rect.top - visibleBottom / 2, behavior: 'smooth' })
-      }
-      // 300ms: after the sheet's own slide, so the keyboard has reached its place.
-    }, 300)
-    return () => clearTimeout(timer)
-  }, [mobile, mobileOpen, inputName, hasAssistant, assistantOpen])
+      // Next frame: the spacer has grown, so a blank near the page end has room to move up.
+      frame = requestAnimationFrame(() => {
+        const rect = input.getBoundingClientRect()
+        const visibleBottom = coveredTop - 12
+        if (rect.bottom > visibleBottom || rect.top < 8) {
+          const target = Math.max(8, (visibleBottom - rect.height) / 2)
+          window.scrollBy({ top: rect.top - target, behavior: 'smooth' })
+        }
+      })
+    }
+
+    const timer = setTimeout(reveal, 350)
+    const onSheetMoved = e => e.target === sheet && reveal()
+    sheet?.addEventListener('transitionend', onSheetMoved)
+    return () => {
+      clearTimeout(timer)
+      cancelAnimationFrame(frame)
+      sheet?.removeEventListener('transitionend', onSheetMoved)
+    }
+  }, [mobile, mobileOpen, inputName, assistantOpen])
 
   // Modifier keys, plus the phone layout's hide key.
   const handleKeyPress = key => {
@@ -204,15 +219,12 @@ const VirtualKeyboard = () => {
     return (
       <>
         {/* Keeps the end of the page scrollable above the pinned keyboard. */}
-        {mobileOpen && <div style={{ height: panelHeight }} />}
+        {mobileOpen && <div style={{ height: coveredHeight }} />}
         <div
           ref={panelRef}
           className="virtual-keyboard-mobile"
           style={{
             display: mobileOpen ? 'block' : 'none',
-            bottom: bottomOffset(),
-            // Off the screen edge, the home-bar inset isn't needed.
-            ...(hasAssistant && { paddingBottom: 6 }),
           }}
           data-cy="onscreen-keyboard-mobile"
         >

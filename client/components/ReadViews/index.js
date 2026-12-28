@@ -528,14 +528,15 @@ const ReadViews = ({ match }) => {
   ]
 
   return (
-    <div className="cont-tall flex-col space-between align-center">
+    <div className="cont-tall flex-col space-between align-center mobile-flat-page">
       {/* align-self: stretch fills the outer column's definite width (the parent centers its
           children, so a percentage width can't resolve and the empty card would otherwise
           collapse to its min-width until the story text loads). */}
       <div className="flex mb-nm" style={{ alignSelf: 'stretch', justifyContent: 'center' }}>
         <div className={`cont ${isSidebarOpen ? 'sidebar-pushed' : ''}`} style={{ flex: 1 }}>
           <Box
-            data-cy="readmodes-text"            
+            data-cy="readmodes-text"
+            className="mobile-flat-card"
             sx={{
               backgroundColor: colors.card,
               borderRadius: '30px',
@@ -653,16 +654,21 @@ const ReadViews = ({ match }) => {
             without them — and an empty sidebar still shows its toggle. */}
         {canUseAssistant && (
         <HelperSidebar>
-          {canSeeTopics && !routeStory?.control_story && (
-            <div className="tour-practice-topics" style={{ margin: '20px 20px 0 20px' }}>
-            <TopicsSelect
-              conceptCount={routeStory?.concept_count || {}}
-              focusedConcept={focusedConcept}
-              setFocusedConcept={setFocusedConcept}              
-            />
-            </div>
-          )}
-          <CombinedChatbot />
+          {/* Topics go under the assistant header, which must stay first (collapsed phone sheet). */}
+          <CombinedChatbot
+            belowHeader={
+              canSeeTopics &&
+              !routeStory?.control_story && (
+                <div className="tour-practice-topics" style={{ margin: '20px 20px 0 20px' }}>
+                  <TopicsSelect
+                    conceptCount={routeStory?.concept_count || {}}
+                    focusedConcept={focusedConcept}
+                    setFocusedConcept={setFocusedConcept}
+                  />
+                </div>
+              )
+            }
+          />
         </HelperSidebar>
         )}
 

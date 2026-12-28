@@ -82,7 +82,7 @@ body .hg-theme-default {
   }
 }
 
-// Phone keyboard-only mode: pinned above the assistant sheet (inline `bottom`), below dialogs (1300).
+// Phone keyboard-only mode: pinned to the bottom, under the assistant sheet that lifts above it.
 .virtual-keyboard-mobile {
   position: fixed;
   left: 0;
@@ -91,7 +91,6 @@ body .hg-theme-default {
   z-index: 1200;
   padding: 6px 3px calc(6px + env(safe-area-inset-bottom));
   background: #d3d6dc;
-  transition: bottom 0.3s ease; // follows the assistant sheet as it opens / collapses
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
 
   .hg-theme-default {

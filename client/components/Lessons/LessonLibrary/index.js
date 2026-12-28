@@ -420,7 +420,11 @@ const LessonList = () => {
   }
 
   return (
-    <div className="tour-lesson-welcome" style={{ display: 'flex', justifyContent: 'center' }}>
+    // Flat all-cream phone design (custom.scss `.mobile-flat-page`); the cream blocks go flat.
+    <div
+      className="tour-lesson-welcome mobile-flat-page"
+      style={{ display: 'flex', justifyContent: 'center' }}
+    >
       <div style={{ display: 'flex', flexDirection: 'column', width: bigScreen ? '60%' : '100%' }}>
         {metaPending || groupPending ? (
           <Spinner fullHeight size={60} spinnerColor={colors.ink} textColor={colors.ink} text={intl.formatMessage({ id: 'loading' })} />
@@ -435,7 +439,11 @@ const LessonList = () => {
         ) : (
           <>
             {!teacherView && !isAnonymousUser && libraryTabs.length > 0 && (
-              <div style={{ margin: '0 0 1.7em 0' }} data-cy="lessons-library-tabs">
+              <div
+                className="mobile-flat-tabs"
+                style={{ margin: '0 0 1.7em 0' }}
+                data-cy="lessons-library-tabs"
+              >
                 <AppTabs
                   tabs={libraryTabs}
                   value={activeLibrary}
@@ -445,7 +453,10 @@ const LessonList = () => {
               </div>
             )}
             {libraries.group && !teacherView ? (
-              <div className="lesson-group-container" style={{ ...creamBlock, margin: 0 }}>
+              <div
+                className="lesson-group-container mobile-flat-card"
+                style={{ ...creamBlock, margin: 0 }}
+              >
                 {lessonStartControls}
                 {lessonPending && <Spinner size={60} />}
               </div>
@@ -453,6 +464,7 @@ const LessonList = () => {
               <LessonStartMenu setOpen={setShowStartMenu} />
             ) : (
               <div
+                className="mobile-flat-card"
                 style={{
                   ...creamBlock,
                   display: 'flex',

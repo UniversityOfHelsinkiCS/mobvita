@@ -349,6 +349,44 @@ body,
   outline: 1px dotted #000;
 }
 
+// Flat mobile pages (story review / preview / practice, flashcard practice; 2026 design): all
+// cream, flat edge-to-edge card, navbar shadow. `.mobile-flat-page` / `.mobile-flat-card` mark them.
+@media (max-width: $breakpoint-sheet) {
+  :root:has(.mobile-flat-page) {
+    --app-bg-color: #{$color-card};
+  }
+
+  // <main> sets its blue inline (Router.js), hence !important.
+  .application-content:has(.mobile-flat-page) {
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    background-color: var(--app-bg-color) !important;
+  }
+
+  .mobile-flat-card {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin-bottom: 0 !important;
+  }
+
+  // The navbar and footer set their border / blue inline, hence !important.
+  body:has(.mobile-flat-page) .navbar {
+    border-bottom-color: transparent !important;
+    box-shadow: 0 2px 8px rgba(45, 44, 42, 0.12);
+  }
+
+  body:has(.mobile-flat-page) .footer {
+    background-color: var(--app-bg-color) !important;
+  }
+
+  // A tab bar above the flat card (flashcards) keeps a small inset from the screen edges.
+  .mobile-flat-page .mobile-flat-tabs {
+    margin: 0 !important;
+    padding: 12px 12px 0;
+  }
+}
+
 .application-content {
   min-height: calc(100vh - #{$navbar-height} - #{$footer-height});
   width: 100%;

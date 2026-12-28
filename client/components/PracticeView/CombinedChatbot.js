@@ -228,6 +228,9 @@ const CombinedChatbot = ({
   onRestartPractice,
   practiceType = 'story',
   completedStory,
+  // Rendered right under the header (e.g. the review/preview topics select), so the header stays
+  // first — it's what a collapsed phone sheet shows.
+  belowHeader,
 }) => {
   const dispatch = useDispatch()
   const intl = useIntl()
@@ -1105,6 +1108,7 @@ const CombinedChatbot = ({
         <h3 className="ai-header-title">Vita - AI Assistant</h3>
         <AssistentSettings className="settings-icon" />
       </div>
+      {belowHeader}
 
       {/* Above the tab panels on purpose: `setHelperSidebarTab(null)` runs on every snippet change,
           so anything inside a panel is hidden at exactly the moment a story ends. */}
