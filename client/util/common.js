@@ -16,6 +16,8 @@ import asterisk02 from 'Assets/images/asterisk-02.svg'
 import mail05 from 'Assets/images/mail-05.svg'
 import alertCircle from 'Assets/images/alert-circle.svg'
 import xClose from 'Assets/images/x-close.svg'
+import searchMd from 'Assets/images/search-md.svg'
+import switchVertical01 from 'Assets/images/switch-vertical-01.svg'
 import activityHeart from 'Assets/images/activity-heart.svg'
 import analytics from 'Assets/images/analytics.svg'
 import inherit from 'Assets/images/inherit.svg'
@@ -211,6 +213,8 @@ export const images = {
   mail05,
   alertCircle,
   xClose,
+  searchMd,
+  switchVertical01,
   activityHeart,
   analytics,
   inherit,

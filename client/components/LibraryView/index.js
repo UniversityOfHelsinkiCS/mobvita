@@ -6,6 +6,7 @@ import StoryCard from 'Components/LibraryView/StoryCard'
 import { useIntl, FormattedMessage } from 'react-intl'
 import AppTabs from 'Components/ui/AppTabs'
 import AppIcon from 'Components/ui/AppIcon'
+import AppIconButton from 'Components/ui/AppIconButton'
 import AppSearchField from 'Components/ui/AppSearchField'
 import AppSelect from 'Components/ui/AppSelect'
 import AppTooltip from 'Components/ui/AppTooltip'
@@ -123,6 +124,8 @@ const StoryList = () => {
   // Library mobile mode (icon-only inactive tabs and action buttons): narrow layout or bottom sheet.
   const mobileLayout = narrowLayout || windowWidth <= breakpoints.sheet
   const actionButtonClass = `library-action-button${mobileLayout ? ' library-action-button--icon' : ''}`
+  // Mobile: search and sort start as icons; 'search' / 'sort' expands that one to the full row.
+  const [mobileControl, setMobileControl] = useState(null)
   const localFolderStorageKey = getLocalFolderStorageKey(userId, learningLanguage)
 
   const [sorter, setSorter] = useState(
@@ -505,11 +508,13 @@ const StoryList = () => {
           .filter(key => key in libraries)
           .map(key => ({ value: key, ...meta[key] }))
         return (
-          <div style={{ margin: '0 0 1.7em 0' }}>
+          <div className="mobile-flat-tabs" style={{ margin: '0 0 1.7em 0' }}>
+            {/* Phones: stacked icon-over-label tabs; a rail-squeezed desktop keeps icon-only. */}
             <AppTabs
               tabs={tabs}
               value={activeLibrary}
               onChange={handleLibraryChange}
+              variant={windowWidth <= breakpoints.sheet ? 'stacked' : 'default'}
               fullWidth
               iconOnlyXs
               iconOnly={mobileLayout}
@@ -556,23 +561,79 @@ const StoryList = () => {
   )
 
   // One row above the breadcrumbs: search 1/4, sort 1/4, action button 1/2.
-  const renderLibraryControls = ({ sortValue, options, search, actionButton }) => (
-    <div className="library-sort-add-row">
-      <div className="library-sort-search">{search}</div>
-      <div className="library-sort-select">
-        <AppSelect
-          className="library-menu"
-          borderRadius="30px"
-          variant="contrast-outline"
-          value={sortValue}
-          onChange={handleSortChange}
-          options={buildSortOptions(options)}
-          minWidth={0}
-        />
+  // Search | sort | action. Mobile: search + sort icons, each expanding to a full-width row.
+  const renderLibraryControls = ({ sortValue, options, search, actionButton }) => {
+    const sortSelect = (
+      <AppSelect
+        className="library-menu"
+        borderRadius="30px"
+        variant="contrast-outline"
+        value={sortValue}
+        onChange={value => {
+          handleSortChange(value)
+          setMobileControl(null)
+        }}
+        options={buildSortOptions(options)}
+        minWidth={0}
+      />
+    )
+
+    if (!mobileLayout) {
+      return (
+        <div className="library-sort-add-row">
+          <div className="library-sort-search">{search}</div>
+          <div className="library-sort-select">{sortSelect}</div>
+          <div className="library-sort-action">{actionButton}</div>
+        </div>
+      )
+    }
+
+    return (
+      <div className="library-sort-add-row library-sort-add-row--mobile">
+        {/* Kept mounted while collapsed: the field holds the typed query. */}
+        <div
+          className="library-sort-search library-sort-expanded"
+          style={mobileControl === 'search' ? undefined : { display: 'none' }}
+        >
+          {search}
+        </div>
+        {mobileControl === 'sort' && (
+          <div className="library-sort-select library-sort-expanded">{sortSelect}</div>
+        )}
+        {mobileControl ? (
+          <AppIconButton
+            icon={images.xClose}
+            label={intl.formatMessage({ id: 'Cancel' })}
+            onClick={() => setMobileControl(null)}
+            data-cy="library-control-close"
+          />
+        ) : (
+          <>
+            <AppIconButton
+              icon={images.searchMd}
+              label={intl.formatMessage({ id: 'search-input-placeholder' })}
+              // Marked while a search filters the list, since the field itself is hidden.
+              className={lastQuery ? 'library-control-icon--active' : undefined}
+              onClick={() => setMobileControl('search')}
+              data-cy="library-search-toggle"
+            />
+            <AppIconButton
+              icon={images.switchVertical01}
+              label={intl.formatMessage({ id: 'sort-by' }).replace(/:\s*$/, '')}
+              onClick={() => setMobileControl('sort')}
+              data-cy="library-sort-toggle"
+            />
+            <div className="library-sort-action">{actionButton}</div>
+          </>
+        )}
       </div>
-      <div className="library-sort-action">{actionButton}</div>
-    </div>
-  )
+    )
+  }
+
+  // Opening the mobile search focuses its field.
+  useEffect(() => {
+    if (mobileControl === 'search') document.querySelector('.library-sort-expanded input')?.focus()
+  }, [mobileControl])
 
   // Controls for "My Essays", styled like the story controls (Write essay instead of Add story).
   const renderEssaySearchAndSortControls = () =>
@@ -1448,7 +1509,8 @@ const StoryList = () => {
   }
 
   return (
-    <div className="cont-tall flex-col space-between align-center">
+    // Flat all-cream phone design (custom.scss `.mobile-flat-page`).
+    <div className="cont-tall flex-col space-between align-center mobile-flat-page">
       {/* Match ReadViews: stretch the row, center the content block, and let the main card fill it. */}
       <div className="flex mb-nm" style={{ alignSelf: 'stretch', justifyContent: 'center' }}>
         <Box
@@ -1478,7 +1540,8 @@ const StoryList = () => {
           {libraryControls}
           <Box
             data-cy="library-container"
-            sx={{              
+            className="mobile-flat-card"
+            sx={{
               backgroundColor: colors.card,
               borderRadius: '30px',
               padding: '20px',

@@ -35,10 +35,14 @@ $menu-hover: $color-menu-hover;
 // ≤768px the assistant is a bottom sheet (HelperSidebar.scss): the card goes full width and
 // reserves the sheet at the bottom: 40vh open, the 48px header collapsed.
 @media (max-width: $breakpoint-sheet) {
+  // The desktop rail rule's `width: auto` would let this flex item grow to its widest content
+  // (unwrapped tabs, titles) past the screen while the sheet is open; keep it at the screen width.
   .library-dashboard,
   .library-dashboard.sidebar-pushed {
     margin-right: 0;
     max-width: none;
+    width: 100% !important;
+    min-width: 0;
   }
 
   .library-dashboard.has-assistant {
@@ -303,6 +307,25 @@ $menu-hover: $color-menu-hover;
 .library-sort-action {
   flex: 2 1 0;
   min-width: 0;
+}
+
+// Mobile row: search + sort icons, then the action; an expanded search / sort fills the row.
+.library-sort-add-row--mobile {
+  gap: 8px;
+
+  .library-sort-expanded {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .library-sort-action {
+    flex: 1 1 auto;
+  }
+}
+
+// The search icon while a search filters the list (its field is collapsed).
+.library-control-icon--active {
+  background-color: $color-green;
 }
 
 // The 1/4-width sort pill keeps its label on one line, cut with an ellipsis when it doesn't fit.
