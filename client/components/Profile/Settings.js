@@ -29,7 +29,6 @@ import {
   updatePublishProgress,
   updateParticipleExer,
   updateEnableRecmd,
-  updateIsTeacher,
   updateMultiChoice,
   updateShowTooltips,
 } from 'Utilities/redux/userReducer'
@@ -75,9 +74,6 @@ const Settings = ({teacherView}) => {
 
   useEffect(() => {
     switch(hash) {
-      case '#user-settings-options':
-        setAccordionState(1)
-        break
       case '#practice-settings':
         setAccordionState(2)
         break
@@ -197,36 +193,6 @@ const Settings = ({teacherView}) => {
           </Accordion>
         )}
 
-        <Accordion
-          className="add-story-accordion-item"
-          expanded={accordionState === 1}
-          onChange={e => handleClick(e, { index: 1 })}
-        >
-          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <h2 className="profile-page-setting-header">
-              <FormattedMessage id="user-settings-options" />
-            </h2>
-          </AccordionSummary>
-          <AccordionDetails className="add-story-accordion-item-content">
-            <RadioGroup
-              value={user.is_teacher ? 'teacher' : 'student'}
-              onChange={e => dispatch(updateIsTeacher(e.target.value === 'teacher'))}
-            >
-              <FormControlLabel
-                value="student"
-                control={<AppRadio />}
-                label={<FormattedMessage id="user-role-select-student" />}
-                disabled
-              />
-              <FormControlLabel
-                value="teacher"
-                control={<AppRadio />}
-                label={<FormattedMessage id="user-role-select-teacher" />}
-                disabled
-              />
-            </RadioGroup>
-          </AccordionDetails>
-        </Accordion>
         <Accordion
           className="add-story-accordion-item"
           expanded={accordionState === 2}
