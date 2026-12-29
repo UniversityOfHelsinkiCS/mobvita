@@ -487,6 +487,8 @@ export default function NavBar() {
                           id: localizedLanguageId(user?.user?.last_used_language),
                         })}
                         className="navbar-flag"
+                        // Light grey outline so white flag stripes don't melt into the cream bar.
+                        style={{ border: '1px solid #D9D9D9' }}
                       />
                     </span>
                   </CustomTooltip>
