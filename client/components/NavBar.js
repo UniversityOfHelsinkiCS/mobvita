@@ -19,6 +19,7 @@ import {
   getSelf,
   setIrtDummyScore,
   teacherSwitchView,
+  setTeacherView,
 } from 'Utilities/redux/userReducer'
 import { sidebarSetOpen } from 'Utilities/redux/sidebarReducer'
 import { getMetadata } from 'Utilities/redux/metadataReducer'
@@ -306,6 +307,17 @@ export default function NavBar() {
     dispatch(getPracticeHistory(start_query_date, date_now))
   }, [])
 
+  // Phones are student-only: teacher view (teachers' login default, or set on a wider screen) turns
+  // off whenever the screen is phone-sized; teacher group pages move to the student list.
+  useEffect(() => {
+    if (!tinyWindow || !teacherView) return
+    dispatch(setTeacherView(false))
+    dispatch({ type: 'SET_STUDENT_HOME_TOUR_STEPS' })
+    if (location.pathname.startsWith('/groups/teacher')) {
+      navigate('/groups/student', { replace: true })
+    }
+  }, [tinyWindow, teacherView])
+
   // Flips teacher/student view; on a Groups page also moves to the other role's groups list.
   const handleStudentViewSwitch = () => {
     dispatch(teacherSwitchView())
@@ -545,7 +557,8 @@ export default function NavBar() {
           </NavGroup>
           {/******************************* USER OPTIONS *******************************/}
           <NavGroup>
-            {canSwitchTeacherView && showTeacherViewSwitch && (
+            {/* No switch on phones: they are student-only (effect above). */}
+            {canSwitchTeacherView && showTeacherViewSwitch && !tinyWindow && (
               <Box
                 sx={{
                   display: 'inline-flex',

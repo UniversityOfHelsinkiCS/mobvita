@@ -195,6 +195,8 @@ export const updatePreviewExer = value => saveSelf({ show_preview_exer: value })
 export const updateEnableRecmd = value => saveSelf({ enable_recmd: value })
 export const updateIsTeacher = value => saveSelf({ is_teacher: value })
 export const teacherSwitchView = () => ({ type: 'TEACHER_SWITCH_VIEW'})
+// Sets the view outright (phones force student view, NavBar.js); teacher view needs is_teacher.
+export const setTeacherView = value => ({ type: 'TEACHER_SET_VIEW', value })
 
 export const updateGroupTemplateSelection = groupId => {
   return saveSelf({ exercise_setting_template: groupId, last_selected_group: groupId })
@@ -679,6 +681,12 @@ export default (state = { data: null, learningLanguageChanged: false }, action) 
       return {
         ...state,
         irt_dummy_score: action.dummy_score,
+      }
+    case 'TEACHER_SET_VIEW':
+      if (!state.data?.user) return state
+      return {
+        ...state,
+        data: { ...state.data, teacherView: Boolean(state.data.user.is_teacher && action.value) },
       }
     case 'TEACHER_SWITCH_VIEW':
       return {
