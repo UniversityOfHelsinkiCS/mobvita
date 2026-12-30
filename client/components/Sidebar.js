@@ -22,7 +22,9 @@ import { reloadIfNewDeploy } from 'Utilities/deployUpdates'
 import { openAddStoryOptions } from 'Utilities/redux/helperSidebarReducer'
 import { MenuRow } from 'Components/ui/menuRow'
 import AppIcon from 'Components/ui/AppIcon'
-import { colors, shape } from 'Assets/mui_theme/designTokens'
+import { mobileMenuSx } from 'Components/ui/sx'
+import { breakpoints, colors, shape } from 'Assets/mui_theme/designTokens'
+import useWindowDimensions from 'Utilities/windowDimensions'
 
 const DRAWER_WIDTH = 320
 const FADE = '0.35s ease-in-out'
@@ -67,6 +69,7 @@ const measureNavbarAnchors = () => {
  * Sidebar — the left "system" menu (Revita features + info), overlay drawer styled like AppMenu.
  * User-account items (Profile, Groups, Settings, Notifications, Dark Theme, Logout) live in the
  * navbar's user-options menu instead. Rows reuse the shared `MenuRow` so they match the dropdowns.
+ * Phones show only Dive in, Library, Flashcards, About and Server status.
  */
 export default function Sidebar() {
   const dispatch = useDispatch()
@@ -88,14 +91,17 @@ export default function Sidebar() {
     learningLanguage,
     readingComprehensionEnabled: aReadingComprehensionEnabled,
   })
-  // A teacher can toggle into the student view, so the menu follows the view, not the role.
-  const inTeacherView = isTeacher && user?.teacherView
+  const mobile = useWindowDimensions().width <= breakpoints.sheet
+  // The menu follows the view, not the role: teachers can use the student view, phones always do.
+  const inTeacherView = isTeacher && user?.teacherView && !mobile
   // Profile/Progress are hidden only for teachers who can switch to student view to see them.
   const hidesStudentProfile = inTeacherView && canAccessLessons
 
   const [practiceModalOpen, setPracticeModalOpen] = useState(false)
   const [contactUsOpen, setContactUsOpen] = useState(false)
-  const [anchors, setAnchors] = useState(null)
+  const [navbarAnchors, setAnchors] = useState(null)
+  const anchors = mobile ? null : navbarAnchors
+  const iconSize = mobile ? 24 : MENU_ICON
   // Menu icons centred under the X; on narrow bars the list inset shrinks, keeping 8px in the row.
   const iconLeft = anchors && anchors.close.left + (anchors.close.size - MENU_ICON) / 2
   const listPadLeft = anchors ? Math.min(LIST_PAD, Math.max(0, iconLeft - 8)) : LIST_PAD
@@ -147,6 +153,19 @@ export default function Sidebar() {
 
   if (!user) return null
 
+  // Its own group on desktop; phones list it right under About.
+  const serverStatusRow = (
+    <MenuRow
+      icon={<AppIcon src={images.activityHeart} size={iconSize} />}
+      href="https://revitaai.github.io/SERVER-STATUS.html"
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={closeSidebar}
+    >
+      <FormattedMessage id="server-status" />
+    </MenuRow>
+  )
+
   return (
     <>
       <Box
@@ -190,44 +209,54 @@ export default function Sidebar() {
           opacity: open ? 1 : 0,
           visibility: open ? 'visible' : 'hidden',
           transition: `opacity ${FADE}, visibility ${FADE}`,
+          // Phones: a dropdown under the navbar, only as tall as its rows.
+          ...(mobile && {
+            ...mobileMenuSx,
+            top: 'var(--navbar-height)',
+            bottom: 'auto',
+            maxHeight: 'calc(100% - var(--navbar-height))',
+          }),
         }}
       >
-        {/* Header: X and wordmark over the navbar hamburger and logo; else a plain row. */}
-        <Box
-          sx={
-            anchors
-              ? { height: anchors.navBottom - 8, flexShrink: 0 }
-              : { display: 'flex', alignItems: 'center', gap: '14px', padding: '4px 12px 16px' }
-          }
-        >
-          <AppIcon
-            src={images.xClose}
-            size={anchors?.close.size ?? 24}
-            role="img"
-            aria-label="close"
-            aria-hidden={false}
-            onClick={closeSidebar}
-            data-cy="sidebar-close-hamburger"
-            style={{
-              cursor: 'pointer',
-              display: 'block',
-              ...(anchors && {
-                position: 'absolute',
-                left: anchors.close.left,
-                top: anchors.close.top,
-              }),
-            }}
-          />
-          <span
-            style={
+        {/* Header: X and wordmark over the navbar hamburger and logo; else a plain row.
+            Phones keep the navbar in view, with its hamburger as the X. */}
+        {!mobile && (
+          <Box
+            sx={
               anchors
-                ? { position: 'absolute', whiteSpace: 'nowrap', ...anchors.word }
-                : { fontSize: 24, fontWeight: 500, color: colors.ink }
+                ? { height: anchors.navBottom - 8, flexShrink: 0 }
+                : { display: 'flex', alignItems: 'center', gap: '14px', padding: '4px 12px 16px' }
             }
           >
-            Revita
-          </span>
-        </Box>
+            <AppIcon
+              src={images.xClose}
+              size={anchors?.close.size ?? 24}
+              role="img"
+              aria-label="close"
+              aria-hidden={false}
+              onClick={closeSidebar}
+              data-cy="sidebar-close-hamburger"
+              style={{
+                cursor: 'pointer',
+                display: 'block',
+                ...(anchors && {
+                  position: 'absolute',
+                  left: anchors.close.left,
+                  top: anchors.close.top,
+                }),
+              }}
+            />
+            <span
+              style={
+                anchors
+                  ? { position: 'absolute', whiteSpace: 'nowrap', ...anchors.word }
+                  : { fontSize: 24, fontWeight: 500, color: colors.ink }
+              }
+            >
+              Revita
+            </span>
+          </Box>
+        )}
 
         {/* System navigation: groups 20px apart; an absent group leaves no extra gap. */}
         <Box
@@ -236,18 +265,20 @@ export default function Sidebar() {
             gap: '20px',
             overflowY: 'auto',
             flexGrow: 1,
-            padding: `0 ${LIST_PAD}px 0 ${listPadLeft}px`,
+            padding: mobile ? 0 : `0 ${LIST_PAD}px 0 ${listPadLeft}px`,
             ...(anchors && { '& .app-menu-row': { paddingLeft: `${iconLeft - listPadLeft}px` } }),
           }}
         >
           <Box sx={MENU_GROUP}>
-            <MenuRow
-              icon={<AppIcon src={images.iconHome} size={22} />}
-              selected={isActive('/home') || isActive('/welcome')}
-              onClick={() => go('/home')}
-            >
-              <FormattedMessage id="Home" defaultMessage="Home" />
-            </MenuRow>
+            {!mobile && (
+              <MenuRow
+                icon={<AppIcon src={images.iconHome} size={22} />}
+                selected={isActive('/home') || isActive('/welcome')}
+                onClick={() => go('/home')}
+              >
+                <FormattedMessage id="Home" defaultMessage="Home" />
+              </MenuRow>
+            )}
 
             {inTeacherView ? (
               <>
@@ -289,7 +320,7 @@ export default function Sidebar() {
             ) : (
               <>
                 {/* Student view: Continue - Dive In! - Library - Flashcards - Lessons - Essay */}
-                {activityLink && (
+                {activityLink && !mobile && (
                   <MenuRow
                     icon={<AppIcon src={images.playCircle} size={22} />}
                     onClick={() => go(activityLink)}
@@ -298,7 +329,7 @@ export default function Sidebar() {
                   </MenuRow>
                 )}
                 <MenuRow
-                  icon={<AppIcon src={images.waves} size={22} />}
+                  icon={<AppIcon src={images.waves} size={iconSize} />}
                   onClick={() => {
                     setPracticeModalOpen(true)
                     closeSidebar()
@@ -308,20 +339,22 @@ export default function Sidebar() {
                 </MenuRow>
                 <MenuRow
                   data-cy="sidebar-library"
-                  icon={<AppIcon src={images.libraryBig} size={22} />}
+                  icon={
+                    <AppIcon src={mobile ? images.bookOpen : images.libraryBig} size={iconSize} />
+                  }
                   selected={isActive('/library')}
                   onClick={() => go('/library')}
                 >
                   <FormattedMessage id="Library" />
                 </MenuRow>
                 <MenuRow
-                  icon={<AppIcon src={images.cardsIcon} size={22} />}
+                  icon={<AppIcon src={images.cardsIcon} size={iconSize} />}
                   selected={isActive('/flashcards')}
                   onClick={() => go('/flashcards/fillin')}
                 >
                   <FormattedMessage id="Flashcards" />
                 </MenuRow>
-                {canAccessLessons && (
+                {canAccessLessons && !mobile && (
                   <MenuRow
                     icon={<AppIcon src={images.bookOpen} size={22} />}
                     selected={isActive('/lessons')}
@@ -330,7 +363,7 @@ export default function Sidebar() {
                     <FormattedMessage id="Lessons" />
                   </MenuRow>
                 )}
-                {hiddenFeatures && (
+                {hiddenFeatures && !mobile && (
                   <>
                     <MenuRow
                       icon={<AppIcon src={images.edit03} size={22} />}
@@ -355,7 +388,7 @@ export default function Sidebar() {
             )}
 
             {/* Quick test is student-only; Progress too, for teachers who can switch views. */}
-            {!inTeacherView && hasAdaptiveTests && (
+            {!inTeacherView && hasAdaptiveTests && !mobile && (
               <MenuRow
                 icon={<AppIcon src={images.trophy01} size={22} />}
                 selected={isActive('/adaptive-test')}
@@ -364,7 +397,7 @@ export default function Sidebar() {
                 <FormattedMessage id="adaptive-test" />
               </MenuRow>
             )}
-            {!hidesStudentProfile && (
+            {!hidesStudentProfile && !mobile && (
               <MenuRow
                 icon={<AppIcon src={images.rocket} size={22} />}
                 selected={isActive('/profile/progress')}
@@ -374,7 +407,7 @@ export default function Sidebar() {
               </MenuRow>
             )}
           </Box>
-          {hiddenFeatures && (
+          {hiddenFeatures && !mobile && (
             <Box sx={MENU_GROUP}>
               <MenuRow
                 icon={<AppIcon src={images.fileCheck03} size={22} />}
@@ -410,59 +443,58 @@ export default function Sidebar() {
               <FormattedMessage id="help" />
             </MenuRow>
             */}
+            {!mobile && (
+              <MenuRow
+                className="tour-shared-end tour-home-begin-practicing"
+                data-cy="sidebar-start-tour"
+                icon={<AppIcon src={images.route} size={22} />}
+                onClick={handleTourStart}
+              >
+                <FormattedMessage id="start-tour" />
+              </MenuRow>
+            )}
             <MenuRow
-              className="tour-shared-end tour-home-begin-practicing"
-              data-cy="sidebar-start-tour"
-              icon={<AppIcon src={images.route} size={22} />}
-              onClick={handleTourStart}
-            >
-              <FormattedMessage id="start-tour" />
-            </MenuRow>
-            <MenuRow
-              icon={<AppIcon src={images.asterisk02} size={22} />}
+              icon={<AppIcon src={images.asterisk02} size={iconSize} />}
               href="https://revitaai.github.io/"
               target="_blank"
               rel="noopener noreferrer"
               data-cy="about-button"
               onClick={closeSidebar}
             >
-              <FormattedMessage id="about" />
+              <FormattedMessage id={mobile ? 'about-revita' : 'about'} />
             </MenuRow>
-            <MenuRow
-              icon={<AppIcon src={images.mail05} size={22} />}
-              data-cy="navbar-tc-button"
-              onClick={() => {
-                setContactUsOpen(true)
-                closeSidebar()
-              }}
-            >
-              <FormattedMessage id="contact-us" />
-            </MenuRow>
+            {mobile && serverStatusRow}
+            {!mobile && (
+              <MenuRow
+                icon={<AppIcon src={images.mail05} size={22} />}
+                data-cy="navbar-tc-button"
+                onClick={() => {
+                  setContactUsOpen(true)
+                  closeSidebar()
+                }}
+              >
+                <FormattedMessage id="contact-us" />
+              </MenuRow>
+            )}
           </Box>
-          <MenuRow
-            icon={<AppIcon src={images.activityHeart} size={22} />}
-            href="https://revitaai.github.io/SERVER-STATUS.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={closeSidebar}
-          >
-            <FormattedMessage id="server-status" />
-          </MenuRow>
+          {!mobile && serverStatusRow}
         </Box>
 
         {/* Build info (injected by vite: __VERSION__ = build time, __COMMIT__ = short hash) */}
-        <Box
-          sx={{
-            mt: 1,
-            textAlign: 'center',
-            color: colors.muted,
-            fontSize: 11,
-            lineHeight: 1.4,
-          }}
-        >
-          <div>{`Built: ${__VERSION__}`}</div>
-          <div>{__COMMIT__}</div>
-        </Box>
+        {!mobile && (
+          <Box
+            sx={{
+              mt: 1,
+              textAlign: 'center',
+              color: colors.muted,
+              fontSize: 11,
+              lineHeight: 1.4,
+            }}
+          >
+            <div>{`Built: ${__VERSION__}`}</div>
+            <div>{__COMMIT__}</div>
+          </Box>
+        )}
       </Box>
     </>
   )

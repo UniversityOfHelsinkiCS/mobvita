@@ -3,4 +3,5 @@
 export * from './buttonSx'
 export * from './dialogSx'
 export * from './fieldSx'
+export * from './menuSx'
 export * from './quizSx'

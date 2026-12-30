@@ -57,12 +57,21 @@ $btn-highlight-color-primary: rgb(255, 209, 80);
 
 $sidebar-swipeable-width: 1em;
 $navbar-height: 4.125em;
+$navbar-height-mobile: 46px;
 // Subtracted from the full-height calcs below, in px so the subtraction is unit-exact.
 $footer-height: 50px;
 $application-content-top-padding: 1.7em;
 
 // `$breakpoint-xs` (icon-only AppTabs) and `$breakpoint-sheet` (helper-sidebar bottom sheet, compact
 // navbar) are injected from `breakpoints` in designTokens.js by vite.config.mjs — change them there.
+
+:root {
+  --navbar-height: #{$navbar-height};
+
+  @media (max-width: $breakpoint-sheet) {
+    --navbar-height: #{$navbar-height-mobile};
+  }
+}
 
 body {
   // The one place the application font is applied; everything else inherits it. Reading surfaces
@@ -394,7 +403,7 @@ body,
 }
 
 .application-content {
-  min-height: calc(100vh - #{$navbar-height} - #{$footer-height});
+  min-height: calc(100vh - var(--navbar-height) - #{$footer-height});
   width: 100%;
   padding-left: 24px;
   padding-right: 24px;
@@ -422,7 +431,7 @@ body,
 
   &-tall {
     min-height: calc(
-      100vh - #{$navbar-height} - #{$application-content-top-padding} - #{$footer-height}
+      100vh - var(--navbar-height) - #{$application-content-top-padding} - #{$footer-height}
     );
   }
 
@@ -772,7 +781,7 @@ body,
   align-items: center;
   display: flex;
   justify-content: space-between;
-  height: $navbar-height;
+  height: var(--navbar-height);
   z-index: 100;
   position: sticky;
   width: 100%;
@@ -801,9 +810,8 @@ body,
     }
 
     @media (max-width: $breakpoint-sheet) {
-      margin-left: 0.2em;
-      margin-right: 0.1em;
-      font-size: 24px;
+      margin: 0;
+      font-size: 26px;
     }
   }
 
@@ -812,10 +820,6 @@ body,
     display: block;
     width: auto;
     height: 22px;
-
-    @media (max-width: $breakpoint-sheet) {
-      height: 18px;
-    }
   }
 
   &-language-name {
@@ -827,10 +831,6 @@ body,
   // The nav's own 40px padding is the left margin on desktop.
   .sidebar-hamburger {
     margin-left: 0;
-    @media (max-width: $breakpoint-sheet) {  
-      margin-left: 4px;
-      margin-right: 4px;
-    }
   }
 }
 

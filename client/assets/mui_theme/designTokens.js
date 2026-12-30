@@ -61,6 +61,8 @@ export const colors = {
 
   scrollbar: 'rgba(45, 44, 42, 0.15)',
   scrollbarHover: 'rgba(45, 44, 42, 0.3)', // derived — Figma gives no hover state
+  
+  profileIconOpen: '#80A195',
 }
 
 // Typefaces fetched from Google Fonts. `name` drives both the stylesheet URL injected into

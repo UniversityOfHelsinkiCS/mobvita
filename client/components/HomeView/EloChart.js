@@ -17,7 +17,7 @@ import './HomeView.scss'
 const TRACK = '#E4E1D3'
 
 // Format fractional hours as "h:mm" (2.22 → "2:13").
-const formatHM = hours => {
+export const formatHM = hours => {
   const h = Math.floor(hours)
   const m = Math.round((hours - h) * 60)
   return `${h}:${String(m).padStart(2, '0')}`
@@ -95,6 +95,32 @@ const HoursBars = ({ weeks }) => {
 
 const last = arr => (arr && arr.length ? arr[arr.length - 1] : null)
 
+// The practiced-hours bars with the week numbers under them.
+const HoursChart = ({ weeks }) => (
+  <div className="homeview-progress-hours-wrap">
+    <HoursBars weeks={weeks} />
+    <div className="homeview-progress-week-labels">
+      <span className="homeview-progress-week-title">
+        <FormattedMessage id="Week" />
+      </span>
+      <div className="homeview-progress-week-numbers">
+        {weeks.map(w => (
+          <span key={w.week} className="homeview-progress-week-label">
+            {w.week}
+          </span>
+        ))}
+      </div>
+    </div>
+  </div>
+)
+
+// The user's last six weeks of practice time, oldest first.
+export const recentWeeks = user =>
+  (user.weekly_times || [])
+    .map(e => ({ week: e.week, hours: e.practice_time || 0 }))
+    .reverse()
+    .slice(-6)
+
 // Home page progress card: level ring, scores, practiced-hours chart and medals.
 const EloChart = ({ width }) => {
   const navigate = useNavigate()
@@ -108,12 +134,7 @@ const EloChart = ({ width }) => {
   const abilityScore = Math.round(abilityRaw * 10) / 10
   const flashcardScore = last(flashcardHistory)?.score ?? 0
 
-  const weeklyTimes = user.weekly_times || []
-  const weeks = weeklyTimes
-    .map(e => ({ week: e.week, hours: e.practice_time || 0 }))
-    .reverse()
-    .slice(-6)
-
+  const weeks = recentWeeks(user)
   const latestHours = weeks.length ? weeks[weeks.length - 1].hours : 0
 
   // Current level: the backend's estimate from exercise history.
@@ -194,21 +215,7 @@ const EloChart = ({ width }) => {
         <span className="homeview-progress-hours-pill">{formatHM(latestHours)}</span>
       </div>
 
-      <div className="homeview-progress-hours-wrap">
-        <HoursBars weeks={weeks} />
-        <div className="homeview-progress-week-labels">
-          <span className="homeview-progress-week-title">
-            <FormattedMessage id="Week" />
-          </span>
-          <div className="homeview-progress-week-numbers">
-            {weeks.map(w => (
-              <span key={w.week} className="homeview-progress-week-label">
-                {w.week}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
+      <HoursChart weeks={weeks} />
 
       {/* Achievements */}
       <div className="homeview-progress-achievements">

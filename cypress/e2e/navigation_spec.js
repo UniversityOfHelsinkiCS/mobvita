@@ -65,6 +65,42 @@ describe('navigation', function () {
     assertNoCrash()
   })
 
+  it('shows only the phone items on the home page and in both menus', function () {
+    cy.viewport(390, 844)
+    cy.loginExisting()
+    cy.visit(`${BASE}/home`)
+    cy.get('.homeview-mobile-btns button', { timeout: 30000 }).should('have.length', 3)
+    cy.get('[data-cy=practiced-hours-card]').should('be.visible')
+    cy.get('[data-cy=see-all-stats]').should('not.exist')
+    cy.get('.helper-sidebar').should('not.exist')
+
+    // Groups, Settings and Logout.
+    cy.get('[data-cy=user-options]').click()
+    cy.get('.MuiPopover-paper .app-menu-row').should('have.length', 3)
+    // The menu touches the right edge of the screen.
+    cy.get('.MuiPopover-paper').should($menu => {
+      expect($menu[0].getBoundingClientRect().right).to.equal($menu[0].ownerDocument.defaultView.innerWidth)
+    })
+    cy.get('.MuiBackdrop-root').click({ force: true })
+    cy.get('.MuiPopover-paper').should('not.exist')
+
+    // The flag still opens the learning-language picker.
+    cy.get('[data-cy=navbar-learning-language]').click()
+    cy.get('.MuiDialog-paper button[aria-label="close"]').first().click()
+    cy.get('.MuiDialog-paper').should('not.exist')
+
+    // Dive in, Library, Flashcards, About and Server status.
+    cy.get('[data-cy=hamburger]').click()
+    cy.get('[data-cy=sidebar-panel] .app-menu-row').should('have.length', 5)
+    // It hangs under the navbar, whose X (the hamburger) closes it through the overlay.
+    cy.get('[data-cy=hamburger]').should('have.attr', 'aria-label', 'close').click({ force: true })
+    cy.get('[data-cy=sidebar-panel]').should('have.attr', 'inert')
+    cy.get('[data-cy=hamburger]').should('have.attr', 'aria-label', 'menu').click()
+    cy.get('[data-cy=sidebar-library]').should('be.visible').click()
+    cy.location('pathname').should('match', /^\/library/)
+    assertNoCrash()
+  })
+
   it('renders an unknown address without crashing', function () {
     cy.loginExisting()
     cy.visit(`${BASE}/this-route-does-not-exist`)

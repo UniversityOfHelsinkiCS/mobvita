@@ -1,5 +1,6 @@
 import { useSelector } from 'react-redux'
 import useWindowDimensions from 'Utilities/windowDimensions'
+import { breakpoints } from 'Assets/mui_theme/designTokens'
 
 // Shared runtime state every per-tour component needs: whether this tour is
 // the one currently active in Redux, plus the Joyride control flags, the
@@ -14,7 +15,8 @@ const useTourRuntime = expectedName => {
   // `data` is null when nobody is logged in (the tours then simply never run).
   const teacherView = useSelector(state => state.user.data?.teacherView)
   const user = useSelector(state => state.user.data?.user)
-  const bigScreen = useWindowDimensions().width >= 700
+  // Same width as the sidebar and home page switch to their phone versions.
+  const bigScreen = useWindowDimensions().width > breakpoints.sheet
   return {
     isActive: name === expectedName,
     run,

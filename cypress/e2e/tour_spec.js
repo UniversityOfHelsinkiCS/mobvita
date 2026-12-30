@@ -357,6 +357,27 @@ const walkthroughs = (role, isTeacher) =>
 walkthroughs('student', false)
 walkthroughs('teacher', true)
 
+// Phones have no start-tour row, so the tour is started through the store (first visits auto-start).
+describe('Tour walkthroughs — phone', function () {
+  this.beforeAll(function () {
+    cy.login('Finnish', false, 'English', true)
+  })
+
+  this.afterAll(function () {
+    cy.cleanUsers()
+  })
+
+  it('home tour shows every step on its target', function () {
+    cy.viewport(390, 844)
+    cy.loginExisting()
+    cy.visit('http://localhost:8000/home')
+    ready.home()
+    cy.get(homeTargets.practiceNow, { timeout: 30000 }).should('be.visible')
+    cy.window().its('store').invoke('dispatch', { type: 'TOUR_RESTART' })
+    expectFullTour(homeOrder.mobileStudent, homeTargets)
+  })
+})
+
 // A public story anonymous users can open (the one dictionary_spec uses).
 const PUBLIC_STORY_ID = '5c407e9eff634503466b0dde'
 
