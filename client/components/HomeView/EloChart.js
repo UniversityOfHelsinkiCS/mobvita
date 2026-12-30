@@ -17,7 +17,7 @@ import './HomeView.scss'
 const TRACK = '#E4E1D3'
 
 // Format fractional hours as "h:mm" (2.22 → "2:13").
-const formatHM = hours => {
+export const formatHM = hours => {
   const h = Math.floor(hours)
   const m = Math.round((hours - h) * 60)
   return `${h}:${String(m).padStart(2, '0')}`
@@ -96,7 +96,7 @@ const HoursBars = ({ weeks }) => {
 const last = arr => (arr && arr.length ? arr[arr.length - 1] : null)
 
 // The practiced-hours bars with the week numbers under them.
-export const HoursChart = ({ weeks }) => (
+const HoursChart = ({ weeks }) => (
   <div className="homeview-progress-hours-wrap">
     <HoursBars weeks={weeks} />
     <div className="homeview-progress-week-labels">

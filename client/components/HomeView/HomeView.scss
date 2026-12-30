@@ -92,20 +92,73 @@ $homeview-progress-track: #e4e1d3;
   border-radius: 30px;
   padding: 16px 20px;
   color: $color-ink;
+}
 
-  .homeview-progress-hours-chart {
-    height: 121px;
-  }
+// 41px on the left for the hour labels and "Week"; 19px at the bottom for the week numbers.
+.homeview-hours-chart {
+  position: relative;
+  height: 140px;
+  margin-top: 16px;
+  color: $color-muted;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 15px;
+}
 
-  // The gridlines run over the bars.
-  .homeview-progress-hours-gridline {
-    z-index: 1;
-    pointer-events: none;
-  }
+.homeview-hours-bars,
+.homeview-hours-weeks {
+  position: absolute;
+  left: 41px;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  gap: 10px;
+}
 
-  .homeview-progress-hours-line {
-    border-top: 2px solid rgba(45, 44, 42, 0.2);
-  }
+.homeview-hours-bars {
+  bottom: 19px;
+  height: 121px;
+  align-items: flex-end;
+}
+
+.homeview-hours-bar,
+.homeview-hours-week {
+  flex: 1;
+  max-width: 44px;
+}
+
+.homeview-hours-bar {
+  background-color: $color-green;
+  border-radius: 12px;
+}
+
+.homeview-hours-weeks {
+  bottom: 0;
+  text-align: center;
+}
+
+.homeview-hours-week-title {
+  position: absolute;
+  left: -41px;
+  white-space: nowrap;
+}
+
+// Runs over the bars; its box starts at the bars' bottom edge, like the inline `bottom` offsets.
+.homeview-hours-line {
+  position: absolute;
+  z-index: 1;
+  left: 36px;
+  right: 0;
+  margin-bottom: 19px;
+  border-top: 1px solid rgba(45, 44, 42, 0.2);
+  pointer-events: none;
+}
+
+.homeview-hours-line-label {
+  position: absolute;
+  right: calc(100% + 3px);
+  bottom: -5px;
+  white-space: nowrap;
 }
 
 .homeview-hours-card-title {

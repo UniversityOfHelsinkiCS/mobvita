@@ -69,14 +69,14 @@ describe('navigation', function () {
     cy.viewport(390, 844)
     cy.loginExisting()
     cy.visit(`${BASE}/home`)
-    cy.get('.homeview-mobile button', { timeout: 30000 }).should('have.length', 3)
+    cy.get('.homeview-mobile-btns button', { timeout: 30000 }).should('have.length', 3)
     cy.get('[data-cy=practiced-hours-card]').should('be.visible')
-    cy.get('[data-cy=see-all-stats]').should('not.exist')
+    cy.get('[data-cy=see-all-stats]').should('be.visible')
     cy.get('.helper-sidebar').should('not.exist')
 
-    // Groups, Settings and Logout.
+    // Progress, Groups, Settings and Logout.
     cy.get('[data-cy=user-options]').click()
-    cy.get('.MuiPopover-paper .app-menu-row').should('have.length', 3)
+    cy.get('.MuiPopover-paper .app-menu-row').should('have.length', 4)
     // The menu touches the right edge of the screen.
     cy.get('.MuiPopover-paper').should($menu => {
       expect($menu[0].getBoundingClientRect().right).to.equal($menu[0].ownerDocument.defaultView.innerWidth)
