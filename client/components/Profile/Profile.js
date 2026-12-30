@@ -107,9 +107,11 @@ export default function Profile({ location }) {
     if (tab) navigate(tab.path)
   }
 
+  const pushed = isSidebarOpen ? 'sidebar-pushed' : ''
+  // Flat all-cream phone design (custom.scss `.mobile-flat-page`).
   return (
-    <main className={`cont-tall cont pb-xl auto ${isSidebarOpen ? 'sidebar-pushed' : ''}`}>
-      <div style={{ margin: '0 0 1.7em 0' }}>
+    <main className={`cont-tall cont pb-xl auto mobile-flat-page ${pushed}`}>
+      <div className="mobile-flat-tabs" style={{ margin: '0 0 1.7em 0' }}>
         <AppTabs
           tabs={tabDefs}
           value={activeValue}
@@ -120,6 +122,7 @@ export default function Profile({ location }) {
       </div>
 
       <Box
+        className="mobile-flat-card"
         sx={{
           backgroundColor: colors.card,
           borderRadius: '30px',

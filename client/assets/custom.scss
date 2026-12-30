@@ -364,6 +364,12 @@ body,
     background-color: var(--app-bg-color) !important;
   }
 
+  // `.cont.sidebar-pushed` sets `width: auto`, which overflows the phone screen.
+  .mobile-flat-page.sidebar-pushed {
+    width: 100% !important;
+    min-width: 0;
+  }
+
   .mobile-flat-card {
     border-radius: 0 !important;
     box-shadow: none !important;

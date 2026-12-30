@@ -76,10 +76,10 @@ const stripName = name => name.split('—')[0].trim()
 // The shown topic name (markup stripped), so name sorting follows what the user reads.
 const sortName = name => stripName(name).replace(/<[^>]*>/g, '')
 
-// Every order is ascending: names A-Z, CEFR easiest first, frequency smallest first.
+// CEFR easiest first, names A-Z, frequency most frequent first.
 export const TOPIC_SORTERS = {
   cefr: (a, b) => a[1].level - b[1].level || a[1].freq - b[1].freq,
-  freq: (a, b) => a[1].freq - b[1].freq || a[1].level - b[1].level,
+  freq: (a, b) => b[1].freq - a[1].freq || a[1].level - b[1].level,
   name: (a, b) =>
     sortName(a[0]).localeCompare(sortName(b[0]), undefined, { sensitivity: 'base' }) ||
     a[1].level - b[1].level,

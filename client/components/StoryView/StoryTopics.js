@@ -77,7 +77,7 @@ const StoryTopics = ({ conceptCount, focusedConcept, setFocusedConcept, isContro
     }
   }
 
-  // Re-sorts topics with the shared ascending sorters; unprocessed stories have no concept_count.
+  // Re-sorts topics with the shared TOPIC_SORTERS; unprocessed stories have no concept_count.
   useEffect(() => {
     if (!conceptCount) return
     setTopTopics(Object.entries(conceptCount).sort(TOPIC_SORTERS[sortBy] || TOPIC_SORTERS.cefr))
