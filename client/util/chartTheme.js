@@ -120,23 +120,23 @@ const applyChartTheme = () => {
       itemHiddenStyle: { color: colors.emptyState },
     },
 
-    // White rounded card with a soft shadow. `useHTML` is what lets the point row carry the round
+    // Rounded card with a soft shadow. `useHTML` is what lets the point row carry the round
     // series swatch; charts that supply their own `formatter` keep the card and replace the text.
     tooltip: {
       useHTML: true,
-      backgroundColor: '#ffffff',
+      backgroundColor: colors.tooltipColor,
       borderWidth: 0,
       borderRadius: 12,
       shadow: { color: 'rgba(45, 44, 42, 0.18)', offsetX: 0, offsetY: 4, opacity: 0.18, width: 8 },
       padding: 12,
-      style: { color: colors.ink, fontSize: '13px' },
+      style: { color: colors.tooltipTextColor, fontSize: '13px' },
       xDateFormat: '%A, %b %e at %I:%M:%S %p',
       headerFormat: `<div style="color:${colors.muted};margin-bottom:6px">{point.key}</div>`,
       pointFormat:
         '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;' +
         'background:{series.color};margin-right:8px"></span>' +
-        `<span style="color:${colors.ink}">{series.name}:</span> ` +
-        `<b style="color:${colors.ink};margin-left:4px">{point.y}</b>`,
+        `<span style="color:${colors.tooltipTextColor}">{series.name}:</span> ` +
+        `<b style="color:${colors.tooltipTextColor};margin-left:4px">{point.y}</b>`,
       footerFormat: '',
     },
 

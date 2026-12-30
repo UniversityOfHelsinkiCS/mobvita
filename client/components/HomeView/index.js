@@ -91,7 +91,6 @@ const HomeviewButton = ({
     <CustomTooltip
       keyId={content}
       permanent={permanent}
-      variant="inverse"
       placement="top-start"
       slotProps={{ popper: tooltipPopperProps }}
     >

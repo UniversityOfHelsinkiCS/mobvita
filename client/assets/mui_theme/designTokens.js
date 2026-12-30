@@ -59,6 +59,10 @@ export const colors = {
   calendarHover: '#EEF4F0', // derived — day hover
   calendarOutsideDay: '#C9C6BC', // derived — days of the previous/next month
 
+  // Every tooltip in the app: change these two to recolour them all.
+  tooltipColor: '#FFFFFF', // bubble and arrow
+  tooltipTextColor: '#2D2C2A',
+
   scrollbar: 'rgba(45, 44, 42, 0.15)',
   scrollbarHover: 'rgba(45, 44, 42, 0.3)', // derived — Figma gives no hover state
   

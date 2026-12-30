@@ -3,7 +3,7 @@
 // through the MUI `ThemeProvider` component.
 
 import { createTheme } from '@mui/material/styles'
-import { font } from './designTokens.js'
+import { colors, font } from './designTokens.js'
 
 const muiTheme = createTheme({
   // MUI defaults to Roboto, a font this app never loads, so point it at the app's own family.
@@ -54,12 +54,12 @@ const muiTheme = createTheme({
       },
       styleOverrides: {
         tooltip: {
-          backgroundColor: '#ffffff',
+          backgroundColor: colors.tooltipColor,
           border: '1px solid #d4d4d5',
           borderRadius: '0.28571429rem',
           boxShadow:
             '0 2px 4px 0 rgba(34, 36, 38, 0.12), 0 2px 10px 0 rgba(34, 36, 38, 0.15)',
-          color: 'rgba(0, 0, 0, 0.87)',
+          color: colors.tooltipTextColor,
           fontSize: '1rem',
           fontWeight: 400,
           lineHeight: '1.4285em',
@@ -67,7 +67,7 @@ const muiTheme = createTheme({
           padding: '0.833em 1em',
         },
         arrow: {
-          color: '#ffffff',
+          color: colors.tooltipColor,
         },
       },
     },

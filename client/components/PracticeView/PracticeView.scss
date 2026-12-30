@@ -133,9 +133,9 @@ body .hg-theme-default {
 
 // PracticeView/Tooltip's base look, carried over from react-popper-tooltip's styles.css.
 .tooltip-container {
-  --tooltipBackground: #fff;
+  --tooltipBackground: #{$color-tooltip-color};
   --tooltipBorder: #c0c0c0;
-  --tooltipColor: #000;
+  --tooltipColor: #{$color-tooltip-text-color};
 
   background-color: var(--tooltipBackground);
   border-radius: 3px;

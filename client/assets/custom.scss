@@ -31,10 +31,6 @@ $spacing: (
 $wrong-answer-background-color: #ffdada;
 $secondary-text-color: #777;
 $action-text-hover-color: rgb(81, 138, 248);
-$tooltip-blue: rgba(30, 120, 225, 1);
-// was: green
-$tooltip-green: #0b869a; //  #0890a6; //   #098fa5; // was: #17a2b8;
-$tooltip-blue: #cde3ff;
 
 // app's background color
 $app-bg-color: #c1dce6; // 2026 redesign panel blue (colors.panel); matches the <main> bg
@@ -1861,13 +1857,6 @@ label.file-upload-btn {
   }
 }
 
-.review-view-tooltip {
-  text-align: center !important;
-  color: white !important;
-  background-color: $tooltip-green !important;
-  padding: 0.25rem 0.5rem 0.75rem 0.5rem !important;
-}
-
 .tooltip {
   &-diff {
     text-align: center;
@@ -1875,35 +1864,17 @@ label.file-upload-btn {
     padding: 0.3em;
   }
 
-  &-blue {
-    text-align: center;
-    background-color: $tooltip-blue;
-    color: rgb(0, 0, 0) !important;
-    font-size: 0.8em !important;
-    padding: 0.1em 10px 0.1em 30px !important;
-    border: none !important;
-    margin: 0 !important;
-    border-color: $tooltip-blue !important;
-  }
-
   &-green {
     text-align: center;
-    background-color: $tooltip-green;
-    color: white;
+    background-color: $color-tooltip-color;
+    color: $color-tooltip-text-color;
     padding: 0.3em;
     font-size: 0.9em;
   }
 
   &-hint {
-    background-color: $tooltip-green;
-    color: white;
-    padding: 0.5em;
-    text-align: 'left';
-    margin: 0;
-  }
-  &-blue {
-    background-color: $tooltip-blue;
-    color: white;
+    background-color: $color-tooltip-color;
+    color: $color-tooltip-text-color;
     padding: 0.5em;
     text-align: 'left';
     margin: 0;
