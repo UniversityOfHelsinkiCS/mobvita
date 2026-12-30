@@ -1,9 +1,7 @@
 import React from 'react'
 import { useSelector } from 'react-redux'
-import { useNavigate } from 'react-router'
 import { FormattedMessage } from 'react-intl'
 import { images } from 'Utilities/common'
-import AppButton from 'Components/AppButton'
 import AppIcon from 'Components/ui/AppIcon'
 import { formatHM, recentWeeks } from './EloChart'
 import './HomeView.scss'
@@ -49,9 +47,8 @@ const MobileHoursChart = ({ weeks }) => {
   )
 }
 
-// Phone home page card: practiced hours per week and the link to all stats.
+// Phone home page card: practiced hours per week.
 const PracticedHoursCard = () => {
-  const navigate = useNavigate()
   const user = useSelector(({ user }) => user.data.user)
 
   return (
@@ -62,16 +59,6 @@ const PracticedHoursCard = () => {
         <FormattedMessage id="Practiced hours" />
       </div>
       <MobileHoursChart weeks={recentWeeks(user)} />
-      <AppButton
-        type="button"
-        variant="contrast-outline"
-        block
-        data-cy="see-all-stats"
-        onClick={() => navigate('/profile/progress')}
-        sx={{ mt: '20px', fontWeight: 500 }}
-      >
-        <FormattedMessage id="see-all-stats" />
-      </AppButton>
     </div>
   )
 }

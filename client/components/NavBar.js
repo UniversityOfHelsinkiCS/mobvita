@@ -680,16 +680,7 @@ export default function NavBar() {
                 </Box>
               }
             >
-              {/* Phones show Progress, Groups, Settings and Logout. */}
-              {tinyWindow && (
-                <AppMenuItem
-                  icon={<AppIcon src={images.rocket} size={24} />}
-                  onClick={() => goFromMenu('/profile/progress')}
-                  style={{ marginBottom: 20 }}
-                >
-                  <FormattedMessage id="Progress" defaultMessage="Progress" />
-                </AppMenuItem>
-              )}
+              {/* Phones show only Groups, Settings and Logout. */}
               {!tinyWindow && (
                 <AppMenuItem
                   icon={<AppIcon src={images.user01} size={22} />}
