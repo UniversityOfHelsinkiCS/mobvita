@@ -5,6 +5,32 @@ import { styled } from '@mui/material/styles'
 import FormattedHTMLMessage from 'Components/FormattedHTMLMessage'
 import { colors } from 'Assets/mui_theme/designTokens'
 
+const BUBBLE_RADIUS = 20
+const ARROW_SIZE = 14
+// MUI's 2px margin plus the 1px border: outside the area the arrow moves in, but in Popper's sizes.
+const BUBBLE_EDGE = 3
+
+// Keeps the arrow clear of the rounded corners; on bubbles too small for that it is centred.
+const arrowGap = ({ popper, placement }) => {
+  const length = /^(left|right)/.test(placement) ? popper.height : popper.width
+  return Math.min(BUBBLE_RADIUS + 2, (length - ARROW_SIZE) / 2 - BUBBLE_EDGE)
+}
+
+// Slides `-start` / `-end` bubbles outwards so the arrow still points at a small target's middle.
+const bubbleOffset = ({ popper, reference, placement }) => {
+  const targetLength = /^(left|right)/.test(placement) ? reference.height : reference.width
+  const arrowMiddle = BUBBLE_EDGE + arrowGap({ popper, placement }) + ARROW_SIZE / 2
+  const shift = Math.max(0, arrowMiddle - targetLength / 2)
+  if (placement.endsWith('-start')) return [-shift, 0]
+  return [placement.endsWith('-end') ? shift : 0, 0]
+}
+
+// Defined once: Popper is rebuilt whenever these objects change.
+const POPPER_PROPS = {
+  modifiers: [{ name: 'offset', options: { offset: bubbleOffset } }],
+  popperOptions: { modifiers: [{ name: 'arrow', options: { padding: arrowGap } }] },
+}
+
 /**
  * AppTooltip — the design-system tooltip (2026). A softly-rounded bubble with an arrow, Geologica
  * text and a soft drop shadow, coloured by `colors.tooltipColor` / `colors.tooltipTextColor`.
@@ -39,7 +65,7 @@ const StyledTooltip = styled(
     fontWeight: 500,
     lineHeight: 1.45,
     padding: '10px 16px',
-    borderRadius: 20,
+    borderRadius: `${BUBBLE_RADIUS}px`,
     maxWidth,
     // drop-shadow (not box-shadow) so the shadow follows the whole shape, including the arrow,
     // which keeps the arrow visible against light backgrounds.
@@ -53,6 +79,7 @@ const StyledTooltip = styled(
   },
 }))
 
+// Resolves the text and renders the bubble; a caller's own popper props win over the defaults.
 const AppTooltip = ({
   keyId,
   title,
@@ -60,6 +87,7 @@ const AppTooltip = ({
   placement = 'top',
   arrow = true,
   maxWidth,
+  slotProps,
   children,
   ...rest
 }) => {
@@ -77,6 +105,7 @@ const AppTooltip = ({
       placement={placement}
       arrow={arrow}
       maxWidth={maxWidth}
+      slotProps={{ ...slotProps, popper: { ...POPPER_PROPS, ...slotProps?.popper } }}
       {...rest}
     >
       {children}

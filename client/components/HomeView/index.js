@@ -32,7 +32,7 @@ import HelperSidebar from 'Components/PracticeView/HelperSidebar'
 
 // Dashboard tooltip: the bubble starts at the card's middle with its arrow near the left edge
 // (MUI aims the arrow at the card's centre), and the tip dips into the card's upper half.
-const ARROW_INSET = 20
+const ARROW_INSET = 32
 const tooltipPopperProps = {
   modifiers: [
     {
