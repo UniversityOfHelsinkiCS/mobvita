@@ -20,5 +20,5 @@ const tourEnd = {
   styles: { options: { zIndex: 10000 } },
 }
 
-// Spread into a tour's `stepBlueprints`; desktop and mobile end the same way.
-export const endStepBlueprints = { desktopEnd: tourEnd, mobileEnd: tourEnd }
+// Spread into a tour's `stepBlueprints`; phones have no tour button to point at.
+export const endStepBlueprints = { desktopEnd: tourEnd }

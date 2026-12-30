@@ -34,8 +34,8 @@ export const closeVisibleModal = () => {
   return false
 }
 
-// Shared tour-end step ids (see steps/endSteps.js); they point into the left sidebar.
-export const END_STEP_IDS = ['desktopEnd', 'mobileEnd']
+// Tour-end step ids (see steps/endSteps.js); they point into the left sidebar.
+export const END_STEP_IDS = ['desktopEnd']
 
 // How long to wait for the left sidebar to slide in before showing a step inside it.
 export const SIDEBAR_SLIDE_MS = 400

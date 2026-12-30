@@ -65,11 +65,56 @@ $homeview-progress-track: #e4e1d3;
   gap: 1.9em;
 }
 
-.homeview-mobile-column {
+// Phone home page (2026 design): 20px side margins, 10px under the navbar and between blocks.
+.homeview-mobile {
   display: flex;
   flex-direction: column;
-  gap: 1.5em;
-  margin-bottom: 5.5em;
+  gap: 10px;
+  padding-bottom: 20px;
+}
+
+@media (max-width: $breakpoint-sheet) {
+  .application-content:has(.homeview-mobile) {
+    padding: 10px 20px 0;
+  }
+}
+
+.homeview-mobile-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+// Phone practiced-hours card (PracticedHoursCard.js).
+.homeview-hours-card {
+  box-sizing: border-box;
+  background-color: $color-card;
+  border-radius: 30px;
+  padding: 16px 20px;
+  color: $color-ink;
+
+  .homeview-progress-hours-chart {
+    height: 121px;
+  }
+
+  // The gridlines run over the bars.
+  .homeview-progress-hours-gridline {
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .homeview-progress-hours-line {
+    border-top: 2px solid rgba(45, 44, 42, 0.2);
+  }
+}
+
+.homeview-hours-card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 18px;
 }
 
 // Cream card shared by the progress card and the leaderboard summary.

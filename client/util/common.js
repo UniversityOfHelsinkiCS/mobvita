@@ -6,6 +6,7 @@ import { font } from 'Assets/mui_theme/designTokens'
 import revitaLogoTransparent from 'Assets/images/revita_logo_transparent.webp'
 import universityOfHelsinki from 'Assets/images/university_of_helsinki.svg'
 import menu2 from 'Assets/images/menu-02.svg'
+import clock from 'Assets/images/clock.svg'
 import buttonCircle from 'Assets/images/button-circle.svg'
 import sendActive from 'Assets/images/Circle-1.svg'
 import sendInactive from 'Assets/images/Circle.svg'
@@ -203,6 +204,7 @@ export const images = {
   revitaLogoTransparent,
   universityOfHelsinki,
   menu2,
+  clock,
   buttonCircle,
   sendActive,
   sendInactive,

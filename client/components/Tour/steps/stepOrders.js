@@ -1,6 +1,8 @@
 // Pure-data step orders and targets for every tour. No JSX, no path aliases — safe to import
 // from Cypress, which checks each shown step's spotlight against these same targets.
 
+// Phones hide lessons and the assistant on the home page, and the sidebar's start-tour row, so
+// mobile orders have no steps for them.
 export const homeOrder = {
   desktopStudent: [
     'welcome',
@@ -26,25 +28,15 @@ export const homeOrder = {
     // 'help', // hidden with the Help menu item (Sidebar.js)
     'beginPracticing',
   ],
-  mobileStudent: [
-    'welcome',
-    'sideBar',
-    'library',
-    'lesson',
-    'practiceNow',
-    'flashcards',
-    'progress',
-    'chatbot',
-    // 'help', // hidden with the Help menu item (Sidebar.js)
-  ],
-  mobileTeacher: ['welcome', 'sideBar', 'library', 'lesson', 'chatbot' /* , 'help' */],
+  mobileStudent: ['welcome', 'sideBar', 'library', 'practiceNow', 'flashcards', 'progress'],
+  mobileTeacher: ['welcome', 'sideBar', 'library'],
 }
 
 export const libraryOrder = {
   desktopStudent: ['welcome', 'story', 'stars', 'practiceOrPreview', 'desktopEnd'],
   desktopTeacher: ['welcome', 'story', 'stars', 'practiceOrPreview', 'review', 'desktopEnd'],
-  mobileStudent: ['welcome', 'story', 'stars', 'practiceOrPreview', 'mobileEnd'],
-  mobileTeacher: ['welcome', 'story', 'stars', 'practiceOrPreview', 'mobileEnd'],
+  mobileStudent: ['welcome', 'story', 'stars', 'practiceOrPreview'],
+  mobileTeacher: ['welcome', 'story', 'stars', 'practiceOrPreview'],
 }
 
 const progressDesktop = [
@@ -57,7 +49,7 @@ const progressDesktop = [
   'testHistory',
   'desktopEnd',
 ]
-const progressMobile = ['welcomeMobile', 'timelineMobile', 'dates', 'mobileEnd']
+const progressMobile = ['welcomeMobile', 'timelineMobile', 'dates']
 
 export const progressOrder = {
   desktopStudent: progressDesktop,
@@ -78,27 +70,15 @@ export const practiceOrder = {
     'desktopEnd',
   ],
   desktopTeacher: ['welcomeDesktop', 'topics', 'translations', 'storyAction', 'desktopEnd'],
-  mobileStudent: [
-    'welcomeMobile',
-    'translationsMobile',
-    'startPracticeMobile',
-    ...inPracticeView,
-    'mobileEnd',
-  ],
-  mobileTeacher: [
-    'welcomeMobile',
-    'translationsMobile',
-    'startPracticeMobile',
-    ...inPracticeView,
-    'mobileEnd',
-  ],
+  mobileStudent: ['welcomeMobile', 'translationsMobile', 'startPracticeMobile', ...inPracticeView],
+  mobileTeacher: ['welcomeMobile', 'translationsMobile', 'startPracticeMobile', ...inPracticeView],
 }
 
 export const practiceAltOrder = {
   desktopStudent: [...inPracticeView, 'desktopEnd'],
   desktopTeacher: [...inPracticeView, 'desktopEnd'],
-  mobileStudent: [...inPracticeView, 'mobileEnd'],
-  mobileTeacher: [...inPracticeView, 'mobileEnd'],
+  mobileStudent: [...inPracticeView],
+  mobileTeacher: [...inPracticeView],
 }
 
 const lessonsSetup = [
@@ -113,8 +93,8 @@ const lessonsSetup = [
 export const lessonsOrder = {
   desktopStudent: ['welcome', 'lessonStartButton', 'lessonSetupButton', ...lessonsSetup, 'performance', 'resetLesson', 'practiceLesson', 'desktopEnd'],
   desktopTeacher: ['welcome', ...lessonsSetup, 'resetLesson', 'practiceLesson', 'desktopEnd'],
-  mobileStudent: ['welcome', 'lessonStartButton', 'lessonSetupButton', ...lessonsSetup, 'performance', 'resetLesson', 'practiceLesson', 'mobileEnd'],
-  mobileTeacher: ['welcome', ...lessonsSetup, 'resetLesson', 'practiceLesson', 'mobileEnd'],
+  mobileStudent: ['welcome', 'lessonStartButton', 'lessonSetupButton', ...lessonsSetup, 'performance', 'resetLesson', 'practiceLesson'],
+  mobileTeacher: ['welcome', ...lessonsSetup, 'resetLesson', 'practiceLesson'],
 }
 
 export const anonymousProgressOrder = {
@@ -146,7 +126,7 @@ export const visibleOrder = (order, hiddenIds = [], highAccess = true) =>
 
 // The shared last step points at the start-tour row in the left sidebar.
 const sharedEndTarget = '.tour-shared-end'
-export const endTargets = { desktopEnd: sharedEndTarget, mobileEnd: sharedEndTarget }
+export const endTargets = { desktopEnd: sharedEndTarget }
 
 export const homeTargets = {
   welcome: '.tour-home-welcome',

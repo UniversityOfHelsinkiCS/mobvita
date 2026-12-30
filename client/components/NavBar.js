@@ -5,6 +5,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import AppMenu, { AppMenuItem } from 'Components/ui/AppMenu'
 import { MenuRow } from 'Components/ui/menuRow'
 import AppIcon from 'Components/ui/AppIcon'
+import { mobileMenuSx } from 'Components/ui/sx'
 import { Box, Slide, useScrollTrigger } from '@mui/material'
 import AppSwitch from 'Components/ui/AppSwitch'
 import { styled } from '@mui/material/styles'
@@ -188,6 +189,7 @@ export default function NavBar() {
   const [helpLink, setHelpLink] = useState(null)
   const [darkVisual, setDarkVisual] = useState(false) // Dark Theme toggle — visual only for now
   const [langDialogOpen, setLangDialogOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
 
   // User-menu navigation; after a new deploy it becomes a full page load of the new version.
   const goFromMenu = path => {
@@ -396,18 +398,101 @@ export default function NavBar() {
   const onPublicDemoRoute = location.pathname === '/essay-writing'
   if (!user && !onPublicDemoRoute) return null
 
+  // The wordmark, linking home, with the connection dot; phones show the dot only on a problem.
+  const revitaLogo = (
+    <Link
+      to="/home"
+      style={{ textDecoration: 'none', display: 'flex', alignItems: 'center' }}
+    >
+      <Box
+        component="span"
+        data-cy="revita-logo"
+        className="navbar-revita-logo tour-home-welcome"
+        sx={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          fontWeight: tinyWindow ? 500 : 400,
+          lineHeight: 1,
+          color: colors.ink,
+        }}
+      >
+        Revita
+        {hiddenFeatures && (
+          <sup style={{ fontSize: '0.45em', lineHeight: 1 }}>&beta;</sup>
+        )}
+        {(!tinyWindow || connectionStatus !== 'online') && (
+          <AppTooltip
+            keyId={CONNECTION_DOT[connectionStatus].tooltipId}
+            placement="bottom"
+          >
+            <CircleIcon
+              role="img"
+              aria-hidden={false}
+              aria-label={intl.formatMessage({ id: CONNECTION_DOT[connectionStatus].id })}
+              data-cy="connection-status-dot"
+              style={{
+                display: 'flex',
+                alignSelf: 'flex-start',
+                fontSize: 10,
+                color: CONNECTION_DOT[connectionStatus].color,
+                margin: '2px 6px',
+              }}
+            />
+          </AppTooltip>
+        )}
+      </Box>
+    </Link>
+  )
+
+  // The learning language's flag, which opens the language picker.
+  const languageFlag = (
+    user?.user?.last_used_language && (
+      <div
+        style={{ display: 'inline-flex', alignItems: 'center', marginLeft: tinyWindow ? 20 : 0 }}
+      >
+        <CustomTooltip
+          placement="bottom-end"
+          title={intl.formatMessage({
+            id: 'click-to-change-learning-language-explanation',
+          })}
+        >
+          <span
+            role="button"
+            tabIndex={0}
+            data-cy="navbar-learning-language"
+            className="tour-home-learning-language"
+            onClick={() => setLangDialogOpen(true)}
+            style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
+          >
+            {/* Flag only; the language name stays as its alt text for screen readers. */}
+            <img
+              src={getLearningLanguageFlag()}
+              alt={intl.formatMessage({
+                id: localizedLanguageId(user?.user?.last_used_language),
+              })}
+              className="navbar-flag"
+              // Light grey outline so white flag stripes don't melt into the cream bar.
+              style={{ border: '1px solid #D9D9D9' }}
+            />
+          </span>
+        </CustomTooltip>
+      </div>
+    )
+  )
+
   return (
-    <FixedTopBar hideOnScroll={smallWindow}>
+    // The phone sidebar hangs from the bar, so the bar stays while it is open.
+    <FixedTopBar hideOnScroll={smallWindow && !open}>
       <Box
         component="nav"
         // mui-fixed: while a menu hides the scrollbar, MUI adds its width to this padding, so the
         // items stay put and the background still runs to the edge.
         className="navbar mui-fixed"
         style={{
-          // 40px at both ends on desktop; the compact bar keeps its tight padding.
-          padding: tinyWindow ? '8px 14px 8px 8px' : '8px 40px',
+          // 40px at both ends on desktop, 10px on phones.
+          padding: tinyWindow ? '0 10px' : '8px 40px',
           flexWrap: 'nowrap',
-          borderBottom: `1px solid ${colors.cardBorder}`,
+          borderBottom: `${tinyWindow ? 2 : 1}px solid ${colors.cardBorder}`,
           background: isStaging
             ? `linear-gradient(to bottom, #FF0900 0 7px, ${colors.card} 7px)`
             : colors.card,
@@ -416,10 +501,10 @@ export default function NavBar() {
         <Tour />
         <LanguageSelectDialog open={langDialogOpen} onClose={() => setLangDialogOpen(false)} />
         <AppIcon
-          src={images.menu2}
+          src={tinyWindow && open ? images.xClose : images.menu2}
           size={24}
           role="img"
-          aria-label="menu"
+          aria-label={tinyWindow && open ? 'close' : 'menu'}
           aria-hidden={false}
           onClick={() => dispatch(sidebarSetOpen(!open))}
           className="sidebar-hamburger tour-home-sidebar"
@@ -431,83 +516,23 @@ export default function NavBar() {
         />
         <NavCollapse>
           {/********************************* HAMBURGER *********************************/}
-          <NavGroup sx={{ mr: 'auto' }}>
-            <div
-              className="navbar-container"
-              style={{ display: 'flex', alignItems: 'center' }}
-            >
-              <Link
-                to="/home"
-                style={{ textDecoration: 'none', display: 'flex', alignItems: 'center' }}
+          {/* Phones: the flag next to the hamburger, the wordmark centred in the space left. */}
+          {tinyWindow ? (
+            <>
+              {languageFlag}
+              <Box sx={{ mx: 'auto' }}>{revitaLogo}</Box>
+            </>
+          ) : (
+            <NavGroup sx={{ mr: 'auto' }}>
+              <div
+                className="navbar-container"
+                style={{ display: 'flex', alignItems: 'center' }}
               >
-                <Box
-                  component="span"
-                  data-cy="revita-logo"
-                  className="navbar-revita-logo tour-home-welcome"
-                  sx={{
-                    display: 'inline-flex',
-                    alignItems: 'center',                    
-                    fontWeight: 400,
-                    lineHeight: 1,
-                    color: colors.ink,
-                  }}
-                >
-                  Revita
-                  {hiddenFeatures && (
-                    <sup style={{ fontSize: '0.45em', lineHeight: 1 }}>&beta;</sup>
-                  )}
-                  <AppTooltip
-                    keyId={CONNECTION_DOT[connectionStatus].tooltipId}
-                    placement="bottom"
-                  >
-                    <CircleIcon
-                      role="img"
-                      aria-hidden={false}
-                      aria-label={intl.formatMessage({ id: CONNECTION_DOT[connectionStatus].id })}
-                      data-cy="connection-status-dot"
-                      style={{
-                        display: 'flex',
-                        alignSelf: 'flex-start',
-                        fontSize: 10,
-                        color: CONNECTION_DOT[connectionStatus].color,
-                        margin: '2px 6px',
-                      }}
-                    />
-                  </AppTooltip>
-                </Box>
-              </Link>
-              {user?.user?.last_used_language && (
-                <div style={{ display: 'inline-flex', alignItems: 'center' }}>
-                  <CustomTooltip
-                    placement="bottom-end"
-                    title={intl.formatMessage({
-                      id: 'click-to-change-learning-language-explanation',
-                    })}
-                  >
-                    <span
-                      role="button"
-                      tabIndex={0}
-                      data-cy="navbar-learning-language"
-                      className="tour-home-learning-language"
-                      onClick={() => setLangDialogOpen(true)}
-                      style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
-                    >
-                      {/* Flag only; the language name stays as its alt text for screen readers. */}
-                      <img
-                        src={getLearningLanguageFlag()}
-                        alt={intl.formatMessage({
-                          id: localizedLanguageId(user?.user?.last_used_language),
-                        })}
-                        className="navbar-flag"
-                        // Light grey outline so white flag stripes don't melt into the cream bar.
-                        style={{ border: '1px solid #D9D9D9' }}
-                      />
-                    </span>
-                  </CustomTooltip>
-                </div>
-              )}
-            </div>
-          </NavGroup>
+                {revitaLogo}
+                {languageFlag}
+              </div>
+            </NavGroup>
+          )}
           {/********************************* ELO SCORE *********************************/}
           <NavGroup>            
             <div className="navbar-container" style={{ display: 'flex', alignItems: 'center' }}>
@@ -608,29 +633,37 @@ export default function NavBar() {
             <AppMenu
               minWidth={240}
               borderRadius="30px"
-              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+              onOpenChange={setUserMenuOpen}
+              // Phones: 40px from the avatar's top is the bar's bottom edge.
+              anchorOrigin={{ vertical: tinyWindow ? 40 : 'bottom', horizontal: 'right' }}
               transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+              {...(tinyWindow && {
+                // Pinned to the screen edge: MUI's inline `left` leaves a scrollbar-wide gap.
+                sx: {
+                  '& .MuiPopover-paper': { ...mobileMenuSx, left: 'auto !important', right: 0 },
+                },
+              })}
               trigger={
                 <Box
                   data-cy="user-options"
                   sx={{
                     position: 'relative',
-                    width: 36,
-                    height: 36,
+                    width: tinyWindow ? 32 : 36,
+                    height: tinyWindow ? 32 : 36,
                     borderRadius: '50%',
-                    backgroundColor: colors.ink,
-                    color: '#fff',
+                    backgroundColor: tinyWindow && userMenuOpen ? colors.profileIconOpen : colors.ink,
+                    color: tinyWindow ? colors.card : '#fff',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: 13,
-                    fontWeight: 600,
+                    fontSize: tinyWindow ? 16 : 13,
+                    fontWeight: tinyWindow ? 500 : 600,
                     cursor: 'pointer',
                     userSelect: 'none',
                   }}
                 >
                   {getInitials(user?.user?.username)}
-                  {numUnreadNews > 0 && (
+                  {numUnreadNews > 0 && !tinyWindow && (
                     <span
                       style={{
                         position: 'absolute',
@@ -647,16 +680,20 @@ export default function NavBar() {
                 </Box>
               }
             >
-              <AppMenuItem
-                icon={<AppIcon src={images.user01} size={22} />}
-                onClick={() =>
-                  goFromMenu(
-                    teacherView && canSwitchTeacherView ? '/profile/account' : '/profile/main',
-                  )
-                }
-              >
-                <FormattedMessage id="your-profile" defaultMessage="Your Profile" />
-              </AppMenuItem>
+              {/* Phones show only Groups, Settings and Logout; add Progress here once its phone
+                  design is done. */}
+              {!tinyWindow && (
+                <AppMenuItem
+                  icon={<AppIcon src={images.user01} size={22} />}
+                  onClick={() =>
+                    goFromMenu(
+                      teacherView && canSwitchTeacherView ? '/profile/account' : '/profile/main',
+                    )
+                  }
+                >
+                  <FormattedMessage id="your-profile" defaultMessage="Your Profile" />
+                </AppMenuItem>
+              )}
               {/* <AppMenuItem
                 icon={<AppIcon src={images.bell04} size={22} />}
                 href={NewsWebSite}
@@ -693,19 +730,19 @@ export default function NavBar() {
               {/* The two roles are separate pages: a teacher manages groups, a student joins one
                   with a key. Which one this opens follows the view the user is in. */}
               <AppMenuItem
-                icon={<AppIcon src={images.users01} size={22} />}
+                icon={<AppIcon src={images.users01} size={tinyWindow ? 24 : 22} />}
                 onClick={() => goFromMenu(teacherView ? '/groups/teacher' : '/groups/student')}
               >
                 <FormattedMessage id="Groups" defaultMessage="Groups" />
               </AppMenuItem>
               <AppMenuItem
-                icon={<AppIcon src={images.settings02} size={22} />}
+                icon={<AppIcon src={images.settings02} size={tinyWindow ? 24 : 22} />}
                 onClick={() => goFromMenu('/profile/settings')}
               >
                 <FormattedMessage id="Settings" defaultMessage="Settings" />
               </AppMenuItem>
               {/* Staging/dev only: the switch is visual-only for now (no theme behind it). */}
-              {hiddenFeatures && (
+              {hiddenFeatures && !tinyWindow && (
                 <MenuRow
                   style={{ justifyContent: 'space-between', cursor: 'default' }}
                   icon={
@@ -718,7 +755,11 @@ export default function NavBar() {
                   <AppSwitch checked={darkVisual} onChange={() => setDarkVisual(v => !v)} />
                 </MenuRow>
               )}
-              <AppMenuItem icon={<AppIcon src={images.logOut01} size={22} />} onClick={signOut}>
+              <AppMenuItem
+                icon={<AppIcon src={images.logOut01} size={tinyWindow ? 24 : 22} />}
+                onClick={signOut}
+                style={tinyWindow ? { marginTop: 20 } : undefined}
+              >
                 <FormattedMessage id="Logout" defaultMessage="Logout" />
               </AppMenuItem>
             </AppMenu>

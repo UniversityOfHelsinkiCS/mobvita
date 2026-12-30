@@ -7,7 +7,9 @@ import { getGroups } from 'Utilities/redux/groupsReducer'
 import { getAllStories } from 'Utilities/redux/storiesReducer'
 import CustomTooltip from 'Components/CustomTooltip'
 import AppActionCard from 'Components/ui/AppActionCard'
+import AppIcon from 'Components/ui/AppIcon'
 import useWindowDimensions from 'Utilities/windowDimensions'
+import { breakpoints } from 'Assets/mui_theme/designTokens'
 import { openAddStoryOptions } from 'Utilities/redux/helperSidebarReducer'
 import SetCEFRReminder from 'Components/SetCEFRReminder'
 import BetaLanguageModal from 'Components/BetaLanguageModal'
@@ -17,11 +19,11 @@ import {
   ddlangIntroductoryViewed,
   ddlangBackgroundQuestionsAnswered,
 } from 'Utilities/redux/userReducer'
-import MedalSummary from './MedalSummary'
 import './HomeView.scss'
 import PracticeModal from './PracticeModal'
 import { assembleActivityLink } from 'Utilities/activityLink'
 import EloChart from './EloChart'
+import PracticedHoursCard from './PracticedHoursCard'
 import LeaderboardSummary from './LeaderboardSummary'
 import DDLangIntroductory from 'Components/Tests/ReadingTest/ReadingTestIntroductory'
 // import DDLangTermsAndConditions from 'Components/StaticContent/DDLangTermsAndConditions'
@@ -42,10 +44,23 @@ const tooltipPopperProps = {
   ],
 }
 
+// Corner rounding of the home cards (999px = full pill), and the compact phone card.
+const CARD_SX = { borderRadius: '30px' }
+const MOBILE_CARD_SX = {
+  borderRadius: '12px',
+  padding: '7px 20px',
+  gap: '18px',
+  fontSize: '22px',
+  lineHeight: 1,
+}
+
 // One home action card, optionally with a BETA mark and an explanation tooltip.
 const HomeviewButton = ({
   imgSrc,
   altText,
+  // Replaces the `imgSrc` image.
+  icon,
+  mobile = false,
   translationKey,
   handleClick,
   dataCy,
@@ -57,9 +72,8 @@ const HomeviewButton = ({
     <AppActionCard
       onClick={handleClick}
       data-cy={dataCy}
-      icon={<img src={imgSrc} alt={altText} />}
-      // Corner rounding of the home cards (999px = full pill).
-      sx={{ borderRadius: '30px' }}
+      icon={icon ?? <img src={imgSrc} alt={altText} />}
+      sx={mobile ? MOBILE_CARD_SX : CARD_SX}
     >
       <FormattedMessage id={translationKey} />
       {beta_feature && (
@@ -83,6 +97,45 @@ const HomeviewButton = ({
     >
       {button}
     </CustomTooltip>
+  )
+}
+
+// The phone home cards: Dive in, Library and Flashcards only.
+const MobileHomeviewButtons = ({ setPracticeModalOpen }) => {
+  const navigate = useNavigate()
+
+  return (
+    <div className="homeview-mobile-btns">
+      <div className="tour-home-practice-now">
+        <HomeviewButton
+          mobile
+          imgSrc={images.wavesColored}
+          altText="dive in"
+          translationKey="practice-now"
+          handleClick={() => setPracticeModalOpen(true)}
+          dataCy="practice-now"
+        />
+      </div>
+      <div className="tour-home-library">
+        <HomeviewButton
+          mobile
+          icon={<AppIcon src={images.bookOpen} size={36} color="#B4D2AF" />}
+          translationKey="Library"
+          handleClick={() => navigate('/library')}
+          dataCy="library-button"
+        />
+      </div>
+      <div className="tour-home-flashcards">
+        <HomeviewButton
+          mobile
+          imgSrc={images.flashcardsColored}
+          altText="three playing cards"
+          translationKey="Flashcards"
+          handleClick={() => navigate('/flashcards/fillin')}
+          dataCy="flashcards-button"
+        />
+      </div>
+    </div>
   )
 }
 
@@ -241,10 +294,10 @@ const HomeviewButtons = ({
 }
 
 // Home page: action cards, progress and leaderboard summaries, and the assistant sidebar.
+// Phones get only the three main cards and the practiced-hours chart.
 const HomeView = () => {
   const canUseAssistant = useHasAccess(ACCESS.HIGH)
-  const { width } = useWindowDimensions()
-  const bigScreen = width >= 700
+  const mobile = useWindowDimensions().width <= breakpoints.sheet
   const dispatch = useDispatch()
   const location = useLocation()
 
@@ -360,7 +413,9 @@ const HomeView = () => {
       : 'homeview-main-row homeview-main-row--split'
 
   return (
-    <div className={`cont-tall cont ${isSidebarOpen ? 'sidebar-pushed' : ''} homeview-page`}>
+    <div
+      className={`cont-tall cont ${isSidebarOpen && !mobile ? 'sidebar-pushed' : ''} homeview-page`}
+    >
       {showDDLangIntroductory && (
         <DDLangIntroductory setShowDDLangIntroductory={setShowDDLangIntroductory} />
       )}
@@ -379,7 +434,12 @@ const HomeView = () => {
           <SetCEFRReminder open={openReminder} setOpen={setOpenReminder} newUser={isNewUser} />
         )}
       <div className="homeview-body">
-        {bigScreen ? (
+        {mobile ? (
+          <div className="homeview-mobile">
+            <MobileHomeviewButtons setPracticeModalOpen={setPracticeModalOpen} />
+            <PracticedHoursCard />
+          </div>
+        ) : (
           <div className="homeview-desktop">
             <div className={homeviewButtonsContainerClassName}>
               <HomeviewButtons
@@ -395,23 +455,8 @@ const HomeView = () => {
               )}
             </div>
           </div>
-        ) : (
-          <div className="homeview-mobile-column">
-            <HomeviewButtons
-              setPracticeModalOpen={setPracticeModalOpen}
-              aTestIsEnabled={aTestIsEnabled}
-              aReadingComprehensionEnabled={aReadingComprehensionEnabled}
-            />
-            {(!teacherAccess || (teacherAccess && !teacherView)) && (
-              <>
-                <EloChart width="100%" />
-                <LeaderboardSummary />
-                <MedalSummary />
-              </>
-            )}
-          </div>
         )}
-        {canUseAssistant && (
+        {canUseAssistant && !mobile && (
           <HelperSidebar>
             <GeneralChatbot />
           </HelperSidebar>
