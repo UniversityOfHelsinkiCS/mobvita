@@ -177,6 +177,8 @@ const StoryList = () => {
     activeLibrary === 'group'
       ? Boolean(currentGroup?.is_teaching) && !repoLocked
       : activeLibrary !== 'public'
+  // Group Add folder is for teacher view only; a teacher in student view doesn't see it.
+  const canAddFolder = libraryIsMutable && (activeLibrary !== 'group' || Boolean(user.teacherView))
   // In a locked repo group, hovering a story or folder explains how editing repo stories works.
   const withRepoNotice = (key, node) =>
     repoLocked ? (
@@ -1187,7 +1189,7 @@ const StoryList = () => {
     )
 
     const groupTab = Boolean(libraries.group)
-    const addFolderButton = libraryIsMutable && (
+    const addFolderButton = canAddFolder && (
       <AddFolder
         iconOnly={!mobileLayout}
         existingFolderNames={
