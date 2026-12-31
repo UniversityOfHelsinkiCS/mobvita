@@ -89,7 +89,41 @@ $menu-hover: $color-menu-hover;
   }
 }
 
-// Group tab: breadcrumbs and group selector split the row 50/50 (Add folder lives in the sort row).
+// Desktop header: breadcrumbs + Add folder icon in the left half, group selector in the right,
+// on the folder grid's two columns.
+.library-folder-header--halves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+
+  > .library-group-dropdown-container {
+    max-width: none;
+    margin-left: 0;
+
+    > * {
+      width: 100%;
+    }
+  }
+}
+
+.library-folder-header-end {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.library-folder-header-start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+
+  > .library-folder-breadcrumbs {
+    min-width: 0;
+  }
+}
+
+// Mobile group tab: breadcrumbs and group selector split the row 50/50.
 .library-folder-header--group {
   > .library-folder-breadcrumbs,
   > .library-group-dropdown-container {
@@ -297,6 +331,20 @@ $menu-hover: $color-menu-hover;
   gap: 20px;  
 }
 
+// Desktop: two halves on the folder grid's columns; the left holds search and sort.
+.library-sort-add-row--halves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.library-sort-half {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
 // Search 1/4, sort 1/4, action 1/2: grow ratios split the width left after the gaps.
 .library-sort-select,
 .library-sort-search {
@@ -367,6 +415,12 @@ $menu-hover: $color-menu-hover;
   &.Mui-focused .MuiOutlinedInput-notchedOutline {
     border-color: $color-card-border-active;
   }
+}
+
+// Group list (pill-wide): long names wrap, even unbroken ones, with a softer radius on two lines.
+.library-group-menu .app-menu-row {
+  border-radius: 20px;
+  overflow-wrap: anywhere;
 }
 
 // Library AppSelect menus: the chosen option is green, hover uses the shared menuHover tan.

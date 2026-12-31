@@ -364,15 +364,18 @@ const StoryList = () => {
     dispatch(updateGroupSelect(groupId))
   }
 
-  // Group selector for the "Group" library — the design-system dropdown, rendered in the folder header.
+  // Group selector: green pill; its list is pill-wide (long names wrap) and doesn't lock page
+  // scroll, since hiding the scrollbar would shift the fixed assistant rail.
   const renderGroupDropdown = () => {
     if (!libraries.group) return null
     return (
       <Box className="library-group-dropdown-container">
         <AppSelect
-          className="library-menu"
+          className="library-menu library-group-menu"
           borderRadius="30px"
-          variant="contrast-outline"
+          matchTriggerWidth
+          disableScrollLock
+          variant="tan"
           value={savedGroupSelection}
           onChange={handleGroupChange}
           options={groupDropdownOptions.map(option => ({
@@ -560,8 +563,8 @@ const StoryList = () => {
     </AppButton>
   )
 
-  // One row above the breadcrumbs: search 1/4, sort 1/4, action button 1/2.
-  // Search | sort | action. Mobile: search + sort icons, each expanding to a full-width row.
+  // Desktop: search 1/4, sort 1/4, action 1/2, halves aligned with the folder grid's columns.
+  // Mobile: search + sort icons, each expanding to a full-width row, then the action.
   const renderLibraryControls = ({ sortValue, options, search, actionButton }) => {
     const sortSelect = (
       <AppSelect
@@ -575,14 +578,18 @@ const StoryList = () => {
         }}
         options={buildSortOptions(options)}
         minWidth={0}
+        // No scroll lock: hiding the scrollbar would shift the fixed assistant rail.
+        disableScrollLock
       />
     )
 
     if (!mobileLayout) {
       return (
-        <div className="library-sort-add-row">
-          <div className="library-sort-search">{search}</div>
-          <div className="library-sort-select">{sortSelect}</div>
+        <div className="library-sort-add-row library-sort-add-row--halves">
+          <div className="library-sort-half">
+            <div className="library-sort-search">{search}</div>
+            <div className="library-sort-select">{sortSelect}</div>
+          </div>
           <div className="library-sort-action">{actionButton}</div>
         </div>
       )
@@ -1162,8 +1169,8 @@ const StoryList = () => {
     </Box>
   )
 
-  // Top of the library card: search/sort/add row, breadcrumbs + group selector, folder tiles.
-  // Stories in the current folder render separately below (renderStoriesGrid).
+  // Top of the library card. Desktop: breadcrumbs + Add folder icon | group selector, then the
+  // search/sort/add row; mobile: that row first, Add folder as the last tile. Stories render below.
   const renderFolderSection = renderControls => {
     const foldersInCurrentPath = getFoldersForPath(
       libraryFilteredStories,
@@ -1182,6 +1189,7 @@ const StoryList = () => {
     const groupTab = Boolean(libraries.group)
     const addFolderButton = libraryIsMutable && (
       <AddFolder
+        iconOnly={!mobileLayout}
         existingFolderNames={
           selectedFolderPath
             ? getFoldersForPath(
@@ -1195,14 +1203,33 @@ const StoryList = () => {
       />
     )
 
+    const addFolderTile = mobileLayout && addFolderButton
+    const folderHeader = mobileLayout ? (
+      <Box className={`library-folder-header${groupTab ? ' library-folder-header--group' : ''}`}>
+        {renderLibraryPathBreadcrumbs()}
+        {renderGroupDropdown()}
+      </Box>
+    ) : (
+      // Group: Add folder sits left of the selector; elsewhere it takes the row's right end.
+      <Box className="library-folder-header library-folder-header--halves">
+        <div className="library-folder-header-start">
+          {renderLibraryPathBreadcrumbs()}
+          {groupTab && addFolderButton}
+        </div>
+        {groupTab ? (
+          renderGroupDropdown()
+        ) : (
+          <div className="library-folder-header-end">{addFolderButton}</div>
+        )}
+      </Box>
+    )
+
     return (
       <>
+        {!mobileLayout && folderHeader}
         {renderControls()}
-        <Box className={`library-folder-header${groupTab ? ' library-folder-header--group' : ''}`}>
-          {renderLibraryPathBreadcrumbs()}
-          {renderGroupDropdown()}
-        </Box>
-        {(libraryPathParts.length > 0 || foldersInCurrentPath.length > 0 || addFolderButton) && (
+        {mobileLayout && folderHeader}
+        {(libraryPathParts.length > 0 || foldersInCurrentPath.length > 0 || addFolderTile) && (
           <Box data-cy="library-folders" className="library-folder-grid">
             {libraryPathParts.length > 0 && (
               <FolderCard
@@ -1280,8 +1307,8 @@ const StoryList = () => {
                 />,
               )
             })}
-            {/* Always the last tile, after every folder. */}
-            {addFolderButton}
+            {/* Mobile: always the last tile, after every folder. */}
+            {addFolderTile}
           </Box>
         )}
       </>
@@ -1374,7 +1401,8 @@ const StoryList = () => {
     })
   }
 
-  // Top of the essay card: search/sort/write row, breadcrumbs, then folder tiles (Add folder last).
+  // Top of the essay card. Desktop: breadcrumbs | Add folder icon, then search/sort/write row;
+  // mobile: that row first, then breadcrumbs and folder tiles (Add folder last).
   const renderEssayFolderSection = renderControls => {
     const sortedEssays = getSortedEssaysInView()
     const foldersInCurrentPath = getFoldersForPath(
@@ -1391,64 +1419,85 @@ const StoryList = () => {
       localFolderPathsForLibrary,
     )
 
+    const addFolderButton = (
+      <AddFolder
+        iconOnly={!mobileLayout}
+        existingFolderNames={
+          selectedFolderPath
+            ? getFoldersForPath(uploadedEssays, selectedFolderPath, localFolderPathsForLibrary)
+            : allFolderNamesInCurrentPath
+        }
+        onAddFolder={handleAddFolder}
+      />
+    )
+    // Desktop: as Private, breadcrumbs left and the Add folder icon at the row's right end.
+    const folderHeader = mobileLayout ? (
+      <Box className="library-folder-header">{renderEssayPathBreadcrumbs()}</Box>
+    ) : (
+      <Box className="library-folder-header library-folder-header--halves">
+        <div className="library-folder-header-start">{renderEssayPathBreadcrumbs()}</div>
+        <div className="library-folder-header-end">{addFolderButton}</div>
+      </Box>
+    )
+    const showFolderGrid =
+      mobileLayout || libraryPathParts.length > 0 || foldersInCurrentPath.length > 0
+
     return (
       <>
+        {!mobileLayout && folderHeader}
         {renderControls()}
-        <Box className="library-folder-header">{renderEssayPathBreadcrumbs()}</Box>
-        <Box data-cy="essay-folders" className="library-folder-grid">
-          {libraryPathParts.length > 0 && (
-            <FolderCard
-              isBack
-              isDropTarget={essayDragOverFolderPath === parentLibraryPath}
-              onClick={() => handleEssayLibraryPathChange(parentLibraryPath)}
-              onDragLeave={e => handleEssayFolderDragLeave(parentLibraryPath, e)}
-              onDragOver={e => handleEssayFolderDragOver(parentLibraryPath, e)}
-              onDrop={e => handleEssayFolderDrop(parentLibraryPath, e)}
-            />
-          )}
-          {foldersInCurrentPath.map(folderName => {
-            const folderPath = currentLibraryPath
-              ? `${currentLibraryPath}/${folderName}`
-              : folderName
-            const normalizedFolderPath = normalizeLibraryPath(folderPath)
-            const essaysInFolder = getStoriesInFolder(uploadedEssays, normalizedFolderPath)
-            const folderIsEmptyLocal =
-              folderIsLocalOnly(normalizedFolderPath) && essaysInFolder.length === 0
-
-            return (
+        {mobileLayout && folderHeader}
+        {showFolderGrid && (
+          <Box data-cy="essay-folders" className="library-folder-grid">
+            {libraryPathParts.length > 0 && (
               <FolderCard
-                key={normalizedFolderPath}
-                draggable={essaysLibraryActive}
-                isDragging={draggedEssayFolderPath === normalizedFolderPath}
-                isDropTarget={essayDragOverFolderPath === normalizedFolderPath}
-                isEmpty={folderIsEmptyLocal}
-                isSelected={selectedFolderPath === normalizedFolderPath}
-                name={folderName}
-                onClick={() => handleFolderTap(normalizedFolderPath, handleEssayLibraryPathChange)}
-                onDragStart={e => handleEssayFolderDragStart(normalizedFolderPath, e)}
-                onDragLeave={e => handleEssayFolderDragLeave(normalizedFolderPath, e)}
-                onDragOver={e => handleEssayFolderDragOver(normalizedFolderPath, e)}
-                onDrop={e => handleEssayFolderDrop(normalizedFolderPath, e)}
-                onDelete={
-                  essaysInFolder.length > 0 || folderIsEmptyLocal
-                    ? () => handleDeleteEssayFolderRequest(normalizedFolderPath)
-                    : undefined
-                }
-                onRename={newName => handleRenameEssayFolder(normalizedFolderPath, newName)}
-                existingFolderNames={allFolderNamesInCurrentPath}
+                isBack
+                isDropTarget={essayDragOverFolderPath === parentLibraryPath}
+                onClick={() => handleEssayLibraryPathChange(parentLibraryPath)}
+                onDragLeave={e => handleEssayFolderDragLeave(parentLibraryPath, e)}
+                onDragOver={e => handleEssayFolderDragOver(parentLibraryPath, e)}
+                onDrop={e => handleEssayFolderDrop(parentLibraryPath, e)}
               />
-            )
-          })}
-          {/* Always the last tile, after every folder. */}
-          <AddFolder
-            existingFolderNames={
-              selectedFolderPath
-                ? getFoldersForPath(uploadedEssays, selectedFolderPath, localFolderPathsForLibrary)
-                : allFolderNamesInCurrentPath
-            }
-            onAddFolder={handleAddFolder}
-          />
-        </Box>
+            )}
+            {foldersInCurrentPath.map(folderName => {
+              const folderPath = currentLibraryPath
+                ? `${currentLibraryPath}/${folderName}`
+                : folderName
+              const normalizedFolderPath = normalizeLibraryPath(folderPath)
+              const essaysInFolder = getStoriesInFolder(uploadedEssays, normalizedFolderPath)
+              const folderIsEmptyLocal =
+                folderIsLocalOnly(normalizedFolderPath) && essaysInFolder.length === 0
+
+              return (
+                <FolderCard
+                  key={normalizedFolderPath}
+                  draggable={essaysLibraryActive}
+                  isDragging={draggedEssayFolderPath === normalizedFolderPath}
+                  isDropTarget={essayDragOverFolderPath === normalizedFolderPath}
+                  isEmpty={folderIsEmptyLocal}
+                  isSelected={selectedFolderPath === normalizedFolderPath}
+                  name={folderName}
+                  onClick={() =>
+                    handleFolderTap(normalizedFolderPath, handleEssayLibraryPathChange)
+                  }
+                  onDragStart={e => handleEssayFolderDragStart(normalizedFolderPath, e)}
+                  onDragLeave={e => handleEssayFolderDragLeave(normalizedFolderPath, e)}
+                  onDragOver={e => handleEssayFolderDragOver(normalizedFolderPath, e)}
+                  onDrop={e => handleEssayFolderDrop(normalizedFolderPath, e)}
+                  onDelete={
+                    essaysInFolder.length > 0 || folderIsEmptyLocal
+                      ? () => handleDeleteEssayFolderRequest(normalizedFolderPath)
+                      : undefined
+                  }
+                  onRename={newName => handleRenameEssayFolder(normalizedFolderPath, newName)}
+                  existingFolderNames={allFolderNamesInCurrentPath}
+                />
+              )
+            })}
+            {/* Mobile: always the last tile, after every folder. */}
+            {mobileLayout && addFolderButton}
+          </Box>
+        )}
       </>
     )
   }

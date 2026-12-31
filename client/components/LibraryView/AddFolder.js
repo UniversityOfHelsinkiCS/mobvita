@@ -4,6 +4,8 @@ import Box from '@mui/material/Box'
 import AppButton from 'Components/AppButton'
 import AppDialog from 'Components/ui/AppDialog'
 import AppIcon from 'Components/ui/AppIcon'
+import AppIconButton from 'Components/ui/AppIconButton'
+import AppTooltip from 'Components/ui/AppTooltip'
 import AppTextField from 'Components/ui/AppTextField'
 import {
   dialogActionsSx,
@@ -15,8 +17,9 @@ import {
 import { images } from 'Utilities/common'
 import { colors } from 'Assets/mui_theme/designTokens'
 
-// The library's add-folder tile (a folder card, last in the folder grid) and its dialog.
-const AddFolder = ({ existingFolderNames, onAddFolder }) => {
+// The library's add-folder trigger and its dialog: a folder-card tile, or with `iconOnly` an
+// icon button with a tooltip (desktop folder header).
+const AddFolder = ({ existingFolderNames, onAddFolder, iconOnly = false }) => {
   const intl = useIntl()
   const [open, setOpen] = useState(false)
   const [folderName, setFolderName] = useState('')
@@ -48,24 +51,42 @@ const AddFolder = ({ existingFolderNames, onAddFolder }) => {
     closeDialog()
   }
 
+  const label = intl.formatMessage({ id: 'add-folder' })
+
   return (
     <>
-      <button
-        type="button"
-        className="library-folder-card library-folder-card-add"
-        onClick={openDialog}
-        data-cy="add-folder-button"
-      >
-        <span className="library-folder-content">
-          <AppIcon src={images.folderPlus} size={36} color={colors.folderIconStroke} className="library-folder-icon" />
-          <span className="library-folder-name">{intl.formatMessage({ id: 'add-folder' })}</span>
-        </span>
-      </button>
+      {iconOnly ? (
+        <AppTooltip title={label} placement="top">
+          <AppIconButton
+            icon={images.folderPlus}
+            label={label}
+            onClick={openDialog}
+            data-cy="add-folder-button"
+          />
+        </AppTooltip>
+      ) : (
+        <button
+          type="button"
+          className="library-folder-card library-folder-card-add"
+          onClick={openDialog}
+          data-cy="add-folder-button"
+        >
+          <span className="library-folder-content">
+            <AppIcon
+              src={images.folderPlus}
+              size={36}
+              color={colors.folderIconStroke}
+              className="library-folder-icon"
+            />
+            <span className="library-folder-name">{label}</span>
+          </span>
+        </button>
+      )}
 
       <AppDialog
         open={open}
         onClose={closeDialog}
-        title={intl.formatMessage({ id: 'add-folder' })}
+        title={label}
         maxWidth="md"
         data-cy="add-folder-dialog"
         {...dialogSx(539)}
