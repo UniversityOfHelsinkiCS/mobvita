@@ -5,7 +5,7 @@ import AccountInfo from './AccountInfo'
 import ChangePassword from './ChangePassword'
 import DeleteAccount from './DeleteAccount'
 
-// Account tab: email, username, password reset and (registered users) account deletion.
+// Account tab: username, email, password reset and (registered users) account deletion.
 const Account = () => {
   const user = useCurrentUser()
   const isRegisteredUser = user.email !== 'anonymous_email'

@@ -11,7 +11,7 @@ import { images } from 'Utilities/common'
 import { updateUsername } from 'Utilities/redux/userReducer'
 import AccountSection from './AccountSection'
 
-// Email (read-only) and Username sections; the username is edited inline via the edit03 icon.
+// Username and Email (read-only) sections; the username is edited inline via the edit03 icon.
 const AccountInfo = () => {
   const intl = useIntl()
   const { username, email } = useSelector(({ user }) => user.data.user)
@@ -29,10 +29,6 @@ const AccountInfo = () => {
 
   return (
     <>
-      <AccountSection title={<FormattedMessage id="Email" />}>
-        <div className="account-section-value">{email}</div>
-      </AccountSection>
-
       <AccountSection title={<FormattedMessage id="username" />}>
         {editingUser ? (
           <form className="account-section-row" onSubmit={handleUsernameSave}>
@@ -59,6 +55,10 @@ const AccountInfo = () => {
             </IconButton>
           </div>
         )}
+      </AccountSection>
+
+      <AccountSection title={<FormattedMessage id="Email" />}>
+        <div className="account-section-value">{email}</div>
       </AccountSection>
     </>
   )
