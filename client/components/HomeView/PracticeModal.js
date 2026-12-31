@@ -132,6 +132,7 @@ const PracticeModal = ({ open, setOpen }) => {
     setFilteredStories(filtered)
   }, [stories, libraries, categories])
 
+  // A library or category pick opens a random matching story and closes the dialog.
   useEffect(() => {
     let jump = false
     for (const value of Object.values(libraries)) {
@@ -144,6 +145,8 @@ const PracticeModal = ({ open, setOpen }) => {
       // console.log(jump)
       // console.log(`/stories/${filteredStories[randomStoryIndex]._id}/practice`)
       navigate(`/stories/${filteredStories[randomStoryIndex]._id}/preview`) //practice-preview
+      // The sidebar's copy never unmounts on navigation, so close explicitly.
+      handleClose()
     }
   }, [filteredStories, randomStoryIndex])
 
@@ -168,6 +171,7 @@ const PracticeModal = ({ open, setOpen }) => {
     setCategories(initCategories)
   }
 
+  // Resets the filters and closes the dialog.
   const handleClose = () => {
     setLibraries({
       public: true,
@@ -220,7 +224,10 @@ const PracticeModal = ({ open, setOpen }) => {
               </div>
             ) : (
               <PickButton
-                handleClick={() => navigate(filteredLink)}
+                handleClick={() => {
+                  navigate(filteredLink)
+                  handleClose()
+                }}
                 name="All-Stories"
                 iconKey="star06Pick"
                 storyNum={filteredStories.length}
