@@ -6,6 +6,7 @@ import { FormattedMessage } from 'react-intl'
 import Spinner from 'Components/Spinner'
 import AppDialog from 'Components/ui/AppDialog'
 import { dialogSx } from 'Components/ui/sx/dialogSx'
+import { breakpoints } from 'Assets/mui_theme/designTokens'
 import './HomeView.scss'
 
 const extractFilters = object =>
@@ -35,6 +36,12 @@ const PickButton = ({ handleClick, name, iconKey, storyNum }) => (
 
 // The 2026 dialog chrome at the design's 751px width.
 const PICK_DIALOG_SX = dialogSx(751)
+// Phones: the card fills the screen width with a 16px margin instead of a fixed 751px.
+const PHONE_PAPER_SX = {
+  [`@media (max-width: ${breakpoints.sheet}px)`]: {
+    '& .MuiDialog-paper': { width: 'calc(100% - 32px)', maxWidth: 'none', m: 2 },
+  },
+}
 
 // Practice dialog: start a random story from a chosen library or category.
 const PracticeModal = ({ open, setOpen }) => {
@@ -209,6 +216,7 @@ const PracticeModal = ({ open, setOpen }) => {
       onClose={handleClose}
       maxWidth="md"
       {...PICK_DIALOG_SX}
+      sx={PHONE_PAPER_SX}
       title={<FormattedMessage id="pick-a-story" defaultMessage="Pick a story" />}
     >
       <div className="practice-modal-sections">

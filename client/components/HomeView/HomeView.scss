@@ -466,3 +466,38 @@ $homeview-progress-track: #e4e1d3;
   line-height: 22px;
   color: $color-muted;
 }
+
+// Phones: compact pills that shrink to their column; long labels wrap instead of overflowing.
+@media (max-width: $breakpoint-sheet) {
+  .practice-modal-sections {
+    gap: 20px;
+  }
+
+  .practice-modal-section {
+    gap: 12px;
+  }
+
+  .practice-modal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .practice-pick {
+    min-width: 0;
+    min-height: 52px;
+    gap: 10px;
+    padding: 8px 12px;
+  }
+
+  .practice-pick-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .practice-pick-label,
+  .practice-pick-count {
+    min-width: 0;
+    font-size: 16px;
+    line-height: 18px;
+    overflow-wrap: anywhere;
+  }
+}
